@@ -9,12 +9,16 @@ import shadowsUrl from '../assets/fonts/ShadowsIntoLight.ttf?inline';
 import interUrl from '../assets/fonts/Inter.ttf?inline';
 import type { CustomFont } from '../types';
 import { transformPath } from './svgPath';
+import { cjkScriptOf, hasAllLetters, systemFont } from './fallbackFonts';
+import i18n from '../i18n';
 
 export interface FontDef {
   id: string;
   label: string;
   url: string; // data: URL
   custom?: boolean;
+  /** an uploaded font's own name */
+  name?: string;
 }
 
 export const FONTS: FontDef[] = [
@@ -31,7 +35,7 @@ export const CUSTOM_FONT_PREFIX = 'font:';
 export function allFonts(custom: CustomFont[] | undefined): FontDef[] {
   return [
     ...FONTS,
-    ...(custom ?? []).map((f) => ({ id: `${CUSTOM_FONT_PREFIX}${f.id}`, label: `${f.name} (yours)`, url: f.data, custom: true })),
+    ...(custom ?? []).map((f) => ({ id: `${CUSTOM_FONT_PREFIX}${f.id}`, label: `${f.name} (yours)`, name: f.name, url: f.data, custom: true })),
   ];
 }
 
@@ -57,6 +61,64 @@ export function loadFont(fontId: string, custom?: CustomFont[]): Promise<opentyp
     fontCache.set(def.id, font);
   }
   return Promise.resolve(font);
+}
+
+/** What text layout needs from a font: one font, or a font with a second one for the letters it lacks. */
+export type TextFont = Pick<opentype.Font, 'getAdvanceWidth' | 'getPaths' | 'getPath' | 'charToGlyphIndex'>;
+
+/** A font that draws what `main` has with `main`, and the other letters with `extra`. */
+function withExtra(main: opentype.Font, extra: opentype.Font): TextFont {
+  type Opts = opentype.RenderOptions | undefined;
+  const runs = (text: string) => {
+    const out: { font: opentype.Font; text: string }[] = [];
+    for (const ch of text) {
+      const last = out[out.length - 1];
+      const font = /\s/.test(ch) && last ? last.font
+        : main.charToGlyphIndex(ch) > 0 ? main
+          : extra.charToGlyphIndex(ch) > 0 ? extra : main;
+      if (last && last.font === font) last.text += ch;
+      else out.push({ font, text: ch });
+    }
+    return out;
+  };
+  const width = (text: string, size: number, opts: Opts) => runs(text).reduce((w, r) => w + r.font.getAdvanceWidth(r.text, size, opts), 0);
+  const paths = (text: string, x: number, y: number, size: number, opts: Opts) => {
+    const out: opentype.Path[] = [];
+    let at = x;
+    for (const r of runs(text)) {
+      out.push(...r.font.getPaths(r.text, at, y, size, opts));
+      at += r.font.getAdvanceWidth(r.text, size, opts);
+    }
+    return out;
+  };
+  return {
+    charToGlyphIndex: (ch: string) => main.charToGlyphIndex(ch) || extra.charToGlyphIndex(ch),
+    getAdvanceWidth: width,
+    getPaths: paths,
+    getPath: (text: string, x: number, y: number, size: number, opts: Opts) => {
+      const all = new opentype.Path();
+      for (const p of paths(text, x, y, size, opts)) all.extend(p);
+      return all;
+    },
+  } as TextFont;
+}
+
+/**
+ * The font to write `text` with. The bundled fonts have Latin letters only, so
+ * Chinese, Japanese and Korean letters come from a font on this computer
+ * (see fallbackFonts.ts). With `strict`, text that cannot be drawn throws an
+ * error that says so, instead of drawing empty boxes.
+ */
+export async function fontFor(text: string, fontId: string, custom?: CustomFont[], strict = false): Promise<TextFont> {
+  const font = await loadFont(fontId, custom);
+  if (hasAllLetters(font, text)) return font;
+  const script = cjkScriptOf(text);
+  if (!script) return font;
+  const def = allFonts(custom).find((f) => f.id === fontId);
+  const extra = await systemFont(script, fontId === 'inter' || def?.custom ? 'sans' : 'hand');
+  if (extra) return withExtra(font, extra);
+  if (strict) throw new Error(i18n.t('panels.text.noCjkFont'));
+  return font;
 }
 
 /** Parse an uploaded font file so it can be stored in the project. */
@@ -108,7 +170,7 @@ export async function textToPaths(
   fontSize: number,
   opts: TextOptions = {},
 ): Promise<string[]> {
-  const font = await loadFont(fontId, opts.customFonts);
+  const font = await fontFor(text, fontId, opts.customFonts, true);
   const out: string[] = [];
   const lines = text.split('\n');
   const lineHeight = (opts.lineHeight ?? 1.25) * fontSize;

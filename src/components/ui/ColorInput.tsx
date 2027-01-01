@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 interface ColorInputProps {
   value: string; // hex or 'none'
   onChange: (v: string) => void;
@@ -6,12 +7,13 @@ interface ColorInputProps {
 
 export function ColorInput({ value, onChange, allowNone = false }: ColorInputProps) {
   const isNone = value === 'none';
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-1.5">
       {isNone ? (
         <button
           type="button"
-          title="No fill — click to enable"
+          title={t('dlg.noFill')}
           className="relative h-[26px] w-[26px] shrink-0 rounded-sm border border-line bg-panel2"
           onClick={() => onChange('#4f8cff')}
         >

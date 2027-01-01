@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, PenTool, Play, Plug, Redo2, Undo2 } from 'lucide-react';
 import { redo, undo, useCanUndoRedo, useStore } from '../../store/useStore';
 import { ABOUT } from '../../lib/about';
@@ -13,6 +14,7 @@ import { HelpMenu, OpenSourceButton } from '../help/HelpMenu';
 import { onShortcut } from '../../hooks/useKeyboardShortcuts';
 
 export function TopBar() {
+  const { t } = useTranslation();
   const name = useStore((s) => s.project.name);
   const updateProject = useStore((s) => s.updateProject);
   const isExporting = useStore((s) => s.isExporting);
@@ -53,7 +55,7 @@ export function TopBar() {
         className="h-8 w-52 min-w-16 rounded-lg border border-transparent bg-transparent px-2 text-[13px] text-t1 hover:border-line hover:bg-panel2 focus-visible:border-accent"
         value={name}
         onChange={(e) => updateProject({ name: e.target.value })}
-        aria-label="Project name"
+        aria-label={t('topBar.projectName')}
       />
 
       <ProjectMenu />
@@ -62,26 +64,26 @@ export function TopBar() {
       <div className="flex-1" />
 
       <div className="flex items-center gap-0.5">
-        <IconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={!canUndo}>
+        <IconButton label={t('topBar.undo')} onClick={undo} disabled={!canUndo}>
           <Undo2 size={16} />
         </IconButton>
-        <IconButton label="Redo (Ctrl+Shift+Z)" onClick={redo} disabled={!canRedo}>
+        <IconButton label={t('topBar.redo')} onClick={redo} disabled={!canRedo}>
           <Redo2 size={16} />
         </IconButton>
       </div>
       <span className="mx-0.5 h-5 w-px bg-line" />
-      <Button variant="secondary" onClick={preview} disabled={elementCount === 0} aria-label="Preview" title="Preview" data-tour="preview">
+      <Button variant="secondary" onClick={preview} disabled={elementCount === 0} aria-label={t('topBar.preview')} title={t('topBar.preview')} data-tour="preview">
         <Play size={14} />
-        <span className="max-[1120px]:hidden">Preview</span>
+        <span className="max-[1120px]:hidden">{t('topBar.preview')}</span>
       </Button>
       <Button variant="primary" onClick={() => setShowExport(true)} disabled={isExporting || elementCount === 0} data-tour="download">
         <Download size={15} />
-        Download video
+        {t('topBar.download')}
       </Button>
       <span className="mx-0.5 h-5 w-px bg-line" />
-      <Button variant="secondary" onClick={connectAi} title="Let Claude Desktop, Cursor, Windsurf or another AI app make videos with DrawFlow">
+      <Button variant="secondary" onClick={connectAi} title={t('topBar.connectAiHint')}>
         <Plug size={15} />
-        Connect AI (MCP)
+        {t('topBar.connectAi')}
       </Button>
       <HelpMenu />
       <OpenSourceButton />

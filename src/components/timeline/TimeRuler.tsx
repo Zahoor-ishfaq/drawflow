@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { clamp, formatRulerLabel } from '../../lib/time';
 import { collectSnapTargets, snapTime } from '../../lib/snapping';
@@ -21,6 +22,7 @@ export function TimeRuler({ pxPerSec, width }: { pxPerSec: number; width: number
   const duration = useStore((s) => s.project.duration);
   const markers = useStore((s) => s.project.markers ?? []);
   const [editing, setEditing] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [dragging, setDragging] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -95,12 +97,12 @@ export function TimeRuler({ pxPerSec, width }: { pxPerSec: number; width: number
         className="relative h-7 cursor-pointer select-none"
         onPointerDown={onPointerDown}
         role="slider"
-        aria-label="Seek"
+        aria-label={t('dlg.ruler.seek')}
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-valuenow={currentTime}
         onDoubleClick={(e) => { e.preventDefault(); useStore.getState().addMarker(timeAt(e.clientX)); }}
-        title="Drag to seek · double-click to add a marker (M)"
+        title={t('dlg.ruler.hint')}
       >
         {/* ticks */}
         {ticks.map(({ t, big }) => (
@@ -125,7 +127,7 @@ export function TimeRuler({ pxPerSec, width }: { pxPerSec: number; width: number
             type="button"
             className={'absolute top-0 -translate-x-1/2 ' + (dragging === m.id ? 'cursor-grabbing' : 'cursor-grab')}
             style={{ left: m.time * pxPerSec }}
-            title={`${m.name} — ${m.time.toFixed(2)}s · drag to move, click to edit`}
+            title={t('dlg.ruler.marker', { name: m.name, time: m.time.toFixed(2) })}
             onPointerDown={(e) => onMarkerDown(e, m)}
           >
             <span className="block h-3 w-3 rotate-45 rounded-[2px] border border-white shadow" style={{ background: m.color }} />
@@ -159,14 +161,14 @@ export function TimeRuler({ pxPerSec, width }: { pxPerSec: number; width: number
                 className={'h-4 w-4 rounded-full border-2 ' + (editingMarker.color === c ? 'border-t1' : 'border-transparent')}
                 style={{ background: c }}
                 onClick={() => useStore.getState().updateMarker(editingMarker.id, { color: c })}
-                aria-label={`Colour ${c}`}
+                aria-label={t('dlg.ruler.colour', { c })}
               />
             ))}
           </span>
           <button
             type="button"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-t2 hover:bg-red-50 hover:text-red-500"
-            title="Delete marker"
+            title={t('dlg.ruler.deleteMarker')}
             onClick={() => { useStore.getState().removeMarker(editingMarker.id); setEditing(null); }}
           >
             <Trash2 size={13} />

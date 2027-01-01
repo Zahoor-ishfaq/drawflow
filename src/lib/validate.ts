@@ -3,10 +3,11 @@
 // in schema/drawflow.schema.json; this keeps the app running on files that
 // are slightly off rather than refusing them.
 
-import type { AudioClip, BackgroundImage, DrawElement, Project, Scene, SubtitleCue, VideoRef } from '../types';
+import type { AudioClip, AvatarSpec, BackgroundImage, CaptionStyle, ChartCounter, ChartCounters, ChartSpec, DrawElement, MediaFrame, PresenterSettings, Project, Scene, SubtitleCue, SubtitleWord, VideoRef } from '../types';
 import { DEFAULT_PROJECT } from '../store/useStore';
-import { SUBTITLE_DEFAULTS } from './subtitles';
+import { CAPTION_STYLES, SUBTITLE_DEFAULTS } from './subtitles';
 import { cleanMotion } from './motionPath';
+import { AVATAR_HAIRS, avatarElementPatch, DEFAULT_AVATAR } from './avatar';
 
 export interface DocumentInput {
   project: Partial<Project> | undefined;
@@ -35,7 +36,142 @@ function cleanCues(v: unknown): SubtitleCue[] | undefined {
   if (!Array.isArray(v)) return undefined;
   return (v as Partial<SubtitleCue>[]).filter((c) =>
     c && typeof c.text === 'string' && Number.isFinite(c.start) && Number.isFinite(c.end) && c.end! > c.start!,
-  ).map((c) => ({ start: Math.max(0, c.start!), end: c.end!, text: c.text! }));
+  ).map((c) => {
+    const cue: SubtitleCue = { start: Math.max(0, c.start!), end: c.end!, text: c.text! };
+    const words = cleanWords(c.words);
+    if (words) cue.words = words;
+    return cue;
+  });
+}
+
+/** Word times of a subtitle line; words without a text or a time are dropped. */
+function cleanWords(v: unknown): SubtitleWord[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: SubtitleWord[] = [];
+  for (const w of v as Partial<SubtitleWord>[]) {
+    if (!w || typeof w.text !== 'string' || !Number.isFinite(w.start) || !Number.isFinite(w.end)) continue;
+    const word: SubtitleWord = { text: w.text, start: w.start!, end: Math.max(w.start!, w.end!) };
+    if (w.emphasis === true) word.emphasis = true;
+    if (typeof w.color === 'string' && w.color) word.color = w.color;
+    out.push(word);
+  }
+  return out.length ? out : undefined;
+}
+
+const CHART_TYPES = new Set(['bar', 'line', 'pie', 'donut', 'gauge']);
+
+/** A chart's data and look; undefined when it can't be drawn. */
+export function cleanChart(v: unknown): ChartSpec | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const c = v as Record<string, unknown>;
+  if (!CHART_TYPES.has(c.type as string) || !Array.isArray(c.labels) || !Array.isArray(c.series)) return undefined;
+  const series = (c.series as unknown[]).filter((s): s is Record<string, unknown> => !!s && typeof s === 'object').map((s, i) => ({
+    name: str(s.name, `Series ${i + 1}`),
+    values: Array.isArray(s.values) ? (s.values as unknown[]).map((x) => (typeof x === 'number' && Number.isFinite(x) ? x : 0)) : [],
+    ...(typeof s.color === 'string' ? { color: s.color } : {}),
+  }));
+  const out: ChartSpec = {
+    type: c.type as ChartSpec['type'],
+    labels: (c.labels as unknown[]).map((l) => String(l ?? '')),
+    series,
+    width: num(c.width, 900, 120, 8000),
+    height: num(c.height, 560, 100, 8000),
+    roughness: num(c.roughness, 1, 0, 5),
+    fill: c.fill === 'hachure' || c.fill === 'none' ? c.fill : 'solid',
+    showValues: bool(c.showValues, true),
+  };
+  if (typeof c.title === 'string') out.title = c.title;
+  if (Array.isArray(c.colors)) out.colors = (c.colors as unknown[]).map((x) => String(x));
+  if (typeof c.font === 'string') out.font = c.font;
+  if (c.fontSize !== undefined) out.fontSize = num(c.fontSize, 28, 4, 400);
+  if (typeof c.textColor === 'string') out.textColor = c.textColor;
+  if (typeof c.prefix === 'string') out.prefix = c.prefix;
+  if (typeof c.suffix === 'string') out.suffix = c.suffix;
+  if (c.max !== undefined) out.max = num(c.max, 100, 1e-9);
+  if (c.seed !== undefined) out.seed = Math.round(num(c.seed, 7));
+  if (c.countUp === true) out.countUp = true;
+  return out;
+}
+
+/** A chart's counting numbers and their letters; undefined when unusable (the chart is then drawn again). */
+function cleanCounters(v: unknown): ChartCounters | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const c = v as Record<string, unknown>;
+  if (!c.glyphs || typeof c.glyphs !== 'object' || !Array.isArray(c.items)) return undefined;
+  const glyphs: ChartCounters['glyphs'] = {};
+  for (const [ch, g] of Object.entries(c.glyphs as Record<string, unknown>)) {
+    const gg = g as { d?: unknown; w?: unknown } | null;
+    if (!gg || typeof gg.d !== 'string' || typeof gg.w !== 'number' || !/^[MLQCZ\d\s.,eE-]*$/.test(gg.d)) return undefined;
+    glyphs[ch] = { d: gg.d, w: gg.w };
+  }
+  const items: ChartCounter[] = [];
+  for (const raw of c.items as unknown[]) {
+    const it = raw as Record<string, unknown> | null;
+    if (!it || typeof it !== 'object') return undefined;
+    items.push({
+      x: num(it.x, 0), y: num(it.y, 0), size: num(it.size, 28, 1, 2000),
+      align: it.align === 'left' || it.align === 'right' ? it.align : 'center',
+      color: str(it.color, '#1a1a1a'),
+      value: num(it.value, 0), decimals: Math.round(num(it.decimals, 0, 0, 2)),
+      prefix: typeof it.prefix === 'string' ? it.prefix : '', suffix: typeof it.suffix === 'string' ? it.suffix : '',
+      after: Math.round(num(it.after, 0, 0)),
+    });
+  }
+  return { glyphs, items };
+}
+
+/** When a presenter fills the screen and whether it dodges; undefined when there is nothing to keep. */
+function cleanPresenter(v: unknown): PresenterSettings | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const p = v as Record<string, unknown>;
+  const out: PresenterSettings = {};
+  if (Array.isArray(p.fullScreen)) {
+    const spans = (p.fullScreen as unknown[])
+      .map((s) => s as { start?: unknown; end?: unknown } | null)
+      .filter((s): s is { start: number; end: number } => !!s && typeof s.start === 'number' && typeof s.end === 'number' && Number.isFinite(s.start) && Number.isFinite(s.end) && s.end > s.start && s.start >= 0)
+      .slice(0, 100)
+      .map((s) => ({ start: s.start, end: s.end }))
+      .sort((a, b) => a.start - b.start);
+    if (spans.length) out.fullScreen = spans;
+  }
+  if (p.dodge === true) out.dodge = true;
+  return out.fullScreen || out.dodge ? out : undefined;
+}
+
+/** A colour as CSS takes it (hex, rgb(a), a name) or 'none'; undefined otherwise. */
+function cleanColour(v: unknown): string | undefined {
+  return typeof v === 'string' && v.length <= 40 && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i.test(v.trim()) ? v.trim() : undefined;
+}
+
+/** A talking avatar's look; undefined when unusable. */
+export function cleanAvatar(v: unknown): AvatarSpec | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const a = v as Record<string, unknown>;
+  const hair = AVATAR_HAIRS.includes(a.hair as AvatarSpec['hair']) ? (a.hair as AvatarSpec['hair']) : DEFAULT_AVATAR.hair;
+  const out: AvatarSpec = {
+    hair,
+    skin: cleanColour(a.skin) ?? DEFAULT_AVATAR.skin,
+    hairColor: cleanColour(a.hairColor) ?? DEFAULT_AVATAR.hairColor,
+    shirt: cleanColour(a.shirt) ?? DEFAULT_AVATAR.shirt,
+    backdrop: cleanColour(a.backdrop) ?? DEFAULT_AVATAR.backdrop,
+  };
+  if (a.glasses === true) out.glasses = true;
+  if (a.lane === 'music' || a.lane === 'sfx') out.lane = a.lane;
+  return out;
+}
+
+/** A frame around a picture (a presenter's circle); undefined when unusable. */
+function cleanFrame(v: unknown): MediaFrame | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const f = v as Record<string, unknown>;
+  if (!['circle', 'squircle', 'rounded', 'ring'].includes(f.shape as string)) return undefined;
+  return {
+    shape: f.shape as MediaFrame['shape'],
+    border: str(f.border, '#222222'),
+    borderWidth: num(f.borderWidth, 4, 0, 200),
+    ...(f.sketchy === true ? { sketchy: true } : {}),
+    ...(f.shadow === true ? { shadow: true } : {}),
+  };
 }
 
 /** A background picture: a data: URL image with a size; anything else is dropped. */
@@ -87,6 +223,10 @@ function cleanSubtitles(v: unknown): Project['subtitles'] {
     position: s.position === 'top' || s.position === 'middle' || s.position === 'bottom' ? s.position : d.position,
     color: str(s.color, d.color),
     box: bool(s.box, d.box),
+    ...(CAPTION_STYLES.includes(s.style as CaptionStyle) && s.style !== 'plain' ? { style: s.style as CaptionStyle } : {}),
+    ...(typeof s.accent === 'string' && s.accent ? { accent: s.accent } : {}),
+    ...(s.group !== undefined ? { group: Math.round(num(s.group, 0, 0, 12)) } : {}),
+    ...(s.safeArea === true ? { safeArea: true } : {}),
     cues: cleanCues(s.cues),
   };
 }
@@ -162,6 +302,34 @@ export function validateDocument(input: DocumentInput): ValidatedDocument {
       if (video) el.video = video;
       else { delete el.video; problems.push(`"${el.label}" had a video that could not be used; it shows as a still picture.`); }
     }
+    if (e.chart != null) {
+      const chart = cleanChart(e.chart);
+      if (chart && kind !== 'image') el.chart = chart;
+      else { delete el.chart; problems.push(`"${el.label}" had chart data that could not be read; it stays as a drawing.`); }
+    }
+    if (e.counters != null) {
+      const counters = el.chart ? cleanCounters(e.counters) : undefined;
+      if (counters) el.counters = counters; else delete el.counters;
+    }
+    if (e.pathWidths != null && !(Array.isArray(e.pathWidths) && e.pathWidths.every((w) => w === null || (typeof w === 'number' && w >= 0 && w < 1e4)))) delete el.pathWidths;
+    if (e.frame != null) {
+      const frame = kind === 'image' ? cleanFrame(e.frame) : undefined;
+      if (frame) el.frame = frame; else delete el.frame;
+    }
+    if (e.pinned !== undefined) { if (e.pinned === true) el.pinned = true; else delete el.pinned; }
+    if (e.presenter != null) {
+      const presenter = el.pinned ? cleanPresenter(e.presenter) : undefined;
+      if (presenter) el.presenter = presenter; else delete el.presenter;
+    }
+    if (e.avatar != null) {
+      const avatar = kind === 'svg' ? cleanAvatar(e.avatar) : undefined;
+      // its paths are drawn from its look, so the face can move
+      if (avatar) Object.assign(el, avatarElementPatch(avatar));
+      else { delete el.avatar; problems.push(`"${el.label}" had an avatar that could not be read; it stays as a drawing.`); }
+    }
+    // worked out each time the video is drawn
+    delete el.dodgeSpans;
+    delete el.talk;
     if (e.motion != null) {
       const motion = cleanMotion(e.motion);
       if (motion) el.motion = motion;

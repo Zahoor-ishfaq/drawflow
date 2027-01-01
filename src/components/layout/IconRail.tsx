@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../../store/uiStore';
-import { Captions, Hand, Layers, LibraryBig, Mic, Sparkles, StickyNote, Type, X } from 'lucide-react';
+import { Captions, ChartColumn, Hand, Layers, LibraryBig, Mic, Sparkles, StickyNote, Type, X } from 'lucide-react';
 import { TextPanel } from '../library/TextPanel';
 import { LibraryPanel } from '../library/LibraryPanel';
 import { AudioPanel } from '../library/AudioPanel';
 import { SubtitlesPanel } from '../library/SubtitlesPanel';
+import { ChartsPanel } from '../library/ChartsPanel';
 import { HandPanel } from '../library/HandPanel';
 import { PaperPanel } from '../library/PaperPanel';
 import { AiPanel } from '../library/AiPanel';
@@ -14,20 +16,23 @@ import { useEffect, useRef as useRef2 } from 'react';
 import { IconButton } from '../ui/IconButton';
 import { onOpenTool } from '../../lib/tours';
 
-type Tool = 'library' | 'text' | 'voice' | 'subtitles' | 'ai' | 'layers' | 'hand' | 'paper' | `plugin:${string}`;
+type Tool = 'library' | 'text' | 'charts' | 'voice' | 'subtitles' | 'ai' | 'layers' | 'hand' | 'paper' | `plugin:${string}`;
+type BuiltIn = Exclude<Tool, `plugin:${string}`>;
 
-const ADD_TOOLS: { id: Tool; label: string; Icon: typeof Type }[] = [
-  { id: 'library', label: 'Library', Icon: LibraryBig },
-  { id: 'text', label: 'Text', Icon: Type },
-  { id: 'voice', label: 'Voice', Icon: Mic },
-  { id: 'subtitles', label: 'Subtitles', Icon: Captions },
-  { id: 'ai', label: 'AI', Icon: Sparkles },
+// labels come from the language files: rail.<id>
+const ADD_TOOLS: { id: BuiltIn; Icon: typeof Type }[] = [
+  { id: 'library', Icon: LibraryBig },
+  { id: 'text', Icon: Type },
+  { id: 'charts', Icon: ChartColumn },
+  { id: 'voice', Icon: Mic },
+  { id: 'subtitles', Icon: Captions },
+  { id: 'ai', Icon: Sparkles },
 ];
 
-const SETUP_TOOLS: { id: Tool; label: string; Icon: typeof Type }[] = [
-  { id: 'layers', label: 'Layers', Icon: Layers },
-  { id: 'hand', label: 'Hand', Icon: Hand },
-  { id: 'paper', label: 'Paper', Icon: StickyNote },
+const SETUP_TOOLS: { id: BuiltIn; Icon: typeof Type }[] = [
+  { id: 'layers', Icon: Layers },
+  { id: 'hand', Icon: Hand },
+  { id: 'paper', Icon: StickyNote },
 ];
 
 /** Host for a plugin-provided panel: the plugin renders into a plain element. */
@@ -42,17 +47,6 @@ function PluginPanelHost({ id }: { id: string }) {
   }, [panel]);
   return <div ref={host} className="p-4 text-[12.5px]" />;
 }
-
-const PANEL_TITLES: Record<string, string> = {
-  library: 'Library',
-  text: 'Add text',
-  voice: 'Voice & sound',
-  subtitles: 'Subtitles',
-  ai: 'AI assistant',
-  layers: 'Layers',
-  hand: 'Set hand',
-  paper: 'Set paper',
-};
 
 function RailButton({
   tool, open, onClick,
@@ -77,6 +71,8 @@ function RailButton({
 }
 
 export function IconRail() {
+  const { t } = useTranslation();
+  const builtIn = (tool: { id: BuiltIn; Icon: typeof Type }) => ({ ...tool, label: t(`rail.${tool.id}`) });
   const [open, setOpen] = useState<Tool | null>(null);
   const { panels } = usePlugins();
   const width = useUiStore((s) => s.libraryWidth);
@@ -90,12 +86,12 @@ export function IconRail() {
   return (
     <div className="relative z-30 flex shrink-0">
       <div className="flex w-[64px] flex-col items-center gap-1.5 overflow-y-auto border-r border-line bg-panel py-2.5">
-        {ADD_TOOLS.map((t) => (
-          <RailButton key={t.id} tool={t} open={open === t.id} onClick={() => toggle(t.id)} />
+        {ADD_TOOLS.map((tool) => (
+          <RailButton key={tool.id} tool={builtIn(tool)} open={open === tool.id} onClick={() => toggle(tool.id)} />
         ))}
         <div className="my-1 h-px w-8 shrink-0 bg-line" />
-        {SETUP_TOOLS.map((t) => (
-          <RailButton key={t.id} tool={t} open={open === t.id} onClick={() => toggle(t.id)} />
+        {SETUP_TOOLS.map((tool) => (
+          <RailButton key={tool.id} tool={builtIn(tool)} open={open === tool.id} onClick={() => toggle(tool.id)} />
         ))}
         {panels.length > 0 && <div className="my-1 h-px w-8 shrink-0 bg-line" />}
         {panels.map((p) => (
@@ -107,21 +103,22 @@ export function IconRail() {
         <div className="absolute top-3 left-[72px] flex max-h-[calc(100%-24px)] flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_12px_40px_rgba(25,35,55,0.18)]" style={{ width }} data-tour="panel">
           <div
             className="absolute top-0 -right-0.5 bottom-0 z-10 w-2 cursor-ew-resize hover:bg-accent/30"
-            title="Drag to resize"
+            title={t('common.resize')}
             onPointerDown={(e) => { resize.current = { x: e.clientX, w: width }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
             onPointerMove={(e) => { const r = resize.current; if (r) setUi({ libraryWidth: Math.max(280, Math.min(620, r.w + (e.clientX - r.x))) }); }}
             onPointerUp={() => { resize.current = null; }}
             onPointerCancel={() => { resize.current = null; }}
           />
           <div className="flex h-11 shrink-0 items-center justify-between border-b border-line pr-2 pl-4">
-            <span className="text-[14px] font-semibold">{PANEL_TITLES[open] ?? panels.find((p) => `plugin:${p.id}` === open)?.label ?? 'Plugin'}</span>
-            <IconButton label="Close panel" onClick={close}>
+            <span className="text-[14px] font-semibold">{open.startsWith('plugin:') ? panels.find((p) => `plugin:${p.id}` === open)?.label ?? t('rail.plugin') : t(`rail.titles.${open as BuiltIn}`)}</span>
+            <IconButton label={t('rail.closePanel')} onClick={close}>
               <X size={15} />
             </IconButton>
           </div>
           <div className="flex-1 overflow-y-auto">
             {open === 'library' && <LibraryPanel />}
             {open === 'text' && <TextPanel onAdded={close} />}
+            {open === 'charts' && <ChartsPanel onAdded={close} />}
             {open === 'voice' && <AudioPanel onAdded={close} />}
             {open === 'subtitles' && <SubtitlesPanel />}
             {open === 'ai' && <AiPanel />}

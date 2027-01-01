@@ -11,12 +11,16 @@ import { validateDocument } from './validate';
 import { exportBench } from './exportBench';
 import { lastExportLog } from './exportLog';
 import { pluginApi, activateInstalledPlugins, getPlugins } from './plugins';
-import { addTextElement, addImportedSvg, addImageElement } from './addElements';
+import { addTextElement, addImportedSvg, addImageElement, addChartElement, updateChartElement } from './addElements';
 import { TEMPLATES, buildTemplate } from '../assets/templates';
 import { slotEnd } from './timing';
 import { buildSceneSpans } from './renderFrame';
-import { addScene, addVoiceover, describeProject, importSubtitles, sceneRange, setBackground, setMotionPath, setSubtitles, subtitlesSrt } from './automation';
+import { blinkAt, mouthOpenAt, voiceLevels } from './avatar';
+import { addScene, addVoiceover, describeProject, emphasizeWords, importSubtitles, sceneRange, setBackground, setMotionPath, setPresenter, setSubtitles, subtitlesSrt, addAvatar } from './automation';
 import { KOKORO_VOICES } from './ai/speech';
+import { chartDataText, parseChartData, sampleChart } from './chart';
+import { counterText, counterValuesAt } from './counters';
+import { spring, wordLook } from './subtitleSprite';
 import type { DrawElement, Project } from '../types';
 
 export const VERSION = '0.2.0';
@@ -139,8 +143,24 @@ export const api = {
   addVoiceover,
   /** Make an element travel along a route after it appears (e.g. a GIF bird flying) — see automation.ts. */
   setMotionPath,
-  /** Turn subtitles on or off, or set their font, size, position, colour and band. */
+  /** A presenter's corner, its full-screen times and whether it moves aside for the drawing — see automation.ts. */
+  setPresenter,
+  /** Add a talking avatar in a corner whose mouth moves with the Voice lane — see automation.ts. */
+  addAvatar,
+  /** Avatar helpers: how open the mouth is and how shut the eyes are at a moment. */
+  avatars: { mouthOpenAt, blinkAt, voiceLevels },
+  /** Turn subtitles on or off, or set their font, size, position, colour and band, and word-by-word style. */
   setSubtitles,
+  /** Mark words as key words in the subtitles (they pop in word-by-word styles) — see automation.ts. */
+  emphasizeWords,
+  /** Add a hand-drawn chart (a sample of a type, or a full ChartSpec) to the board. */
+  addChart: addChartElement,
+  /** Draw a chart element again from a changed ChartSpec. */
+  updateChart: updateChartElement,
+  /** Chart helpers: read typed or CSV data, write it back, a sample of each kind. */
+  charts: { parseChartData, chartDataText, sampleChart, counterValuesAt, counterText },
+  /** Caption helpers: the spring a key word pops with, and how a word looks at a moment. */
+  captions: { spring, wordLook },
   /** Paper colour and background picture for one scene (`{ scene }`) or the whole video. */
   setBackground,
   /** Use an .srt or .vtt file's text or bytes for the subtitles, and show them. */

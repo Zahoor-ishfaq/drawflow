@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Local projects: every project (elements, audio clips, audio bytes, a
 // thumbnail) lives in IndexedDB and is checkpointed shortly after each
 // change. Versions are kept every few minutes for "version history",
@@ -377,7 +378,7 @@ export async function exportProjectFile(): Promise<{ blob: Blob; filename: strin
 /** Parse a .drawflow.json without loading it (used by the CLI/renderer and the validator UI). */
 export async function parseProjectFile(text: string): Promise<{ project: Project; elements: DrawElement[]; audioClips: AudioClip[]; sources: SavedSource[]; problems: string[] }> {
   const parsed = JSON.parse(text);
-  if (parsed?.app !== 'drawflow' || !Array.isArray(parsed.elements)) throw new Error('Not a DrawFlow project file.');
+  if (parsed?.app !== 'drawflow' || !Array.isArray(parsed.elements)) throw new Error(i18n.t('err.notProject'));
   const sources: SavedSource[] = await Promise.all(
     (parsed.sources ?? []).map(async (s: { id: string; name: string; type: string; data: string }) => ({
       id: s.id, name: s.name, type: s.type, blob: await dataUrlToBlob(s.data),

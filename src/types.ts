@@ -96,6 +96,116 @@ export interface BackgroundImage {
 /** Fractions (0..1) trimmed from each side of an image. */
 export interface Crop { left: number; top: number; right: number; bottom: number }
 
+export type ChartType = 'bar' | 'line' | 'pie' | 'donut' | 'gauge';
+
+export interface ChartSeries {
+  name: string;
+  values: number[];
+  color?: string;
+}
+
+/**
+ * The data and look of a chart element. The chart is drawn as ordinary paths
+ * (so the hand draws it like anything else); this keeps what they were made
+ * from, so the chart can be changed and drawn again.
+ */
+export interface ChartSpec {
+  type: ChartType;
+  title?: string;
+  /** one per bar or point or slice */
+  labels: string[];
+  series: ChartSeries[];
+  /** colours for bars or slices when there is one series (default: the built-in palette) */
+  colors?: string[];
+  /** size of the drawing, in canvas units at scale 1 */
+  width: number;
+  height: number;
+  /** font id (see textToPaths FONTS), default the handwriting font */
+  font?: string;
+  fontSize?: number;
+  /** colour of axes, labels and the title (default: the paper's ink) */
+  textColor?: string;
+  /** 0 = clean lines, 1 = hand-drawn, 2 or more = very rough */
+  roughness: number;
+  /** bars and slices: filled with colour, shaded with pencil lines, or outlines only */
+  fill: 'solid' | 'hachure' | 'none';
+  showValues: boolean;
+  prefix?: string;
+  suffix?: string;
+  /** gauge: the value that fills it (default 100) */
+  max?: number;
+  /** the same seed always gives the same wobble */
+  seed?: number;
+  /** the numbers count up from 0 to their value as the hand reaches them */
+  countUp?: boolean;
+}
+
+/** A number on a chart that counts up while the chart is drawn. */
+export interface ChartCounter {
+  /** where it is written: its baseline, in the element's own units */
+  x: number;
+  y: number;
+  size: number;
+  align: 'left' | 'center' | 'right';
+  color: string;
+  value: number;
+  /** decimals shown while it counts (those of the value, at most 2) */
+  decimals: number;
+  prefix: string;
+  suffix: string;
+  /** how many of the element's paths the hand draws before it reaches this number */
+  after: number;
+}
+
+/** The counting numbers of a chart, and the letters they are written with. */
+export interface ChartCounters {
+  /** each character's outline at size 100 (baseline at 0) and its width */
+  glyphs: Record<string, { d: string; w: number }>;
+  items: ChartCounter[];
+}
+
+/** A frame around a picture or video clip, e.g. a presenter in a circle. */
+export interface MediaFrame {
+  shape: 'circle' | 'squircle' | 'rounded' | 'ring';
+  /** border colour, or 'none' */
+  border: string;
+  /** border width in canvas px */
+  borderWidth: number;
+  /** a hand-drawn border that wobbles a little */
+  sketchy?: boolean;
+  shadow?: boolean;
+}
+
+/** A stretch of the timeline, in seconds. */
+export interface TimeSpan { start: number; end: number }
+
+/** A cartoon presenter whose mouth moves with a voice, and who blinks. */
+export interface AvatarSpec {
+  hair: 'short' | 'long' | 'curly' | 'bun' | 'none';
+  skin: string;
+  hairColor: string;
+  shirt: string;
+  /** the circle behind it, or 'none' */
+  backdrop: string;
+  glasses?: boolean;
+  /** the lane whose loudness moves the mouth (default: voice) */
+  lane?: AudioLaneKind;
+}
+
+/** How loud a lane is over the timeline, 0..1 at `rate` values a second (worked out from the audio; never saved). */
+export interface VoiceLevels {
+  rate: number;
+  values: Float32Array;
+}
+
+/** How a presenter (a pinned clip or avatar in a corner) behaves over time. */
+export interface PresenterSettings {
+  /** times when it grows to fill the screen, then goes back to its corner */
+  fullScreen?: TimeSpan[];
+  /** slide to the other side while what is being drawn would be under it */
+  dodge?: boolean;
+}
+
 /** How the camera frames an element while it is being drawn. */
 export type CameraMode = 'auto' | 'whole' | 'previous' | 'custom' | 'scene';
 
@@ -128,6 +238,30 @@ export interface DrawElement {
   flipY?: boolean;
   opacity?: number;           // 0..1, default 1
   crop?: Crop;                // images only
+  /** pictures and video clips: a circle or other shape with a border (presenter bubbles) */
+  frame?: MediaFrame | null;
+  /**
+   * Stays in the same place in the video frame when the camera moves or zooms,
+   * like a presenter in the corner. Its position is read against the whole board view.
+   */
+  pinned?: boolean;
+  /** a pinned presenter: full screen at times, and out of the drawing's way */
+  presenter?: PresenterSettings;
+  /**
+   * When a presenter that dodges is on the other side (worked out from the
+   * camera each time the video is drawn; never saved).
+   */
+  dodgeSpans?: TimeSpan[];
+  /** per-path stroke widths in the element's own units (they grow with it); null → strokeWidth */
+  pathWidths?: (number | null)[];
+  /** a talking avatar: what its paths were drawn from */
+  avatar?: AvatarSpec;
+  /** how loud its lane is over time (worked out each time the video is drawn; never saved) */
+  talk?: VoiceLevels;
+  /** a chart: what its paths were drawn from */
+  chart?: ChartSpec;
+  /** a chart whose numbers count up: they are drawn as they count, not as paths */
+  counters?: ChartCounters;
 
   // editing state
   locked?: boolean;           // can't be moved/selected on the canvas
@@ -220,9 +354,28 @@ export interface SubtitleCue {
   start: number;
   end: number;
   text: string;
+  /** when each word is said, in the same seconds as start and end (else spread over the line) */
+  words?: SubtitleWord[];
+}
+
+/** One word of a subtitle line, for word-by-word captions. */
+export interface SubtitleWord {
+  text: string;
+  start: number;
+  end: number;
+  /** a key word: it pops bigger and takes the accent colour */
+  emphasis?: boolean;
+  /** its own colour, in place of the accent */
+  color?: string;
 }
 
 export type SubtitlePosition = 'top' | 'middle' | 'bottom';
+
+/**
+ * How the words of a line come in. 'plain' shows the line at once; the others
+ * follow the voice word by word.
+ */
+export type CaptionStyle = 'plain' | 'highlight' | 'pop' | 'karaoke' | 'typewriter';
 
 /** How subtitles look in the video. */
 export interface SubtitleSettings {
@@ -232,6 +385,14 @@ export interface SubtitleSettings {
   position: SubtitlePosition;
   color: string;
   box: boolean;               // dark band behind the words, else an outline
+  /** word by word: default 'plain' (the whole line at once) */
+  style?: CaptionStyle;
+  /** colour of the word being said and of key words (default '#ffd60a') */
+  accent?: string;
+  /** words on screen at a time, 0 = the whole line (default 0) */
+  group?: number;
+  /** keep clear of the buttons phone apps lay over a vertical video (Shorts, TikTok, Reels) */
+  safeArea?: boolean;
   /** subtitles from an imported .srt, in timeline seconds */
   cues?: SubtitleCue[];
 }

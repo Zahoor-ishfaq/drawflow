@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Trash2, Upload } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import type { CustomHand, HandStyle } from '../../types';
@@ -19,12 +20,23 @@ interface HandPickerProps {
 export function HandPicker({ value, onChange, allowDefault = false, compact = false }: HandPickerProps) {
   const project = useStore((s) => s.project);
   const hands = allHands(project);
+  const { t } = useTranslation();
+  // built-in hands are named in the editor's language; your own keep their names
+  const named = (h: (typeof hands)[number]) => {
+    if (h.id.startsWith(CUSTOM_PREFIX)) return { label: h.label, sub: h.description };
+    const base = h.id.replace(/-left$/, '') as 'marker';
+    const name = t(`lib.hand.names.${base}`, { defaultValue: h.label });
+    const description = t(`lib.hand.descriptions.${base}`, { defaultValue: h.description ?? '' });
+    return h.mirror
+      ? { label: t('lib.hand.left', { name }), sub: t('lib.hand.leftSub', { description }) }
+      : { label: t('lib.hand.right', { name }), sub: t('lib.hand.rightSub', { description }) };
+  };
   const options: { id: HandStyle | undefined; label: string; src?: string; sub?: string; custom?: boolean; mirror?: boolean }[] = [
     ...(allowDefault
-      ? [{ id: undefined, label: 'Project default', sub: hands.find((h) => h.id === project.hand)?.label ?? 'No hand' }]
+      ? [{ id: undefined, label: t('lib.hand.default'), sub: (() => { const h = hands.find((x) => x.id === project.hand); return h ? named(h).label : t('lib.hand.none'); })() }]
       : []),
-    ...hands.map((h) => ({ id: h.id as HandStyle, label: h.label, src: h.src, sub: h.description, custom: h.id.startsWith(CUSTOM_PREFIX), mirror: !!h.mirror })),
-    { id: 'none' as HandStyle, label: 'No hand', sub: 'Lines draw themselves' },
+    ...hands.map((h) => ({ id: h.id as HandStyle, ...named(h), src: h.src, custom: h.id.startsWith(CUSTOM_PREFIX), mirror: !!h.mirror })),
+    { id: 'none' as HandStyle, label: t('lib.hand.none'), sub: t('lib.hand.noneSub') },
   ];
 
   return (
@@ -54,7 +66,7 @@ export function HandPicker({ value, onChange, allowDefault = false, compact = fa
                   draggable={false}
                 />
               ) : (
-                <span className="text-[11px] text-t3">{opt.id === 'none' ? '—' : 'auto'}</span>
+                <span className="text-[11px] text-t3">{opt.id === 'none' ? '—' : t('lib.hand.auto')}</span>
               )}
             </div>
             <span className={`w-full truncate text-center text-[11.5px] ${active ? 'font-semibold text-t1' : 'text-t2'}`}>
@@ -78,7 +90,8 @@ function CustomHandEditor({ onDone }: { onDone: () => void }) {
   const customHands = useStore((s) => s.project.customHands ?? []);
   const [img, setImg] = useState<{ src: string; width: number; height: number } | null>(null);
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
-  const [name, setName] = useState('My hand');
+  const { t } = useTranslation();
+  const [name, setName] = useState(() => t('lib.hand.myHand'));
   const [size, setSize] = useState(0.7);
   const fileRef = useRef<HTMLInputElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -100,7 +113,7 @@ function CustomHandEditor({ onDone }: { onDone: () => void }) {
 
   const save = () => {
     if (!img || !tip) return;
-    const hand: CustomHand = { id: crypto.randomUUID(), name: name.trim() || 'My hand', src: img.src, width: img.width, height: img.height, tipX: tip.x, tipY: tip.y, frameFraction: size };
+    const hand: CustomHand = { id: crypto.randomUUID(), name: name.trim() || t('lib.hand.myHand'), src: img.src, width: img.width, height: img.height, tipX: tip.x, tipY: tip.y, frameFraction: size };
     updateProject({ customHands: [...customHands, hand], hand: `${CUSTOM_PREFIX}${hand.id}` });
     onDone();
   };
@@ -109,11 +122,11 @@ function CustomHandEditor({ onDone }: { onDone: () => void }) {
     <div className="flex flex-col gap-2 rounded-xl border border-line bg-panel2 p-3">
       {!img ? (
         <button type="button" className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-line text-[12px] text-t3 hover:border-accent hover:text-accent" onClick={() => fileRef.current?.click()}>
-          <Upload size={16} /> Choose a hand photo (PNG or WebP with a transparent background)
+          <Upload size={16} /> {t('lib.hand.choosePhoto')}
         </button>
       ) : (
         <>
-          <p className="text-[11.5px] text-t2">Click exactly where the pen touches the paper.</p>
+          <p className="text-[11.5px] text-t2">{t('lib.hand.clickTip')}</p>
           <div className="relative self-center" style={{ maxWidth: '100%' }}>
             <img ref={imgRef} src={img.src} alt="" className="max-h-[220px] w-auto cursor-crosshair rounded-lg bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:16px_16px]" onClick={pick} draggable={false} />
             {tip && (
@@ -123,15 +136,15 @@ function CustomHandEditor({ onDone }: { onDone: () => void }) {
               />
             )}
           </div>
-          <Field label="Name">
+          <Field label={t('lib.hand.name')}>
             <input className="df-input !h-7 text-[12px]" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Size on screen (fraction of the frame height)">
+          <Field label={t('lib.hand.size')}>
             <Slider value={size} onChange={setSize} min={0.3} max={1.2} step={0.05} precision={2} />
           </Field>
           <div className="flex justify-end gap-1.5">
-            <Button onClick={onDone}>Cancel</Button>
-            <Button variant="primary" disabled={!tip} onClick={save}>Use this hand</Button>
+            <Button onClick={onDone}>{t('common.cancel')}</Button>
+            <Button variant="primary" disabled={!tip} onClick={save}>{t('lib.hand.use')}</Button>
           </div>
         </>
       )}
@@ -145,6 +158,7 @@ export function HandPanel() {
   const project = useStore((s) => s.project);
   const updateProject = useStore((s) => s.updateProject);
   const [adding, setAdding] = useState(false);
+  const { t } = useTranslation();
   const customHands = project.customHands ?? [];
   const offset = project.handOffset ?? { x: 0, y: 0 };
 
@@ -161,7 +175,7 @@ export function HandPanel() {
           {customHands.map((h) => (
             <div key={h.id} className="flex items-center gap-2 text-[12px] text-t2">
               <span className="min-w-0 flex-1 truncate">{h.name}</span>
-              <button type="button" className="flex h-6 w-6 items-center justify-center rounded-md text-t3 hover:bg-red-50 hover:text-red-500" title={`Remove "${h.name}"`} onClick={() => removeCustom(h.id)}>
+              <button type="button" className="flex h-6 w-6 items-center justify-center rounded-md text-t3 hover:bg-red-50 hover:text-red-500" title={t('lib.hand.remove', { name: h.name })} onClick={() => removeCustom(h.id)}>
                 <Trash2 size={12} />
               </button>
             </div>
@@ -172,29 +186,27 @@ export function HandPanel() {
         <CustomHandEditor onDone={() => setAdding(false)} />
       ) : (
         <Button variant="secondary" className="justify-center" onClick={() => setAdding(true)}>
-          <Upload size={13} /> Add your own hand…
+          <Upload size={13} /> {t('lib.hand.addOwn')}
         </Button>
       )}
       <p className="text-[11.5px] leading-relaxed text-t3">
-        This hand draws every element unless you pick a different one for a specific
-        element in its Animation settings.
+        {t('lib.hand.note')}
       </p>
 
-      <SectionHeader>Movement</SectionHeader>
-      <Field label="Smoothing — 0 sits exactly on the stroke, higher glides">
+      <SectionHeader>{t('lib.hand.movement')}</SectionHeader>
+      <Field label={t('lib.hand.smoothing')}>
         <Slider value={project.handSmoothing ?? 0} onChange={(v) => updateProject({ handSmoothing: v })} min={0} max={1} step={0.05} precision={2} />
       </Field>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Offset →">
+        <Field label={t('lib.hand.offsetX')}>
           <Slider value={offset.x} onChange={(v) => updateProject({ handOffset: { ...offset, x: v } })} min={-0.15} max={0.15} step={0.005} precision={3} withInput={false} />
         </Field>
-        <Field label="Offset ↓">
+        <Field label={t('lib.hand.offsetY')}>
           <Slider value={offset.y} onChange={(v) => updateProject({ handOffset: { ...offset, y: v } })} min={-0.15} max={0.15} step={0.005} precision={3} withInput={false} />
         </Field>
       </div>
       <p className="text-[11px] leading-relaxed text-t3">
-        Offset nudges the hand picture relative to the pen tip (as a fraction of its height) when a
-        custom photo's tip is slightly off.
+        {t('lib.hand.offsetNote')}
       </p>
     </div>
   );

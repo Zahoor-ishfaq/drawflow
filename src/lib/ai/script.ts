@@ -4,6 +4,7 @@
 // speak the narration with a TTS provider onto the voice lane, and retime
 // the elements to the narration.
 
+import i18n from '../../i18n';
 import { chat } from './providers';
 import { getAiSettings } from './settings';
 import { speechKey, synthesizeSpeech, type SpeechProvider } from './speech';
@@ -97,7 +98,7 @@ export async function narratePlan(plan: ScriptPlan, opts: NarrateOptions): Promi
   const failed: { scene: number; error: unknown }[] = [];
   for (let k = 0; k < todo.length; k++) {
     const { i, text } = todo[k];
-    opts.onProgress?.(`Scene ${i + 1} of ${plan.scenes.length}: “${text.slice(0, 48)}${text.length > 48 ? '…' : ''}”`, k, todo.length);
+    opts.onProgress?.(i18n.t('ai.progress.scene', { n: i + 1, total: plan.scenes.length, text: text.slice(0, 48) + (text.length > 48 ? '…' : '') }), k, todo.length);
     try {
       const blob = await synthesizeSpeech(opts.provider, key, text, opts.voice);
       const buffer = await audioContext().decodeAudioData(await blob.arrayBuffer());
@@ -157,7 +158,7 @@ export async function buildScript(plan: ScriptPlan, opts: BuildOptions = {}): Pr
   for (let si = 0; si < plan.scenes.length; si++) {
     const sc = plan.scenes[si];
     const ox = existing + si * W * 1.2;
-    opts.onProgress?.(`Building scene ${si + 1} of ${plan.scenes.length}: ${sc.name}`);
+    opts.onProgress?.(i18n.t('ai.progress.building', { n: si + 1, total: plan.scenes.length, name: sc.name }));
     const scene: Scene = {
       id: crypto.randomUUID(), name: sc.name || `Scene ${si + 1}`, transition: si === 0 ? 'cut' : 'fade', transitionDuration: 0.6, clearBefore: si > 0,
     };
@@ -236,7 +237,7 @@ export async function buildScript(plan: ScriptPlan, opts: BuildOptions = {}): Pr
   // scenes), then the elements are retimed so each is drawn during its phrase
   let takes = opts.narration ?? [];
   if (!takes.length && opts.narrate) {
-    takes = (await narratePlan(plan, { ...opts.narrate, onProgress: (m) => opts.onProgress?.(`Narrating ${m}`) })).takes;
+    takes = (await narratePlan(plan, { ...opts.narrate, onProgress: (m) => opts.onProgress?.(i18n.t('ai.progress.narrating', { what: m })) })).takes;
   }
   if (takes.length) {
     const phrases: { start: number; end: number }[] = [];
@@ -244,7 +245,7 @@ export async function buildScript(plan: ScriptPlan, opts: BuildOptions = {}): Pr
     for (const take of takes) {
       const si = take.scene;
       if (!scenes[si]) continue;
-      opts.onProgress?.(`Placing narration for scene ${si + 1} of ${plan.scenes.length}`);
+      opts.onProgress?.(i18n.t('ai.progress.placing', { n: si + 1, total: plan.scenes.length }));
       const src = await decodeToSource(take.blob, take.name);
       useStore.getState().addAudioClip({ id: crypto.randomUUID(), name: src.name, lane: 'voice', sourceId: src.id, startTime: at, offset: 0, duration: src.duration, volume: 1, fadeIn: 0, fadeOut: 0, muted: false, sceneId: scenes[si].id, ...clipCaptions(src.buffer, take.text) });
       // one phrase per item in the scene, cut at the narrator's real pauses
@@ -261,5 +262,5 @@ export async function buildScript(plan: ScriptPlan, opts: BuildOptions = {}): Pr
       for (const [id, p] of patches) cur.updateElement(id, p);
     }
   }
-  opts.onProgress?.('Done');
+  opts.onProgress?.(i18n.t('ai.progress.done'));
 }

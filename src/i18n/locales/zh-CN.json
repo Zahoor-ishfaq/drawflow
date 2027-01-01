@@ -1,0 +1,1848 @@
+{
+  "common": {
+    "cancel": "取消",
+    "save": "保存",
+    "close": "关闭",
+    "ok": "确定",
+    "font": "字体",
+    "size": "大小",
+    "look": "外观",
+    "position": "位置",
+    "top": "顶部",
+    "middle": "中间",
+    "bottom": "底部",
+    "textColour": "文字颜色",
+    "width": "宽度",
+    "height": "高度",
+    "reset": "重置",
+    "stop": "停止",
+    "record": "录制",
+    "tryAgain": "重试",
+    "resize": "拖动调整大小",
+    "duplicate": "创建副本 (Ctrl+D)",
+    "delete": "删除 (Del)"
+  },
+  "language": {
+    "title": "语言",
+    "hint": "尚未翻译的文字暂以英文显示。"
+  },
+  "topBar": {
+    "projectName": "项目名称",
+    "undo": "撤销 (Ctrl+Z)",
+    "redo": "重做 (Ctrl+Shift+Z)",
+    "preview": "预览",
+    "download": "下载视频",
+    "connectAi": "连接 AI (MCP)",
+    "connectAiHint": "让 Claude Desktop、Cursor、Windsurf 或其他 AI 应用使用 DrawFlow 制作视频"
+  },
+  "canvas": {
+    "empty": "画布是空的",
+    "emptyHint": "虚线框内的所有内容就是视频拍到的画面。从工具栏添加文字、形状或图片；拖动纸面可以移到新的镜头。",
+    "fromTemplate": "从模板开始",
+    "editView": "编辑视图",
+    "cameraView": "镜头视图",
+    "editHint": "编辑无限画布",
+    "cameraHint": "查看镜头在当前时间看到的画面",
+    "zoomOut": "缩小",
+    "zoom100": "缩放到 100%",
+    "zoomIn": "放大",
+    "fit": "显示全部",
+    "boundary": "镜头边界：视频拍到的范围"
+  },
+  "view": {
+    "menu": "视图",
+    "snap": "吸附到网格",
+    "gridSize": "网格大小",
+    "rulers": "标尺",
+    "guides": "拖动时显示智能参考线",
+    "stats": "性能统计",
+    "lowQuality": "低画质预览（更快）",
+    "theme": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统",
+    "fullscreen": "全屏预览",
+    "plugins": "插件…",
+    "shortcuts": "键盘快捷键"
+  },
+  "rail": {
+    "library": "素材库",
+    "text": "文字",
+    "charts": "图表",
+    "voice": "配音",
+    "subtitles": "字幕",
+    "ai": "AI",
+    "layers": "图层",
+    "hand": "手",
+    "paper": "纸张",
+    "closePanel": "关闭面板",
+    "plugin": "插件",
+    "titles": {
+      "library": "素材库",
+      "text": "添加文字",
+      "charts": "添加图表",
+      "voice": "配音与声音",
+      "subtitles": "字幕",
+      "ai": "AI 助手",
+      "layers": "图层",
+      "hand": "设置手",
+      "paper": "设置纸张"
+    }
+  },
+  "help": {
+    "button": "帮助",
+    "buttonHint": "引导教程、快捷键和联系方式",
+    "showMe": "演示给我看——选择一个功能",
+    "tips_other": "{{count}} 条提示",
+    "shortcuts": "全部键盘快捷键",
+    "docs": "文档",
+    "contact": "联系与帮助",
+    "report": "报告问题或在 GitHub 上提问",
+    "madeBy": "{{name}} 是免费的开源软件，由 {{author}} 制作。",
+    "openSource": "开源",
+    "sourceCode": "GitHub 上的源代码"
+  },
+  "transport": {
+    "toStart": "跳到开头",
+    "toEnd": "跳到结尾",
+    "play": "播放",
+    "pause": "暂停",
+    "playKey": "播放（空格键）",
+    "pauseKey": "暂停（空格键）"
+  },
+  "timeline": {
+    "resize": "拖动调整时间轴高度",
+    "zoomOut": "缩小时间轴",
+    "zoomIn": "放大时间轴（Ctrl+滚轮）",
+    "fit": "显示整个时间轴",
+    "fitShort": "全览",
+    "record": "录音",
+    "stop": "停止",
+    "recordHint": "从播放头开始播放画面，同时录制配音",
+    "stopHint": "停止录音",
+    "lanes": "轨道",
+    "laneForced": "含有片段，始终显示",
+    "laneShow": "显示{{lane}}轨道",
+    "lane": {
+      "music": "音乐",
+      "voice": "配音",
+      "sfx": "音效"
+    },
+    "laneHint": {
+      "music": "音乐：把文件拖到这里，或使用音乐工具",
+      "voice": "配音：按“录音”，或从配音工具添加一段配音",
+      "sfx": "音效：把短音频拖到这里"
+    },
+    "scene": "场景",
+    "sceneHint": "添加场景（为故事的下一部分铺开一段新纸面）"
+  },
+  "inspector": {
+    "elements_other": "{{count}} 个元素",
+    "projectSettings": "项目设置",
+    "playEarlier": "提前播放",
+    "playLater": "推后播放",
+    "copyAnimation": "复制动画设置 (Ctrl+Shift+C)",
+    "pasteAnimation": "粘贴动画设置 (Ctrl+Shift+V)",
+    "tab": {
+      "chart": "图表",
+      "animation": "动画",
+      "style": "样式"
+    },
+    "arrange": "排列",
+    "group": "组合",
+    "groupHint": "合并为一个元素 (Ctrl+G)",
+    "lock": "锁定",
+    "unlock": "解锁",
+    "show": "显示",
+    "hide": "隐藏",
+    "toFront": "置于顶层",
+    "toBack": "置于底层",
+    "animation": "动画",
+    "pasteToAll": "将动画粘贴到全部",
+    "pasteToAllHint": "将复制的动画设置应用到所有选中的元素 (Ctrl+Shift+V)",
+    "drawTogether": "同时绘制",
+    "drawTogetherHint": "让这些元素同时绘制",
+    "moveToScene": "移到场景",
+    "chooseScene": "选择场景…",
+    "selectionTip": "按住 Shift 单击可加选；在纸面上按住 Shift 拖动可框选。方向键可微调位置。"
+  },
+  "project": {
+    "buttonHint": "项目：检查点会自动保存在此浏览器中",
+    "saving": "正在保存…",
+    "dirty": "有未保存的更改",
+    "saved": "已保存 · {{when}}",
+    "failed": "保存失败",
+    "notSaved": "尚未保存",
+    "justNow": "刚刚",
+    "secondsAgo": "{{count}} 秒前",
+    "minutesAgo": "{{count}} 分钟前",
+    "projects": "项目、模板和历史记录…",
+    "projectsHint": "此浏览器中保存的全部内容",
+    "new": "新建项目",
+    "newHint": "当前项目会保留在项目列表中",
+    "fromTemplate": "从模板新建…",
+    "checkpoint": "立即保存检查点",
+    "checkpointHint": "每次更改后都会自动保存",
+    "version": "保存版本…",
+    "versionHint": "历史记录中一个可以返回的命名节点",
+    "asTemplate": "将项目另存为模板…",
+    "sceneTemplate": "将场景另存为模板…",
+    "sceneTemplateHint": "所选元素所在的场景（或最后一个场景）",
+    "selectionTemplate": "将所选内容另存为场景模板…",
+    "selectionTemplateHint": "可在任何项目中重复使用",
+    "toFile": "保存到文件…",
+    "toFileHint": "可备份或分享的 .drawflow.json 文件",
+    "openFile": "打开文件…",
+    "openFileHint": "作为新项目打开",
+    "cantOpen": "无法打开此文件。",
+    "confirmNewTitle": "新建项目？",
+    "confirmNewMessage": "当前项目会保留在项目列表中，并打开一个空白项目。",
+    "keepWorking": "继续编辑",
+    "versionTitle": "保存版本",
+    "templateTitle": "另存为模板",
+    "sceneTemplateTitle": "将场景另存为模板",
+    "versionPlaceholder": "例如：改版之前",
+    "templatePlaceholder": "模板名称",
+    "fixedTitle": "已修复并打开",
+    "fixedMessage": "文件中的部分内容已被调整：",
+    "andMore": "…以及另外 {{count}} 项"
+  },
+  "subtitles": {
+    "show": "在视频中显示字幕",
+    "linesFromFile_other": "共 {{count}} 行，来自你的 .srt 文件。",
+    "linesFromVoice_other": "共 {{count}} 行，与配音同步。",
+    "none": "还没有字幕。AI 配音会自动生成字幕。对于录音或音频文件，请在时间轴上选中它的片段，并填写其中说的话；也可以导入 .srt 文件。",
+    "wordByWord": "逐词显示",
+    "styleGroup": "字幕样式",
+    "style": {
+      "plain": "整行",
+      "highlight": "逐词高亮",
+      "pop": "弹出",
+      "karaoke": "卡拉 OK",
+      "typewriter": "打字机"
+    },
+    "styleHint": {
+      "plain": "整行一次显示，和普通字幕一样。",
+      "highlight": "正在说的词下方出现一条高亮色的色带。",
+      "pop": "词语先以淡色等待，说到时弹出。正在说的词使用高亮色。",
+      "karaoke": "高亮色随着朗读从左到右扫过每个词。",
+      "typewriter": "每个词在说到时出现。"
+    },
+    "accent": "高亮色（正在说的词和关键词）",
+    "group": "每次显示的词数",
+    "wholeLine": "整行",
+    "words_other": "{{count}} 个词",
+    "band": "文字后面加深色底条",
+    "safeArea": "避开手机应用的按钮",
+    "safeAreaSub": "用于 Shorts、TikTok 和 Reels 的竖屏视频",
+    "safeAreaHint": "在竖屏视频中，文字会保持在 Shorts、TikTok 和 Reels 覆盖在底部的按钮和说明文字上方",
+    "import": "导入 .srt",
+    "importHint": "用字幕文件代替配音本身的文字，用于整个视频",
+    "save": "保存 .srt",
+    "saveHint": "将字幕保存为文件，可上传到 YouTube，或用记事本编辑后再导入",
+    "removeImported": "移除导入的文件",
+    "removeImportedHint": "恢复为根据配音生成的字幕",
+    "keyWords": "关键词",
+    "lineBefore": "上一行",
+    "nextLine": "下一行",
+    "lineOf": "第 {{line}} 行，共 {{count}} 行",
+    "wordTip": "{{from}} – {{to}}。单击选中，双击设为关键词。",
+    "wordTipKey": "{{from}} – {{to}} · 关键词。单击选中，双击设为关键词。",
+    "isKey": "关键词：以高亮色放大弹出",
+    "ownColour": "单独的颜色",
+    "saidFrom": "开始（秒）",
+    "until": "结束（秒）",
+    "pillsTip": "双击一个词即可设为关键词。时间来自配音，可以在这里微调。"
+  },
+  "charts": {
+    "intro": "手会先画坐标轴，再画柱形、折线或扇区，最后写上数字。添加图表后，在右侧的属性面板中输入你自己的数据。",
+    "type": {
+      "bar": "柱状图",
+      "line": "折线图",
+      "pie": "饼图",
+      "donut": "环形图",
+      "gauge": "仪表盘"
+    },
+    "typeHint": {
+      "bar": "并排比较数量",
+      "line": "展示随时间的变化",
+      "pie": "展示整体中的各个部分",
+      "donut": "整体中的各个部分，中间留白",
+      "gauge": "一个数字与目标的对比"
+    },
+    "chart": "图表",
+    "typeGroup": "图表类型",
+    "title": "标题",
+    "noTitle": "无标题",
+    "data": "数据",
+    "dataGauge": "数据（标签, 数值）",
+    "dataHelp": "每行一项：<b>标签, 数值</b>。一行写多个数值会生成多个系列；第一行写名称则作为系列名。可以从电子表格粘贴，也可以导入 CSV 文件。",
+    "needData": "请至少输入一行，例如：2024, 55",
+    "importCsv": "导入 CSV",
+    "fullAt": "满值",
+    "numbers": "数字",
+    "showPercent": "显示百分比",
+    "showValues": "在图表上标出数值",
+    "countUp": "数字逐渐增加",
+    "countUpSub": "手画到每个数字时，它从 0 开始增加",
+    "countUpHint": "绘制图表时，数字从 0 增加到实际数值",
+    "prefix": "前缀（如 ¥）",
+    "suffix": "后缀（如 %）",
+    "lineLook": "线条",
+    "barLook": "柱形和扇区",
+    "fill": {
+      "solid": "填充",
+      "hachure": "阴影线",
+      "none": "仅轮廓"
+    },
+    "wobble": "抖动：{{how}}",
+    "rough": {
+      "clean": "线条平直",
+      "little": "略有抖动",
+      "hand": "手绘感",
+      "very": "非常粗糙"
+    },
+    "reseed": "换一种画法",
+    "reseedHint": "用不同的抖动重新绘制同一个图表",
+    "colours": "颜色",
+    "textAxes": "文字和坐标轴",
+    "missingFont": "此字体缺少 {{chars}}。要显示中文或日文，请添加包含这些字符的字体（文字面板 → “字体…”按钮），然后在这里选择它。",
+    "textSize": "文字大小"
+  },
+  "frame": {
+    "frame": "画框",
+    "shape": {
+      "circle": "圆形",
+      "squircle": "圆润方形",
+      "rounded": "圆角矩形",
+      "ring": "手绘圆环"
+    },
+    "add": "放入画框",
+    "addHint": "把图片显示在带边框的圆形中（会先裁成正方形）",
+    "border": "边框",
+    "borderWidth": "边框宽度",
+    "sketchy": "手绘边框",
+    "shadow": "柔和阴影",
+    "square": "裁成正方形",
+    "squareHint": "从中间裁成正方形，让圆形保持正圆",
+    "remove": "移除画框",
+    "onScreen": "屏幕位置",
+    "pin": "镜头移动时保持不动",
+    "pinSub": "它还会浮在上层：播放时绘制会继续进行。",
+    "pinHint": "就像角落里的主讲人：镜头缩放或移动时，它在视频中的位置保持不变",
+    "corner": "移到角落",
+    "corners": {
+      "top-left": "左上",
+      "top-right": "右上",
+      "bottom-left": "左下",
+      "bottom-right": "右下"
+    }
+  },
+  "presenter": {
+    "title": "录制自己",
+    "starting": "正在启动摄像头…",
+    "playAlong": "我说话时播放画板",
+    "playAlongSub": "从 {{time}} 秒处的元素开始，播放到结尾时停止",
+    "adding": "正在添加片段…",
+    "note": "片段会放进角落的圆形里，镜头移动时保持不动。你的声音会放到配音轨道上，这样字幕可以跟随它。"
+  },
+  "presenterMoves": {
+    "title": "全屏与自动避让",
+    "dodge": "下方有内容绘制时移到一边",
+    "dodgeSub": "绘制那部分内容时，它会滑到另一边，之后再回来。",
+    "fullScreen": "全屏",
+    "fullScreenNote": "每段时间开始时放大到全屏，结束时回到角落。",
+    "none": "目前不会全屏。",
+    "from": "从",
+    "to": "到",
+    "goTo": "把播放头移到这里",
+    "remove": "删除这段时间",
+    "addHere": "从播放头处全屏（{{time}} 秒）"
+  },
+  "avatar": {
+    "title": "会说话的头像",
+    "add": "添加会说话的头像",
+    "addHint": "角落里的卡通主持人，嘴巴随配音轨道动，还会眨眼",
+    "note": "它的嘴巴随下面所选轨道的音量张合，并会自己眨眼。镜头移动时它留在角落里。",
+    "noVoice": "这条轨道上还没有声音：录制或添加配音后，嘴巴就会跟着动。",
+    "hair": "发型",
+    "hairs": {
+      "short": "短发",
+      "long": "长发",
+      "curly": "卷发",
+      "bun": "丸子头",
+      "none": "无"
+    },
+    "skin": "肤色",
+    "hairColor": "发色",
+    "shirt": "衣服",
+    "backdrop": "背后的圆",
+    "noBackdrop": "不要圆",
+    "glasses": "眼镜",
+    "lane": "嘴巴跟随",
+    "lanes": {
+      "voice": "配音",
+      "sfx": "音效",
+      "music": "音乐"
+    }
+  },
+  "words": {
+    "language": "语言",
+    "offlineHint": "在这台电脑上识别字词，不需要密钥也不需要联网（第一次需下载 76 MB）",
+    "downloading": "正在获取识别模型… {{percent}}%"
+  },
+  "anim": {
+    "dir": {
+      "left": "左",
+      "right": "右",
+      "top": "上",
+      "bottom": "下",
+      "up": "上",
+      "down": "下"
+    },
+    "ease": {
+      "easeOut": "减速",
+      "easeIn": "加速",
+      "easeInOut": "平滑",
+      "linear": "匀速"
+    },
+    "order": {
+      "file": "按文件中的顺序",
+      "reverse": "倒序",
+      "leftToRight": "左 → 右",
+      "rightToLeft": "右 → 左",
+      "topToBottom": "上 → 下",
+      "bottomToTop": "下 → 上",
+      "centerOut": "从中心向外"
+    },
+    "reveal": {
+      "scribble": "涂抹",
+      "wipe": "擦入",
+      "radial": "径向",
+      "center": "从中心"
+    },
+    "emph": {
+      "none": "无",
+      "pulse": "脉动",
+      "shake": "摇晃",
+      "bounce": "弹跳",
+      "spin": "旋转",
+      "grow": "放大",
+      "highlight": "高亮"
+    },
+    "exits": {
+      "none": "留在画板上",
+      "fade": "淡出",
+      "slide": "滑出",
+      "wipe": "擦除",
+      "shrink": "缩小消失",
+      "erase": "擦掉（手把它擦去）",
+      "reverseDraw": "倒放绘制"
+    },
+    "routes": {
+      "none": "停在原处",
+      "draw": "在画板上画我自己的路径…",
+      "arcLeft": "向左上方飞去",
+      "arcRight": "向右上方飞去",
+      "wave": "波浪式向右",
+      "left": "直线向左",
+      "right": "直线向右",
+      "up": "直线向上",
+      "along_other": "沿它的路径（{{count}} 个点）"
+    },
+    "entrances": {
+      "reveal": "手把它显现出来",
+      "draw": "手把它画出来",
+      "slide": "滑入",
+      "wipe": "擦入",
+      "fade": "淡入",
+      "scale": "缩放进入",
+      "pop": "弹出",
+      "bounce": "弹跳进入",
+      "typewriter": "打字机",
+      "appear": "直接出现"
+    },
+    "plugin": "{{label}}（插件）",
+    "motionPath": "运动路径",
+    "travel": "出现后移动",
+    "done": "完成",
+    "editPath": "在画板上编辑路径",
+    "editPathHint": "点击画板添加点；拖动点可移动它。Backspace 删除最后一个点，Enter 完成。",
+    "takes": "用时",
+    "setsOffAfter": "出发前等待",
+    "speed": "速度",
+    "orient": "转向前进的方向",
+    "facing": "图片朝向",
+    "smoothCurve": "用平滑曲线连接各点",
+    "motionWindow": "在 {{start}} 秒出发，{{end}} 秒到达并停在那里；后面的元素同时继续绘制。",
+    "needPoint": "请在画板上至少再添加一个点，让它有地方可去。",
+    "timing": "时间",
+    "animateDraw": "动画 — 绘制用时（秒）",
+    "animateAppear": "动画 — 出现用时（秒）",
+    "pause": "暂停 — 绘制后停留",
+    "transitionFirst": "过渡 — 镜头移动（第一个元素：无）",
+    "transition": "过渡 — 镜头移到这里",
+    "withPrevious": "与上一个元素同时开始",
+    "startsAt": "{{start}} 秒开始 · {{end}} 秒结束",
+    "leavesAt": " · {{time}} 秒离开",
+    "entrance": "入场",
+    "effect": "效果",
+    "slideFrom": "滑入方向",
+    "wipeFrom": "擦入方向",
+    "easing": "缓动",
+    "strokeOrder": "笔画顺序",
+    "revealLabel": "显现方式",
+    "hand": "绘画的手",
+    "emphasis": "强调",
+    "afterDrawn": "绘制完成后",
+    "each": "每次",
+    "times": "次数",
+    "delay": "延迟",
+    "emphasisNote": "{{kind}} {{repeat}} 次 × {{duration}} 秒，绘制后 {{delay}} 秒 — 下一个元素会等它结束",
+    "exit": "退场",
+    "leavesBoard": "离开画板",
+    "afterPause": "暂停之后",
+    "towards": "方向",
+    "exitNote": "暂停后 {{delay}} 秒离开，用时 {{duration}} 秒 — 后面的元素同时继续绘制。",
+    "camera": "镜头",
+    "framing": "绘制时的取景",
+    "cam": {
+      "previous": "保持",
+      "custom": "这个镜头",
+      "auto": "放大到它",
+      "scene": "场景",
+      "whole": "全部"
+    },
+    "zoomTightness": "放大程度",
+    "goToShot": "转到镜头",
+    "goToShotHint": "把画布移到绘制这个元素时镜头所在的位置",
+    "setFromBoundary": "按边框设定",
+    "setFromBoundaryHint": "把画布上的虚线边框记录为这个元素的镜头",
+    "camHelp": {
+      "previous": "保持：这个元素沿用上一个镜头。要在这里开始新镜头，请平移或缩放画布，直到虚线边框框住你想要的内容，然后按“按边框设定”。",
+      "custom": "这个元素开始一个新镜头（与边框不同时，画布上显示青色轮廓）。要修改它：转到镜头，平移或缩放画布，然后按边框设定。",
+      "whole": "镜头拉远以显示所有元素。",
+      "scene": "镜头框住这个场景中的所有内容。",
+      "auto": "镜头单独放大到这个元素。"
+    }
+  },
+  "xform": {
+    "align": {
+      "left": "左对齐",
+      "hcenter": "水平居中",
+      "right": "右对齐",
+      "top": "顶部对齐",
+      "vcenter": "垂直居中",
+      "bottom": "底部对齐"
+    },
+    "spreadH": "均分 ↔",
+    "spreadHHint": "水平等距",
+    "spreadV": "均分 ↕",
+    "spreadVHint": "垂直等距",
+    "transform": "变换",
+    "flipH": "水平翻转",
+    "flipV": "垂直翻转",
+    "unlock": "解锁 (Ctrl+L)",
+    "lock": "锁定位置 (Ctrl+L)",
+    "show": "显示 (Ctrl+Shift+H)",
+    "hide": "在视频中隐藏 (Ctrl+Shift+H)",
+    "ungroup": "取消组合",
+    "ungroupHint": "取消组合 (Ctrl+Shift+G)",
+    "opacity": "不透明度",
+    "arrange": "排列",
+    "alignFrame": "对齐到视频画面",
+    "stacking": "层叠顺序",
+    "toBack": "置于底层 (Ctrl+[)",
+    "backward": "下移一层 ([)",
+    "forward": "上移一层 (])",
+    "toFront": "置于顶层 (Ctrl+])",
+    "layer": "图层 {{layer}}",
+    "image": "图片",
+    "crop": {
+      "left": "裁剪左侧",
+      "right": "裁剪右侧",
+      "top": "裁剪顶部",
+      "bottom": "裁剪底部"
+    },
+    "replaceImage": "替换图片…",
+    "resetCrop": "重置裁剪",
+    "picture": "图片",
+    "pictureSize": "{{width}} × {{height}} 像素。",
+    "pictureHint": "用画布上的角手柄或上方的缩放值调整大小。",
+    "style": "样式",
+    "ownColours": "图稿保留自己的颜色",
+    "oneColour": "使用单一颜色",
+    "stroke": "描边颜色",
+    "fill": "填充颜色",
+    "strokeWidth": "描边宽度",
+    "fillAfter": "绘制后填充"
+  },
+  "panels": {
+    "project": {
+      "title": "项目",
+      "name": "名称",
+      "size": "视频尺寸",
+      "sizes": {
+        "wide": "16:9 · 1920 × 1080（横屏）",
+        "tall": "9:16 · 1080 × 1920（竖屏）",
+        "square": "1:1 · 1080 × 1080（方形）"
+      },
+      "fps": "帧率",
+      "camera": "镜头",
+      "movement": "镜头运动",
+      "easeOut": "减速",
+      "linear": "匀速",
+      "cut": "直接切换",
+      "fill": "自动取景 — 元素占画面的比例",
+      "zoomAtEnd": "结尾时拉远显示全部（否则停在最后一个镜头）",
+      "endHold": "最后一帧停留（秒）",
+      "note": "纸张和绘画的手在左侧工具栏中设置。点击画布上或下方条带中的元素即可编辑。"
+    },
+    "video": {
+      "title": "视频",
+      "note": "{{duration}} 秒的片段。编辑时保持静止，在镜头视图、预览和成片中播放。",
+      "startFrom": "从片段的第几秒开始",
+      "loop": "循环（否则停在最后一帧）",
+      "wait": "等片段播放完（{{duration}} 秒）",
+      "waitHint": "设置暂停时间，让画板等片段播放到结尾",
+      "reading": "正在读取声音…",
+      "addSound": "把它的声音加到时间轴",
+      "addSoundHint": "画板本身没有声音：这会把片段的声音放到时间轴上，你可以在那里剪切或调整音量",
+      "presenter": "设为角落里的讲解人",
+      "presenterHint": "讲解人画面：片段放进右下角的圆圈里，镜头移动时保持不动，声音放到旁白轨道",
+      "added": "已加到{{lane}}轨道，与片段同时开始。如果移动片段，也请移动它的声音。",
+      "voiceLane": "旁白",
+      "sfxLane": "音效",
+      "noSound": "无法读取这个视频的声音。"
+    },
+    "text": {
+      "title": "文字",
+      "content": "内容",
+      "updating": "正在更新…",
+      "update": "更新文字",
+      "failed": "无法重新生成文字。",
+      "bold": "粗体",
+      "italic": "斜体",
+      "alignLeft": "左对齐",
+      "alignCenter": "居中",
+      "alignRight": "右对齐",
+      "rtlHint": "从右到左的文字（希伯来文等；阿拉伯字母不会连写）",
+      "addFont": "字体…",
+      "addFontHint": "添加你自己的 TTF/OTF 字体（用于其他语言或风格）；它会随项目一起保存",
+      "fontFailed": "无法读取这个字体（{{error}}）。支持 TTF 和 OTF 文件，不支持 WOFF2。",
+      "fontFailedPlain": "无法读取这个字体。",
+      "rtlNote": "内置字体只包含拉丁字母，缺少的字符会显示为方框。请用“字体…”添加包含这些字符的字体（例如适合你的文字的 Noto 字体）。",
+      "lineSpacing": "行距",
+      "letterSpacing": "字距",
+      "yours": "{{name}}（你的）",
+      "fonts": {
+        "caveat": "Caveat（手写）",
+        "shadows": "Shadows Into Light（马克笔）",
+        "inter": "Inter（简洁无衬线）"
+      },
+      "noCjkFont": "这段文字包含中文、日文或韩文字符，但在这台电脑上没有找到含有这些字符的字体。请用“字体…”添加一个（TTF 或 OTF 文件）。"
+    }
+  },
+  "export": {
+    "title": "导出",
+    "custom": "自定义",
+    "phase": {
+      "loading": "正在准备…",
+      "capturing": "正在渲染画面…",
+      "encoding": "正在混合音频…",
+      "finishing": "正在写入文件…"
+    },
+    "formats": {
+      "pngSequence": "PNG 帧序列",
+      "png": "截图"
+    },
+    "unavailable": "无法导出视频。",
+    "unavailableNote": "这个浏览器没有内置视频编码器，而且页面没有跨源隔离，所以备用编码器也无法运行。GIF、PNG 帧序列和截图仍然可用。",
+    "format": "格式",
+    "size": "尺寸",
+    "render": "渲染范围",
+    "whole": "整个项目",
+    "sceneOnly": "仅 {{name}}（{{start}} 秒 – {{end}} 秒）",
+    "subtitles": "字幕",
+    "showSubtitles": "在视频中显示",
+    "saveSrt": "保存 .srt",
+    "height": "高度",
+    "gifFps": "（GIF 以 {{fps}} fps 播放）",
+    "gpu": "使用显卡（GPU）编码",
+    "gpuHint": "如果显卡有视频编码器就用它编码；如果显卡拒绝，DrawFlow 会自动改用处理器。",
+    "note": {
+      "png": "把播放头所在位置的画面保存为 PNG。",
+      "pngSequence": "每一帧都保存为编号的 PNG 并打包成 ZIP，便于在其他软件中合成。",
+      "gif": "动态 GIF，没有声音。请保持简短、尺寸小；480p 或更小最好。",
+      "native": "使用内置视频编码器渲染（有显卡时在显卡上）— 30 秒的片段通常不到一分钟。",
+      "software": "这个浏览器没有内置编码器，将使用较慢的软件编码器。"
+    },
+    "retry": "重新导出",
+    "start": "开始导出",
+    "keepOpen": "导出时请保持此页面打开。",
+    "done": "完成 — {{size}} MB，用时 {{seconds}} 秒",
+    "software": "（软件编码器）",
+    "onGpu": " · 在显卡上编码",
+    "onCpu": " · 在处理器上编码",
+    "download": "下载 {{file}}",
+    "another": "再导出一个",
+    "showDetails": "显示导出详情",
+    "hideDetails": "隐藏导出详情",
+    "copyDetails": "复制导出详情",
+    "copied": "已复制"
+  },
+  "tours": {
+    "start": {
+      "title": "入门",
+      "blurb": "从空白画板到下载视频，七条提示。",
+      "s1": {
+        "title": "添加图片",
+        "body": "一切从左侧开始。素材库里有 5,000 张图片、形状和人物 — 搜索你想要的（“想法”“火箭”“老师”），点击一张就能放到画板上。"
+      },
+      "s2": {
+        "title": "在画板上写字",
+        "body": "文字由手一笔一画写出来，使用真实的手写字体。输入文字，选好大小和字体，它会出现在已有内容旁边。"
+      },
+      "s3": {
+        "title": "在纸上排列内容",
+        "body": "拖动元素来移动；拉动角来调整大小；拖动空白处平移；滚轮缩放。虚线矩形是镜头 — 也就是视频从这里会显示的范围。"
+      },
+      "s4": {
+        "title": "这是它们被画出的顺序",
+        "body": "这个条带就是你的故事板：每个元素一张卡片，按场景分组。拖动卡片调整顺序，双击名称重命名，右键查看所有操作。"
+      },
+      "s5": {
+        "title": "时间和动画",
+        "body": "选中一个元素，这个面板会显示它画多久、停留多久、如何进入和离开，以及画它时镜头去哪里。"
+      },
+      "s6": {
+        "title": "观看",
+        "body": "预览会从头播放全部内容，包括手、镜头移动和声音。空格键暂停和继续；底部的时间轴显示当前位置。"
+      },
+      "s7": {
+        "title": "下载视频",
+        "body": "MP4、WebM 或 GIF，最高 4K，完全在你的电脑上渲染 — 不会上传任何内容。项目也会在你工作时自动保存在浏览器中。"
+      }
+    },
+    "library": {
+      "title": "素材库和图片",
+      "blurb": "搜索、分类、颜色、人物和你自己上传的图片。",
+      "s1": {
+        "title": "一次搜索全部",
+        "body": "输入你想要的内容。复数、同义词和错别字都能理解（“bulb”能找到灯泡，“rocet”能找到火箭）。结果按类分组：你的上传、插画、形状和图标。"
+      },
+      "s2": {
+        "title": "图片、形状、人物、上传",
+        "body": "图片是大型素材库；形状是基本几何图形和图标；人物收集了各种姿势、表情、手势和角色；上传是你自己的 SVG、PNG 和 JPG 图稿。"
+      },
+      "s3": {
+        "title": "按分类浏览",
+        "body": "插画是精细的扁平场景；卡通是手绘角色；其余是干净的线条图标，手会一笔一笔画出来。给任何内容加星标，就能在“收藏”里找到。"
+      },
+      "s4": {
+        "title": "黑白或彩色",
+        "body": "大多数图形也有彩色版本。勾选后会以彩色显示和添加；不勾选则是经典的黑色白板风格。"
+      },
+      "s5": {
+        "title": "你自己的图稿",
+        "body": "把任意 SVG、PNG 或 JPG 拖到画板上，或使用“上传”标签。SVG 会以矢量笔画画出；照片会以涂抹、擦入或径向方式显现 — 或者在 AI 标签中离线变成涂鸦。"
+      }
+    },
+    "timeline": {
+      "title": "时间轴和时间",
+      "blurb": "调整时间、重新排序、标记、音频轨道和缩放。",
+      "s1": {
+        "title": "播放、暂停、跳转",
+        "body": "从播放头开始播放，或跳到开头和结尾。右侧的时间显示当前位置和总长度。"
+      },
+      "s2": {
+        "title": "标尺",
+        "body": "点击可移动播放头。双击（或按 M）放置标记 — 一个命名的时间点，其他内容都会吸附到它。拖动标记可移动；右键可重命名或删除。"
+      },
+      "s3": {
+        "title": "真实时间轴上的元素",
+        "body": "每个块是一个元素：浅色的引入段（镜头移动）、绘制，然后是停留。拖动边缘调整时间，拖动整个块调整顺序。元素总是一个接一个播放 — 在检查器中勾选“与上一个元素同时开始”即可同时画两个。"
+      },
+      "s4": {
+        "title": "音频轨道",
+        "body": "音乐、旁白和音效各有自己的轨道。拖动片段来移动（它们不会重叠），拖动两端来剪切，按 S 在播放头处分割。片段始终留在所属的轨道上。"
+      },
+      "s5": {
+        "title": "在有片段之前显示轨道",
+        "body": "轨道上有内容时才会出现；在这里勾选一条可以提前显示，方便把文件直接拖上去。"
+      },
+      "s6": {
+        "title": "缩放时间轴",
+        "body": "在时间轴上按住 Ctrl 滚动滚轮可以围绕光标缩放；按钮可以逐步放大缩小；“适合”显示整个项目。拖动时间轴上方的横条可以让它更高。"
+      }
+    },
+    "scenes": {
+      "title": "场景",
+      "blurb": "把故事分成带过渡效果的场景。",
+      "s1": {
+        "title": "场景为条带分组",
+        "body": "卡片按带颜色的场景标题分组。点击标题跳到该场景，双击重命名，右键可设置过渡、纸张、复制、排序或删除。"
+      },
+      "s2": {
+        "title": "添加场景",
+        "body": "新场景从到目前为止所有内容右侧的一张新纸开始 — 镜头会滑过去，之后添加的元素都属于它。右键卡片可以把它移到另一个场景。"
+      },
+      "s3": {
+        "title": "过渡",
+        "body": "右键场景标题并选择“场景设置”：切换、淡入或擦入到该场景、它的长度、是否先清空画板，以及只用于该场景的纸张样式。镜头设为“场景”的元素在绘制时会框住整个场景。"
+      }
+    },
+    "camera": {
+      "title": "镜头",
+      "blurb": "视频显示什么，以及何时移动。",
+      "s1": {
+        "title": "编辑视图和镜头视图",
+        "body": "编辑视图是无限大的纸。镜头视图准确显示当前时间视频中显示的内容 — 导出前用它检查取景。"
+      },
+      "s2": {
+        "title": "虚线边框",
+        "body": "在编辑视图中，虚线矩形就是镜头。平移或缩放画布时边框会跟着移动；在你平移离开之前，新添加的元素共用这个镜头，所以你可以一个镜头一个镜头地构建视频。"
+      },
+      "s3": {
+        "title": "每个元素的取景",
+        "body": "选中一个元素：在“镜头”下选择保持（沿用上一个镜头）、这个镜头、放大到它、场景或全部。“转到镜头”把画布移到该取景；对准边框后，“按边框设定”会记录它。"
+      },
+      "s4": {
+        "title": "镜头如何移动",
+        "body": "项目设置（未选中任何内容时）里有镜头运动方式 — 减速、匀速或直接切换 — 以及放大到元素时它占画面的比例。元素上的“过渡”秒数就是移动时间。"
+      }
+    },
+    "voice": {
+      "title": "旁白、音乐和声音",
+      "blurb": "录音、导入、AI 语音、音效和按旁白对齐。",
+      "s1": {
+        "title": "旁白工具",
+        "body": "在动画播放时录制旁白，上传录音，或输入文字生成 AI 语音。音乐和音效也在这里。"
+      },
+      "s2": {
+        "title": "边播放边录音",
+        "body": "按下录音：从播放头开始播放，你的麦克风声音会录到旁白轨道上。轨道下方已有的内容会被剪切或分割 — 就像真正的剪辑软件。"
+      },
+      "s3": {
+        "title": "在轨道上编辑片段",
+        "body": "拖动来移动，拖动两端来剪切，按 S 分割；检查器提供音量、淡入淡出、静音、独奏、标准化和背景降噪。"
+      },
+      "s4": {
+        "title": "让绘制对齐旁白",
+        "body": "在旁白工具中，“按旁白对齐”会根据旁白的语句重新安排每个元素的时间 — 依据它听到的停顿（离线），或依据文字稿（使用 Groq 或 OpenAI 密钥的 Whisper）。"
+      }
+    },
+    "ai": {
+      "title": "AI 助手",
+      "blurb": "创建元素、带旁白的完整脚本和照片涂鸦。",
+      "s1": {
+        "title": "使用你自己的密钥",
+        "body": "AI 标签支持 Anthropic、OpenAI、Groq 或 Gemini — 密钥只保存在这个浏览器中，只发送给对应的服务商。Groq 和 Gemini 有免费额度。在齿轮图标下设置。"
+      },
+      "s2": {
+        "title": "创建 · 脚本 · 照片",
+        "body": "创建：描述画板上应该有什么，得到可以添加的图片、文字和绘画。脚本：粘贴脚本或主题，得到完整的场景，可选择配上旁白并与语音对齐。照片：把照片变成涂鸦（离线）或卡通（使用图像模型）。"
+      },
+      "s3": {
+        "title": "谁负责什么",
+        "body": "文字和脚本使用选中单选按钮的服务商；图片使用“图片”下的服务商；语音在每次请求时选择。如果出错，对话框会说明涉及哪个设置。"
+      }
+    },
+    "hand-paper": {
+      "title": "手和纸张",
+      "blurb": "选择绘画的手和它作画的画板。",
+      "s1": {
+        "title": "绘画的手",
+        "body": "马克笔、钢笔或粉笔，每种都有右手和左手 — 也可以上传你自己手的照片，然后点击笔尖所在的位置。每个元素都可以在“动画”下使用自己的手。"
+      },
+      "s2": {
+        "title": "纸张",
+        "body": "空白、方格、点阵、横线、米色、黑板或牛皮纸，任意颜色。场景可以单独设置。黑板会把默认墨色变成白色。"
+      }
+    },
+    "layers": {
+      "title": "图层和选择",
+      "blurb": "层叠、锁定、隐藏、组合和多选。",
+      "s1": {
+        "title": "图层面板",
+        "body": "所有元素，最上层的排在最前。拖动手柄改变顺序（这也是绘制顺序），锁定总是误抓的内容，隐藏你还不确定的内容 — 隐藏的元素不占时间，也不会出现在视频中。"
+      },
+      "s2": {
+        "title": "选择多个",
+        "body": "按住 Shift 点击可加入选择，按住 Shift 在空白处拖动可框选，Ctrl+A 全选。选中多个后，可以对齐、均分、组合，或让它们同时绘制。"
+      }
+    },
+    "export": {
+      "title": "下载视频",
+      "blurb": "格式、尺寸、单个场景和速度。",
+      "s1": {
+        "title": "导出",
+        "body": "MP4（H.264）和 WebM（VP9）使用浏览器自带的编码器，多路并行；也可以导出 GIF 和 PNG 帧序列。可选 720p 到 4K 或任意高度，整个项目或单个场景，随时可以取消。"
+      },
+      "s2": {
+        "title": "渲染前检查",
+        "body": "预览和镜头视图准确显示将要渲染的内容。Shift+F 打开全屏预览。"
+      }
+    },
+    "shortcuts": {
+      "title": "键盘快捷键",
+      "blurb": "每个快捷键，显示在它适用的地方。",
+      "s1": {
+        "title": "播放",
+        "body": "空格键最需要记住；其余的用于逐帧移动和放置标记。"
+      },
+      "s2": {
+        "title": "编辑",
+        "body": "标准编辑键作用于选中的内容；方括号改变层叠顺序。"
+      },
+      "s3": {
+        "title": "画布",
+        "body": "在纸上移动和取景。"
+      },
+      "s4": {
+        "title": "音频",
+        "body": "选中一个片段时。"
+      },
+      "s5": {
+        "title": "应用",
+        "body": "对话框和命令面板，命令面板可以按名称执行应用中的任何操作。"
+      }
+    },
+    "ui": {
+      "tipOf": "提示 {{n}}/{{total}} · {{tour}}",
+      "aria": "{{tour}}：提示 {{n}}/{{total}}",
+      "end": "结束导览 (Esc)",
+      "endShort": "结束导览",
+      "skip": "跳过",
+      "back": "上一步",
+      "next": "下一步",
+      "done": "完成"
+    }
+  },
+  "shortcuts": {
+    "groups": {
+      "Playback": "播放",
+      "Editing": "编辑",
+      "Canvas": "画布",
+      "Audio": "音频",
+      "App": "应用"
+    },
+    "actions": {
+      "playPause": "播放 / 暂停",
+      "startEnd": "跳到开头 / 结尾",
+      "stepFrame": "后退 / 前进一帧",
+      "fullscreen": "全屏预览",
+      "marker": "在播放头处添加标记",
+      "undoRedo": "撤销 / 重做",
+      "copyCutPaste": "复制 / 剪切 / 粘贴",
+      "duplicate": "复制一份",
+      "selectAll": "全选",
+      "delete": "删除选中内容",
+      "nudge": "微移 1 像素 / 10 像素",
+      "group": "组合 / 取消组合",
+      "lock": "锁定 / 解锁",
+      "hide": "隐藏 / 显示",
+      "backForward": "下移一层 / 上移一层",
+      "backFront": "置于底层 / 置于顶层",
+      "animation": "复制 / 粘贴动画设置",
+      "deselect": "取消选择",
+      "motionPath": "绘制运动路径时：删除最后一个点 / 完成",
+      "pan": "平移",
+      "marquee": "框选",
+      "zoom": "缩放",
+      "fit": "显示全部 / 100%",
+      "frameSelection": "框住选中内容",
+      "snap": "切换网格吸附",
+      "rulers": "切换标尺",
+      "split": "在播放头处分割选中的片段",
+      "palette": "命令面板",
+      "projects": "项目和模板",
+      "export": "导出",
+      "versions": "版本历史（项目会自动保存）",
+      "help": "键盘快捷键"
+    },
+    "keyLabels": {
+      "playPause": "空格",
+      "nudge": "方向键 / Shift+方向键",
+      "pan": "拖动纸张 / 中键拖动",
+      "marquee": "Shift+拖动纸张",
+      "zoom": "滚轮 / Ctrl+= / Ctrl+-"
+    }
+  },
+  "lib": {
+    "shapes": {
+      "rect": "矩形",
+      "rounded-rect": "圆角矩形",
+      "ellipse": "椭圆",
+      "line": "直线",
+      "arrow": "箭头",
+      "star": "星形",
+      "check": "对勾",
+      "speech-bubble": "对话框"
+    },
+    "addShape": "添加{{name}}",
+    "add": "添加 {{name}}",
+    "shapesTitle": "形状",
+    "icons": "图标",
+    "iconGroups": {
+      "Business": "商务",
+      "Education": "教育",
+      "Tech": "科技",
+      "General": "通用"
+    },
+    "faves": "★ 收藏",
+    "recent": "最近使用",
+    "categories": {
+      "Illustrations": "插画",
+      "Objects": "物品",
+      "Business & Finance": "商业与金融",
+      "Technology": "科技",
+      "Education & Science": "教育与科学",
+      "Animals & Nature": "动物与自然",
+      "Food & Drink": "食物与饮料",
+      "Travel & Places": "旅行与地点",
+      "Activities": "活动",
+      "Health & Safety": "健康与安全",
+      "Symbols & Arrows": "符号与箭头",
+      "Cartoons": "卡通"
+    },
+    "colourHint": "有彩色版本的图形会以彩色显示和添加",
+    "colour": "有彩色版本时使用彩色",
+    "emptyFaves": "给图片加星标，就会收集在这里。",
+    "emptyRecent": "你用过的图片会显示在这里。",
+    "empty": "这里没有内容。",
+    "loading": "正在加载素材库…",
+    "credits": "图稿：OpenMoji 和 Mega Doodles（CC BY-SA 4.0）、Open Doodles 和 Open Peeps（CC0）、Tabler Icons、Health Icons、Flowbite 和 illlustrations.co（MIT）— 详见 CREDITS。",
+    "yourUploads": "你的上传",
+    "illustrations": "插画",
+    "shapesIcons": "形状和图标",
+    "search": "搜索 {{total}} 个图片、形状、人物、上传…",
+    "searchHint": "目前请用英文关键词搜索（rocket、idea、teacher）。",
+    "clear": "清除搜索",
+    "fromPlugins": "来自插件",
+    "noMatch": "没有与“{{query}}”匹配的内容。试试更简单的词 — 搜索能理解同义词（idea → light bulb）、复数和小的拼写错误。",
+    "tabs": {
+      "pictures": "图片",
+      "shapes": "形状",
+      "people": "人物",
+      "uploads": "上传"
+    },
+    "up": {
+      "unfave": "从收藏中移除",
+      "fave": "加入收藏",
+      "name": "名称",
+      "tags": "标签，用逗号分隔",
+      "addItem": "添加“{{name}}”",
+      "edit": "重命名或标记“{{name}}”",
+      "delete": "从上传中删除“{{name}}”",
+      "importing": "正在导入…",
+      "importingPack": "正在导入素材包… {{done}}/{{total}}",
+      "noPictures": "在“{{file}}”中没有找到图片。",
+      "readingPdf": "正在读取 PDF… 第 {{done}}/{{total}} 页",
+      "reading": "正在读取 {{file}}…",
+      "importFailed": "无法导入这个文件。",
+      "addFailed": "无法添加这张图片。",
+      "packing": "正在打包…",
+      "drop": "上传图片或视频（PNG、JPG、SVG、MP4、PDF…）",
+      "importPack": "导入素材包",
+      "importPackHint": "导入素材包（图片的 .zip，可附带 manifest.json）",
+      "exportPack": "导出素材包",
+      "exportPackHint": "把所有上传下载为可分享的素材包",
+      "saved": "已保存 {{count}} 个",
+      "note": "你上传的图片和视频会一直保存在这里，直到你删除它们。拖入 PDF 可导入其页面，也可以拖入图片的 .zip 素材包。"
+    },
+    "layers": {
+      "empty": "画板上还没有内容。",
+      "drawn": "{{label}} — 第 {{n}} 个绘制",
+      "onTop": "（最上层）",
+      "drag": "拖动以改变顺序",
+      "group": "组合",
+      "layer": "图层 {{layer}}",
+      "up": "上移（较晚绘制，在上层）",
+      "down": "下移（较早绘制，在下层）",
+      "unlock": "解锁",
+      "lock": "锁定",
+      "show": "在视频中显示",
+      "hide": "在视频中隐藏"
+    },
+    "hand": {
+      "default": "项目默认",
+      "none": "不显示手",
+      "noneSub": "线条自己画出来",
+      "auto": "自动",
+      "names": {
+        "marker": "马克笔",
+        "pen": "钢笔",
+        "chalk": "粉笔"
+      },
+      "descriptions": {
+        "marker": "黑色毡头笔 — 经典白板风格",
+        "pen": "圆珠笔 — 笔记本的感觉",
+        "chalk": "白色油漆笔 — 适合黑板"
+      },
+      "right": "{{name}} · 右手",
+      "left": "{{name}} · 左手",
+      "rightSub": "{{description}} — 右手，手臂从右边伸入",
+      "leftSub": "{{description}} — 左手，手臂从左边伸入",
+      "myHand": "我的手",
+      "clickTip": "请准确点击笔尖接触纸面的位置。",
+      "name": "名称",
+      "size": "屏幕上的大小（占画面高度的比例）",
+      "use": "使用这只手",
+      "remove": "移除“{{name}}”",
+      "addOwn": "添加你自己的手…",
+      "note": "除非在某个元素的动画设置中选择了别的手，否则所有元素都由这只手来画。",
+      "movement": "移动",
+      "smoothing": "平滑 — 0 紧贴笔画，越高越流畅",
+      "offsetX": "偏移 →",
+      "offsetY": "偏移 ↓",
+      "offsetNote": "当自定义照片的笔尖位置稍有偏差时，可用偏移相对笔尖微调手的图片（按其高度的比例）。",
+      "choosePhoto": "选择一张手的照片（背景透明的 PNG 或 WebP）"
+    },
+    "scene": {
+      "name": "场景名称",
+      "starts": "这个场景开始时",
+      "cut": "直接切换",
+      "fade": "淡入",
+      "wipe": "擦入",
+      "length": "过渡时长",
+      "clear": "这个场景开始时清空画板",
+      "paper": "这个场景的纸张",
+      "sameAsProject": "与项目相同",
+      "paperColour": "这个场景的纸张颜色",
+      "bgWhole": "整个视频的背景图片会显示在这个场景中。选择一张可为这个场景单独设置。",
+      "bgNote": "在这个场景后面铺满视频画面的照片或插画。",
+      "earlier": "提前",
+      "later": "延后",
+      "duplicate": "复制",
+      "select": "选择元素",
+      "camera": "镜头：整个场景",
+      "cameraHint": "让这个场景中每个元素的镜头都框住整个场景",
+      "delete": "删除",
+      "count_other": "这个场景中有 {{count}} 个元素。",
+      "deleteTitle": "删除“{{name}}”？",
+      "deleteAlso_other": "同时删除其中的 {{count}} 个元素吗？选择保留会把它们移到上一个场景。",
+      "empty": "这个场景是空的。",
+      "deleteToo": "同时删除元素",
+      "keep": "保留元素"
+    },
+    "papers": {
+      "plain": "空白",
+      "cream": "米色",
+      "grid": "方格",
+      "dots": "点阵",
+      "lined": "横线",
+      "kraft": "牛皮纸",
+      "chalkboard": "黑板"
+    },
+    "paperColour": "纸张颜色",
+    "text": {
+      "failed": "无法生成文字路径。",
+      "yours": "你的文字",
+      "placeholder": "输入一些文字…",
+      "adding": "正在添加…",
+      "add": "添加到画布",
+      "note": "手写字体在被画出来时最有说服力。文字由动画中的手一个字一个字地写出；在“动画”标签中选择“打字机”则会逐字打出。"
+    },
+    "people": {
+      "poses": "姿势",
+      "posesHint": "手绘风格的全身人物：坐着、阅读、跑步、跳舞、冥想…",
+      "faces": "表情",
+      "facesHint": "表达反应和情绪的面孔",
+      "gestures": "手势和手",
+      "gesturesHint": "指向、挥手、点赞、握手…",
+      "roles": "人物和角色",
+      "rolesHint": "学生、工人、专业人士…",
+      "search": "搜索人物…",
+      "loading": "正在加载…"
+    },
+    "bg": {
+      "failed": "无法读取这张图片。",
+      "title": "背景图片",
+      "reading": "正在读取…",
+      "change": "更换图片…",
+      "cover": "铺满画面",
+      "contain": "完整图片",
+      "strength": "强度（调低可让绘画更突出）",
+      "choose": "选择图片…",
+      "remove": "移除图片",
+      "notPicture": "请选择一张图片（PNG、JPG、WebP）。",
+      "fills": "它会铺满绘画后面的视频画面。镜头视图会按成片的样子显示它。",
+      "defaultNote": "在绘画后面铺满视频画面的照片或插画。",
+      "projectNote": "整个视频后面的照片或插画。每个场景都可以有自己的：右键场景，然后选择“场景设置”。"
+    }
+  },
+  "dlg": {
+    "confirm": "确认",
+    "delete": "删除",
+    "noFill": "无填充 — 点击启用",
+    "ruler": {
+      "seek": "定位",
+      "hint": "拖动定位 · 双击添加标记（M）",
+      "marker": "{{name}} — {{time}} 秒 · 拖动移动，点击编辑",
+      "colour": "颜色 {{c}}",
+      "deleteMarker": "删除标记"
+    },
+    "track": {
+      "transition": "此元素之前的转场（镜头移动）",
+      "drawing": "绘制时间",
+      "pause": "之后停顿"
+    },
+    "full": {
+      "exit": "退出全屏"
+    },
+    "problem": {
+      "whatToDo": "你可以这样做",
+      "hideMsg": "隐藏服务商的原始消息",
+      "showMsg": "显示服务商的原始消息",
+      "copy": "复制",
+      "aiSettings": "AI 设置"
+    },
+    "projects": {
+      "title": "项目",
+      "mine": "我的项目",
+      "templates": "模板",
+      "versions": "版本历史",
+      "newBlank": "新建空白项目",
+      "fromTemplate": "从模板开始",
+      "liveHere": "项目保存在此浏览器中；使用“保存到文件…”进行备份。",
+      "none": "还没有保存的项目。",
+      "open": "打开",
+      "noPreview": "暂无预览",
+      "empty": "空",
+      "isOpen": "（已打开）",
+      "elements_other": "{{count}} 个元素",
+      "seconds": "{{s}} 秒",
+      "today": "今天 {{time}}",
+      "duplicate": "复制",
+      "builtIn": "内置",
+      "building": "正在生成…",
+      "scenes_other": "约 {{s}} 秒 · {{count}} 个场景",
+      "yours": "你的模板",
+      "noYours": "在项目菜单中把任意项目或场景另存为模板，它就会出现在这里。把模板保存为文件即可分享。",
+      "addScene": "把此场景添加到当前项目",
+      "startFrom": "用此模板新建项目",
+      "template": "模板",
+      "sceneKind": "场景 · 添加到当前项目",
+      "projectKind": "项目",
+      "deleteTemplate": "删除模板",
+      "versionsHint": "工作时每隔几分钟会保留一个版本（选择“保存版本”时也会保留）。恢复会替换当前状态；撤销可以找回。",
+      "noVersions": "还没有版本 — 编辑几分钟后就会出现。",
+      "nothing": "还没有可保存版本的内容。",
+      "restore": "恢复",
+      "deleteVersion": "删除版本",
+      "files": "文件：使用项目菜单保存或打开 .drawflow.json。",
+      "deleteName": "删除“{{name}}”？",
+      "deleteProject": "项目及其版本历史将从此浏览器中删除。此操作无法撤销。",
+      "cannotUndo": "此操作无法撤销。"
+    },
+    "plugins": {
+      "title": "插件",
+      "installed": "已安装",
+      "none": "还没有插件。",
+      "enabled": "已启用",
+      "inline": "内嵌代码",
+      "reload": "重新加载",
+      "remove": "移除",
+      "registered": "已注册",
+      "effects_other": "{{count}} 个效果",
+      "providers_other": "{{count}} 个素材来源",
+      "exporters_other": "{{count}} 个导出器",
+      "panels_other": "{{count}} 个面板",
+      "effectList": "效果：{{list}}",
+      "trust": "插件拥有此页面的完全访问权限。只安装你信任的代码。移除插件后需要重新加载页面才会完全生效。",
+      "fromUrl": "从网址添加（ES 模块）",
+      "add": "添加",
+      "paste": "或粘贴插件代码",
+      "installPasted": "安装粘贴的代码",
+      "example": "使用示例",
+      "apiHint": "插件以默认导出提供 <c>{ id, name, setup(api) }</c>。在 <c>setup</c> 中调用 <c>api.plugins.registerEffect</c>、<c>registerAssetProvider</c>、<c>registerExporter</c> 或 <c>registerPanel</c>。完整 API 见 docs/plugins.md。"
+    },
+    "tpl": {
+      "explainer": {
+        "name": "讲解视频",
+        "desc": "问题 → 想法 → 原理 → 结果。经典的白板讲解结构。"
+      },
+      "youtube-intro": {
+        "name": "YouTube 片头",
+        "desc": "10 秒频道片头：名称、口号、订阅。"
+      },
+      "educational": {
+        "name": "教学课程",
+        "desc": "标题、三个配图要点和总结。"
+      },
+      "product-demo": {
+        "name": "产品演示",
+        "desc": "介绍产品，展示三个功能，最后号召行动。"
+      },
+      "business": {
+        "name": "商务演示",
+        "desc": "议程、数据、计划和下一步 — 简洁的无衬线文字。"
+      },
+      "social": {
+        "name": "社交媒体（竖屏）",
+        "desc": "9:16 短片：开场钩子、亮点和关注提示。"
+      },
+      "training": {
+        "name": "培训视频",
+        "desc": "带编号步骤和安全提示的分步说明。"
+      },
+      "marketing": {
+        "name": "营销推广",
+        "desc": "优惠、好处、紧迫感：有力的 20 秒推广。"
+      }
+    },
+    "layersHint": "最上层在前 — 拖动手柄或用箭头调整顺序。数字是绘制顺序；双击可重命名。",
+    "trimStart": "修剪开头",
+    "trimEnd": "修剪结尾",
+    "trackEmpty": "元素 — 拖动边缘调整时间，拖动方块调整顺序",
+    "film": {
+      "transition": "转场：镜头移动到此元素的时间",
+      "customCam": "自定义镜头取景",
+      "playHere": "从这里播放",
+      "animate": "动画（绘制）时间",
+      "pause": "之后停顿",
+      "empty": "你添加的元素会按绘制顺序显示在这里"
+    },
+    "restored": "已恢复你上次的工作"
+  },
+  "cmd": {
+    "placeholder": "输入命令…",
+    "none": "没有匹配的命令。",
+    "groups": {
+      "playback": "播放",
+      "project": "项目",
+      "edit": "编辑",
+      "entrance": "入场（所选）",
+      "emphasis": "强调（所选）",
+      "exit": "退场（所选）",
+      "scenes": "场景",
+      "view": "视图",
+      "help": "帮助",
+      "paper": "纸张",
+      "hand": "手"
+    },
+    "preview": "从头预览",
+    "fullscreen": "全屏预览",
+    "marker": "在播放头处添加标记",
+    "export": "导出视频…",
+    "projects": "项目、模板和历史…",
+    "templates": "从模板新建…",
+    "versions": "版本历史…",
+    "save": "立即保存检查点",
+    "undo": "撤销",
+    "redo": "重做",
+    "selectAll": "全选",
+    "duplicate": "复制所选",
+    "delete": "删除所选",
+    "group": "组合所选",
+    "lock": "锁定 / 解锁所选",
+    "hide": "隐藏 / 显示所选",
+    "together": "所选与上一个一起绘制",
+    "addScene": "添加场景",
+    "fit": "显示全部",
+    "frameSel": "聚焦所选",
+    "editView": "编辑视图",
+    "cameraView": "镜头视图",
+    "rulersShow": "显示标尺",
+    "rulersHide": "隐藏标尺",
+    "snapOn": "启用网格吸附",
+    "snapOff": "停用网格吸附",
+    "guidesOn": "启用智能参考线",
+    "guidesOff": "停用智能参考线",
+    "statsShow": "显示性能统计",
+    "statsHide": "隐藏性能统计",
+    "lowqOn": "启用低画质预览",
+    "lowqOff": "停用低画质预览",
+    "themeLight": "主题：浅色",
+    "themeDark": "主题：深色",
+    "themeSystem": "主题：跟随系统",
+    "shortcuts": "键盘快捷键",
+    "paper": "纸张：{{name}}",
+    "hand": "手：{{name}}",
+    "handNone": "手：无"
+  },
+  "lv": {
+    "apps": {
+      "voicestudio": {
+        "badge": "推荐",
+        "what": "安装简单，自带窗口。几秒钟的音频就能克隆声音，也能根据描述设计新声音，支持多种语言。",
+        "need1": "Windows 10 / 11（也支持 macOS、Linux）",
+        "need2": "约 10 GB 可用磁盘空间 — 应用及其语音模型",
+        "need3": "有 NVIDIA 显卡会很快；没有的话用处理器运行，较慢",
+        "file": "在 Windows 上，下载以“-win-x64.exe”结尾的文件并运行。"
+      },
+      "qwentts": {
+        "badge": "轻量",
+        "what": "一个小型语音服务器，提供可克隆的 Qwen3-TTS 声音。适合 2–4 GB 显存的显卡。",
+        "need1": "带 NVIDIA 显卡的 Windows",
+        "need2": "约 0.5–0.7 GB 下载，外加一个语音模型文件",
+        "need3": "需要你自己启动它的语音服务器（tts-server）— 见其页面",
+        "file": "下载 .zip，解压后按其页面上的步骤启动 tts-server。"
+      }
+    },
+    "title": "离线语音 — 只需设置一次",
+    "intro": "在你自己的电脑上生成逼真的声音和克隆声音。由免费的语音应用朗读，DrawFlow 只把文字发给它：不上网，不需要 API 密钥，也不按字收费。",
+    "yourApp": "你的语音应用",
+    "connected": "已连接到 {{name}}。现在可以生成离线语音了。",
+    "connectedVoices_other": "已连接到 {{name}} — {{count}} 个声音可用。现在可以生成离线语音了。",
+    "looking": "正在这台电脑上查找语音应用…",
+    "answeredBut": "语音应用有回应，但是：{{message}}。请检查其中是否已安装并加载语音模型。",
+    "noneYet": "这台电脑上还没有运行语音应用。按下面三步操作 — 只需几分钟，一次就好。",
+    "step1": "1 · 下载一个语音应用（免费）",
+    "download": "下载 {{name}}",
+    "iUse": "我用这个",
+    "step2": "2 · 安装并打开它",
+    "step2Body": "首次启动会下载语音模型，可能需要几分钟。等应用显示已就绪。要使用你自己的声音，请在应用里克隆 — 之后它会出现在 DrawFlow 的声音列表中。",
+    "step3": "3 · 保持打开并点击“再次检查”",
+    "step3Body": "DrawFlow 会在这台电脑上找到它，加载其声音，并在语音面板和脚本旁白中加入<b>离线</b>语音。每次生成语音时应用都必须在运行。",
+    "browser": "你正在网页浏览器中使用 DrawFlow。只有当电脑上的应用允许时（CORS），浏览器才允许网页与它通信。DrawFlow 桌面版无需这项设置。",
+    "hideAddress": "隐藏地址",
+    "otherAddress": "应用使用的是其他地址？",
+    "address": "地址",
+    "help": "{{name}} 帮助页面",
+    "start": "开始使用",
+    "checking": "正在检查…",
+    "checkAgain": "再次检查"
+  },
+  "audio": {
+    "ai": {
+      "title": "AI 配音",
+      "online": "在线",
+      "offlineFree": "离线（免费）",
+      "say": "要让声音说什么？",
+      "needKey": "在线配音需要 OpenAI、Groq 或 Gemini 密钥 — 在 AI → 齿轮中添加。也可以使用<b>离线</b>选项卡：免费、私密，在这台电脑上运行。",
+      "service": "服务",
+      "voice": "声音",
+      "builtIn": "内置声音",
+      "app": "语音应用（克隆）",
+      "webOnly": "开箱即用的内置声音随 DrawFlow 桌面版提供。在这里你可以使用这台电脑上的语音应用。",
+      "downloading": "正在下载语音模型… {{percent}}%",
+      "ready": "已就绪 — 无需联网，无需安装",
+      "firstUse": "首次使用时下载一次（约 92 MB），之后离线可用",
+      "yourApp": "你的语音应用",
+      "connected": "已连接到这台电脑上的 {{name}}",
+      "looking": "正在这台电脑上查找语音应用…",
+      "problem": "{{name}} 返回了一个问题",
+      "noApp": "这台电脑上没有找到语音应用",
+      "reload": "再次检查并重新加载声音",
+      "setUp": "设置",
+      "englishOnly": "英文声音，在这台电脑上生成。要使用你自己克隆的声音，请用<a>语音应用</a>。",
+      "help": "这是什么？下载和设置帮助",
+      "preparing": "正在准备内置声音…",
+      "generating": "正在生成…",
+      "generate": "在 {{at}} 秒处生成配音",
+      "generateOffline": "在 {{at}} 秒处生成离线配音",
+      "clipName": "AI 配音 — {{text}}"
+    },
+    "cantDecode": "无法解码这个音频文件。",
+    "noSpeech": "配音轨道上没有找到语音。",
+    "matched": "已把 {{elements}} 个元素对应到 {{phrases}} 个短语。",
+    "needTranscriber": "请添加 Groq 或 OpenAI 密钥用于转写。",
+    "transcribed": "已转写 {{sentences}} 个句子；对应了 {{elements}} 个元素。",
+    "voiceover": "配音",
+    "recordHint": "你讲解时画面从播放头开始播放；录音会放到配音轨道上",
+    "recordFrom": "从 {{at}} 秒开始录音",
+    "cameraHint": "摄像头和麦克风：画板播放时你出现在角落的圆圈里，声音放到配音轨道上",
+    "camera": "用摄像头录制自己",
+    "upload": "在 {{at}} 秒处上传录音（MP3、WAV、M4A…）",
+    "music": "音乐",
+    "addMusic": "添加音乐（MP3、WAV、M4A…）— 从 0 秒开始",
+    "sfx": "音效",
+    "preview": "试听",
+    "addAt": "在 {{at}} 秒处添加",
+    "ownSfx": "在 {{at}} 秒处添加你自己的音效",
+    "sfxNames": {
+      "pop": "啵",
+      "click": "咔嗒",
+      "whoosh": "呼啸",
+      "swish": "嗖（短）",
+      "ding": "叮",
+      "chime": "铃声（两个音）",
+      "scribble": "笔划声",
+      "erase": "橡皮擦声",
+      "drum": "鼓声",
+      "rise": "上升音",
+      "success": "成功",
+      "error": "错误提示音"
+    },
+    "sync": "与旁白同步",
+    "pausesHint": "检测配音中的停顿，给每个元素分配一个短语（离线）",
+    "fitPauses": "按停顿对齐",
+    "sentencesHint": "转写配音（Groq 或 OpenAI Whisper），并把元素对齐到句子",
+    "transcribing": "正在转写…",
+    "fitSentences": "按句子对齐（AI）",
+    "fitNote": "会重新调整每个元素的绘制时间和停顿，使元素 1 对应短语 1，依此类推。撤销（Ctrl+Z）可恢复原来的时间。",
+    "onTimeline": "时间轴上",
+    "clip": {
+      "words": "所说的话（用于字幕）",
+      "wordsPlaceholder": "输入或粘贴这段音频里说的话。",
+      "sendHint": "把音频发送到你的转写服务并填入文字",
+      "listening": "正在识别…",
+      "writeWords": "根据音频写出文字",
+      "lanes": {
+        "voice": "配音片段",
+        "music": "音乐片段",
+        "sfx": "音效"
+      },
+      "name": "名称",
+      "span": "时间轴上 {{from}} 秒 → {{to}} 秒 · {{length}} 秒",
+      "ofFile": "（文件长 {{file}} 秒，从 {{offset}} 秒开始）",
+      "splitHint": "在播放头处把片段一分为二（S）",
+      "split": "分割",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "soloHint": "只听独奏的片段",
+      "solo": "独奏",
+      "soloOn": "独奏中",
+      "normaliseHint": "调整音量，使最响处达到 90%",
+      "normalise": "标准化",
+      "moveInside": "把播放头移到片段内才能分割。",
+      "cleanHint": "高通滤波加噪声门：去除句子之间的环境噪音",
+      "cleaning": "正在降噪…",
+      "clean": "去除背景噪音",
+      "cleanSuffix": "（已降噪）",
+      "volume": "音量",
+      "fadeIn": "淡入（秒）",
+      "fadeOut": "淡出（秒）",
+      "startsAt": "开始于（时间轴上的秒数）",
+      "skip": "从文件开头跳过（秒）",
+      "length": "长度（秒）",
+      "scene": "所属场景（随之移动）",
+      "noScene": "— 无 —",
+      "duplicate": "复制",
+      "delete": "删除"
+    }
+  },
+  "ai": {
+    "tabs": {
+      "create": "创建",
+      "script": "脚本",
+      "photo": "照片"
+    },
+    "settings": "AI 设置（API 密钥、模型）",
+    "status": {
+      "cartoons": "卡通由 {{provider}} · {{model}} 生成 — 涂鸦不需要密钥",
+      "doodlesOffline": "涂鸦可离线使用 — 卡通需要 Gemini 或 OpenAI 密钥",
+      "text": "文字由 {{provider}} · {{model}} 生成",
+      "noKey": "未设置 AI 密钥 — 照片 → 涂鸦仍可离线使用"
+    },
+    "create": {
+      "describePicture": "描述要生成的图片…",
+      "whatOnBoard": "画板上要放什么？例如“一个长出植物的灯泡”，或“一个关于存钱的三段场景”",
+      "asPicture": "改为生成图片",
+      "picturesVia": "图片由 {{provider}} · {{model}} 生成（在 AI 设置的“图片”中设置）",
+      "picturesNeed": "图片需要带图像模型的 Gemini 或 OpenAI 密钥 — 见 AI 设置中的“图片”",
+      "thinking": "正在思考…",
+      "generatePicture": "生成图片",
+      "createElements": "创建元素",
+      "needKey": "在 AI 设置（上方齿轮）中添加 API 密钥并选择模型 — Groq 和 Gemini 有免费额度。",
+      "picturesNeedSet": "图片需要带图像模型的 Gemini 或 OpenAI 密钥 — 请在 AI 设置中设置。",
+      "addPicture": "作为图片添加",
+      "drawable": "变成可绘制的",
+      "suggested": "建议的元素",
+      "addAll": "全部添加",
+      "text": "文字",
+      "sizeText": {
+        "title": "标题文字",
+        "normal": "正文文字",
+        "small": "小号文字"
+      },
+      "drawnByModel": "由模型绘制",
+      "fromLibrary_other": "来自素材库 · {{count}} 个匹配",
+      "add": "添加"
+    },
+    "progress": {
+      "scene": "第 {{n}} / {{total}} 个场景：“{{text}}”",
+      "building": "正在搭建第 {{n}} / {{total}} 个场景：{{name}}",
+      "narrating": "正在朗读 {{what}}",
+      "placing": "正在放置第 {{n}} / {{total}} 个场景的旁白",
+      "done": "完成"
+    },
+    "photo": {
+      "name": "照片",
+      "chooseType": "请选择 PNG、JPG 或 WebP 照片。",
+      "cantSketch": "无法把这张照片变成素描。",
+      "chooseOther": "选择其他照片",
+      "choose": "选择照片（PNG、JPG、WebP）",
+      "doodle": "涂鸦（离线）",
+      "cartoon": "卡通（AI）",
+      "pressMake": "点击“生成卡通”",
+      "detail": "细节",
+      "lines": "线条",
+      "strokes": "{{count}} 笔 · 在应用中运行，无需密钥",
+      "addDoodle": "把涂鸦添加到画布",
+      "cartoonsNeed": "卡通需要带图像模型的 Gemini 或 OpenAI 密钥 — 请在 AI 设置（上方齿轮）中设置。",
+      "another": "再生成一个",
+      "make": "生成卡通",
+      "cartoonName": "{{name}}（卡通）"
+    },
+    "script": {
+      "stop": "停止",
+      "listen": "试听此场景的旁白",
+      "failedScenes_other": "场景 {{list}} 无法生成旁白 — 这些场景将不按配音计时。",
+      "failed": "无法生成旁白 — 你仍可以不带配音添加场景，或重试。",
+      "stepPlan": "正在规划场景",
+      "stepNarrate": "正在生成旁白音频",
+      "stepReady": "可以添加了",
+      "stepBuild": "正在画布上搭建场景",
+      "field": "你的脚本，或者只是一个主题",
+      "placeholder": "例如“用 4 个场景讲解法案如何成为法律” — 或粘贴你已写好的旁白。",
+      "addNarration": "添加旁白 — AI 声音朗读每个场景，绘制按旁白计时",
+      "offlineVoice": "用这台电脑上的免费离线声音朗读 — 去设置",
+      "narration": "旁白：{{provider}} · {{voice}}",
+      "noNarration": "无旁白",
+      "generateBoth": "生成场景和旁白",
+      "generate": "生成场景",
+      "needKey": "请在设置（齿轮）中添加 API 密钥后使用。",
+      "downloadingVoice": "正在下载内置声音（仅一次，约 92 MB）… {{percent}}%",
+      "scenes_other": "{{count}} 个场景",
+      "spoken": " · {{s}} 秒旁白",
+      "addCanvas": "添加到画布",
+      "discard": "放弃此方案并重新开始",
+      "startOver": "重新开始",
+      "appended": "场景以淡入淡出转场追加到当前项目；所有内容都可编辑。撤销会全部移除。",
+      "appendedVoice": "场景以淡入淡出转场追加到当前项目，旁白放到配音轨道上；所有内容都可编辑。撤销会全部移除。"
+    },
+    "set": {
+      "title": "AI 设置",
+      "intro": "密钥只保存在此浏览器中，并直接发送给你选择的服务商。单选按钮决定由谁处理文字；图片在底部单独选择。粘贴密钥后点击<b>模型</b>：会为你的套餐选出最合适的模型，并用一个单词的请求检查它。",
+      "plan": "套餐",
+      "free": "免费额度",
+      "paid": "付费",
+      "freeHint": "只提供有免费额度的模型",
+      "paidHint": "该密钥可用的所有模型",
+      "apiKey": "API 密钥",
+      "hideKey": "隐藏密钥",
+      "showKey": "显示密钥",
+      "modelsHint": "获取模型列表，为你的套餐选出最合适的模型并检查它能否回应",
+      "checking": "正在检查…",
+      "models": "模型",
+      "model": "模型",
+      "choose": "— 选择 —",
+      "notOnPlan": "{{model}}（不在此套餐中）",
+      "typeModel": "点击“模型”，或输入模型 ID",
+      "answers": "✓ {{model}} 可用此密钥回应",
+      "hidden_other": " · 已隐藏 {{count}} 个仅限付费的模型",
+      "images": "图像",
+      "chooseImage": "— 选择图像模型 —",
+      "example": "例如 {{model}}",
+      "noneFree": "列出的模型都不在免费额度内 — 请把套餐切换为付费。",
+      "noChat": "服务商没有为此密钥列出任何聊天模型。",
+      "local": {
+        "connectedVoices_other": "✓ 已连接 — 已加载 {{count}} 个声音。在声音卡片中选择一个。",
+        "connectedNoList": "✓ 已连接。此应用不列出它的声音 — 请在下方输入声音名称。",
+        "noAnswer": "这个地址上没有语音应用回应 — 它已安装并在运行吗？请看“下载和设置帮助”。",
+        "title": "本地语音应用（离线、免费）",
+        "narrationOnly": "仅用于旁白",
+        "intro": "由 VoiceStudio 或 qwentts.cpp 等免费应用在你自己的电脑上生成逼真的声音和克隆声音 — 不会上传到互联网。安装并启动应用，然后点击“测试”。",
+        "help": "下载和设置帮助",
+        "address": "地址",
+        "testHint": "连接到应用并加载其声音",
+        "testing": "正在测试…",
+        "test": "测试",
+        "voices": "声音",
+        "moreVoices": "{{count}} 个来自应用 · 可添加更多名称，用逗号分隔",
+        "typeVoices": "点击“测试”，或输入声音名称，用逗号分隔",
+        "model": "模型",
+        "modelHint": "可选 — 应用当前的引擎",
+        "key": "密钥",
+        "keyHint": "可选 — 仅在应用要求时填写"
+      },
+      "who": {
+        "title": "分工",
+        "text": "文字、脚本、建议",
+        "pictures": "图片和卡通",
+        "voice": "AI 配音和转写",
+        "addKey": "{{provider}} — 请添加密钥并选择模型",
+        "needsImage": "{{provider}} — 需要密钥和图像模型",
+        "addVoiceKey": "请添加 OpenAI、Groq 或 Gemini 密钥",
+        "localApp": "本地应用（语音）"
+      },
+      "pictures": "图片（卡通、生成的图像）",
+      "geminiFree": "Gemini（免费额度）",
+      "openaiPaid": "OpenAI（付费）",
+      "doodleNoKey": "照片 → 涂鸦完全不需要密钥 — 它在应用内运行。"
+    }
+  },
+  "aiErr": {
+    "theProvider": "AI 服务商",
+    "unknown": "未知错误",
+    "role": {
+      "image": "此请求发给了你的图片服务商（{{name}}），在 AI 设置的“图片”中选择。文字服务商（用于脚本和建议）与此无关，所以更换它没有帮助。",
+      "voice": "此请求发给了 {{name}}，即声音卡片中选择的服务商 — 而不是文字服务商。",
+      "transcribe": "转写使用 Groq 或 OpenAI Whisper（这里是 {{name}}），取决于你有哪个密钥 — 而不是文字服务商。",
+      "text": "此请求发给了你的文字服务商（{{name}}），即 AI 设置中用单选按钮选中的那个。"
+    },
+    "local": {
+      "note": "此请求发给了 AI 设置中配置的本地语音应用 — 没有发送到互联网。",
+      "unreachTitle": "无法连接到你的本地语音应用",
+      "unreachMsg": "AI 设置中的地址没有回应，所以语音应用可能没有运行（或仍在加载模型）。",
+      "unreach1": "启动语音应用（VoiceStudio、qwentts.cpp…），等它加载完成后再试。",
+      "unreach2": "检查 AI 设置 → 本地语音应用中的地址并点击“测试” — VoiceStudio 使用 http://127.0.0.1:3900/v1。",
+      "firewall": "防火墙可能会阻止本地连接 — 请允许语音应用。",
+      "cors": "在网页浏览器中，应用必须在其 CORS 设置中允许此页面；DrawFlow 桌面版无需设置。",
+      "addressTitle": "这个地址不能用于本地语音应用",
+      "address1": "请在 AI 设置中输入这台电脑（127.0.0.1 或 localhost）或家庭网络中的地址。",
+      "keyTitle": "你的本地语音应用需要密钥",
+      "keyMsg": "应用有回应，但因为没有有效密钥而拒绝了请求。",
+      "key1": "把语音应用设置中的 API 密钥复制到 AI 设置 → 本地语音应用 → 密钥。",
+      "ttsTitle": "本地应用在这个地址上没有提供文字转语音",
+      "ttsMsg": "有程序回应了，但不是 OpenAI 风格的 /audio/speech 接口。",
+      "tts1": "地址通常以 /v1 结尾 — 例如 VoiceStudio 是 http://127.0.0.1:3900/v1。",
+      "tts2": "确认应用的语音服务器已开启（qwentts.cpp：运行 tts-server）。",
+      "otherTitle": "你的本地语音应用无法生成声音",
+      "otherMsg": "应用返回了它自己的错误 — 消息见下方。",
+      "other1": "检查所选声音是否仍在应用中（在 AI 设置中点击加载声音）。",
+      "other2": "确认应用中已安装并加载语音模型，然后再试。",
+      "other3": "很长的场景可能会让小显存的显卡内存不足 — 试试更短的旁白。"
+    },
+    "builtin": {
+      "dlTitle": "无法下载内置声音",
+      "dlMsg": "内置声音需要联网一次，用来下载语音模型（约 92 MB）。之后即可离线使用。",
+      "dl1": "确认已联网后再次点击“生成” — 下载会从头开始。",
+      "dl2": "防火墙或代理可能会阻止模型的下载来源 huggingface.co。",
+      "speakTitle": "内置声音无法朗读这段文字",
+      "speakMsg": "语音模型运行了，但因自身错误而停止 — 消息见下方。",
+      "speak1": "再次点击“生成”。",
+      "speak2": "试试更短的文字或其他声音。",
+      "speak3": "如果一直出现，请重启 DrawFlow。"
+    },
+    "modelStepImage": "换一个图像模型（AI 设置中 {{name}} 下的“图像”字段），或把图片切换到另一个服务商。",
+    "modelStep": "在 AI 设置中换一个模型 — 免费模型可直接使用。",
+    "net": {
+      "title": "无法连接到 {{name}}",
+      "msg": "请求一直没有得到回应，所以这是连接问题，而不是密钥或套餐的问题。",
+      "s1": "确认已联网后再试。",
+      "s2": "防火墙、VPN 或广告拦截器可能会阻止 API 调用 — 请允许服务商的域名，或在此页面关闭它们。",
+      "s3": "如果一直出现，可能是服务商宕机了。",
+      "status": "{{name}} 状态"
+    },
+    "json": {
+      "title": "模型返回了损坏的回答",
+      "msg": "即使尝试修复后，它返回的文字仍不是有效的 JSON。这是随机的 — 同样的请求通常下次就能成功 — 但有些模型更容易出现。",
+      "s1": "再次点击“生成”。",
+      "s2": "在 AI 设置中使用更强的模型：Gemini 2.5 Flash、Llama 3.3 70B 或 GPT-OSS 120B 都很可靠；小型或“instant”模型则不然。",
+      "s3": "减少场景数量或缩短脚本。"
+    },
+    "own": {
+      "setupTitle": "AI 尚未设置",
+      "failTitle": "没有成功",
+      "setup1": "打开 AI 设置，选择服务商并粘贴密钥 — 密钥只保存在此浏览器中。",
+      "fail1": "请重试，或换个说法。"
+    },
+    "key": {
+      "title": "{{name}} 拒绝了你的 API 密钥",
+      "msg": "密钥已发送，但服务商不接受，所以什么也没有生成。",
+      "s1": "打开 AI 设置，检查 {{name}} 密钥是否有错字或缺少字符。",
+      "s2": "确认密钥属于这个服务商 — 每个服务商都需要自己的密钥。",
+      "s3": "刚创建的密钥可能需要一分钟才能生效；已撤销的密钥永远不会生效。",
+      "link": "管理 {{name}} 密钥"
+    },
+    "credit": {
+      "title": "你的 {{name}} 账户余额已用完",
+      "msg": "密钥有效，但其背后的账户已没有余额，所以服务商拒绝了请求。",
+      "s1": "在 {{name}} 账单页面充值或添加付款方式。",
+      "s2": "或在 AI 设置中换用其他服务商（Groq 和 Gemini 有免费额度）。",
+      "link": "{{name}} 账单"
+    },
+    "quota": {
+      "zeroTitle": "{{model}} 不包含在你的 {{name}} 套餐中",
+      "thisModel": "这个模型",
+      "zeroMsg": "服务商报告此模型的配额为零 — 你的账户没有它的使用额度（通常是仅限付费或预览版的模型）。",
+      "zero2": "或在你的 {{name}} 账户上启用付费来解锁。",
+      "zeroLink": "{{name}} 套餐和限制",
+      "slowTitle": "{{name}} 要求你放慢速度",
+      "slowMsg": "你已达到此密钥的请求或 token 上限。项目没有问题 — 只是服务商需要暂停一下。",
+      "slow1": "等一分钟再试（免费额度按分钟和按天重置）。",
+      "slow2": "一次少请求一些，例如更短的脚本或更少的场景。",
+      "slow3": "或在 AI 设置中更换服务商或模型。",
+      "slowLink": "{{name}} 速率限制"
+    },
+    "model": {
+      "title": "{{name}} 不认识模型 {{model}}",
+      "quoted": "“{{model}}”",
+      "youChose": "你选择的",
+      "msg": "此密钥无法使用这个模型 ID — 它可能已改名、停用，或未对你的账户开放。",
+      "s1": "打开 AI 设置并点击“模型”：会为你选出并检查可用的模型。",
+      "sFree": "免费密钥只能使用免费额度的模型 — 把套餐保持为“免费”以只显示这些模型；如果已开通付费，请切换为“付费”。",
+      "sSpell": "如果是手动输入的 ID，请检查拼写。"
+    },
+    "content": {
+      "title": "模型拒绝了这个请求",
+      "msg": "它的安全过滤器在返回任何内容之前就阻止了回应。",
+      "s1": "换个说法 — 避免真实人名、暴力以及医疗或法律方面的论断。",
+      "s2": "如果是照片，试试换一张图片或使用离线涂鸦风格。"
+    },
+    "big": {
+      "title": "请求对这个模型来说太大了",
+      "msg": "文字或图片超出了模型一次能接受的范围。",
+      "s1": "缩短脚本或把它拆成几部分。",
+      "s2": "使用更小的照片（约 4 MB 以下）。",
+      "s3": "或在 AI 设置中选择上限更大的模型。"
+    },
+    "busy": {
+      "title": "{{name}} 目前出现了问题",
+      "overloaded": "服务商一侧的模型过载了 — 这是免费额度的繁忙时段，与你的项目或密钥无关。请求已经重试过，也在同系列模型上试过。",
+      "server": "服务商的服务器返回了自身的错误（已重试三次，也在同系列模型上试过）。这不是你的项目或密钥造成的。",
+      "s1": "等一分钟后再次点击“生成” — 免费额度的模型很快就会空闲。",
+      "sGemini": "如果已开通付费，可在 AI 设置中把套餐切换为付费（付费密钥不会被同样限速），或用 Groq 处理文字。",
+      "sOther": "如果一直失败，请查看服务商的状态页面，或在 AI 设置中更换服务商。"
+    },
+    "terms": {
+      "title": "{{name}} 需要你为 {{model}} 接受一次条款",
+      "thisModel": "这个模型",
+      "msg": "{{name}} 的回复说，只有账户所有者在 {{name}} 控制台接受条款后才会提供这个模型。只需一分钟，且只需一次 — 服务商的原始消息见下方。",
+      "s1": "打开下方链接（即服务商消息中提到的页面），选择该模型，并接受显示的条款。",
+      "s2": "回来后再次点击“生成”。",
+      "s3": "或在旁白卡片中选择其他声音服务商（Gemini 用免费密钥也可以）。",
+      "link": "在 {{name}} 上接受条款"
+    },
+    "retired": {
+      "title": "{{name}} 已停用这个模型",
+      "msg": "服务商报告该模型已不再提供，所以不会有任何返回。",
+      "voice": "在旁白卡片中选择其他声音服务商。",
+      "other": "在 AI 设置中点击“模型”，选择一个当前可用的模型。"
+    },
+    "voice": {
+      "title": "{{name}} 无法生成声音",
+      "msg": "文字转语音请求被拒绝了。常见原因：语音模型需要在服务商控制台一次性接受条款、文字太长无法一次生成，或该声音在此套餐中不可用。",
+      "s1": "阅读下方服务商的消息 — 其中写明了确切原因。",
+      "s2": "试试其他声音，或在旁白卡片中换其他声音服务商（Gemini 也有免费额度）。",
+      "s3": "把很长的旁白拆成较短的场景。",
+      "link": "Groq playground — 语音模型"
+    },
+    "rejected": {
+      "title": "{{name}} 拒绝了请求",
+      "msg": "服务商无法处理发送的内容。通常是因为模型不支持这类请求。",
+      "s1": "在 AI 设置中试试其他模型。",
+      "s2": "用更短或更简单的提示再试。",
+      "s3": "下方详情写明了服务商拒绝的具体原因。"
+    },
+    "other": {
+      "title": "{{name}} 返回了错误",
+      "msg": "请求因无法归类的原因失败了。下方详情是服务商的原话。",
+      "s1": "稍后再试。",
+      "s2": "如果仍然出现，请在 AI 设置中试试其他模型或服务商。"
+    }
+  },
+  "err": {
+    "wordsDesktop": "离线识别文字是 DrawFlow 桌面版的功能。",
+    "noDrawing": "模型没有返回可用的图形 — 请重试或换个说法。",
+    "nothingUsable": "没有返回可用的内容 — 请换个说法。",
+    "enterKey": "请先输入 API 密钥。",
+    "noKey": "这个服务商没有 API 密钥 — 请在 AI 设置中添加。",
+    "pickModel": "请在 AI 设置中选择模型。",
+    "noImageKey": "图片服务商没有 API 密钥 — 请在 AI 设置中添加。",
+    "pickImageModel": "请在 AI 设置中选择图像模型。",
+    "noImage": "模型没有返回图片（试试其他图像模型）。",
+    "nothingToSay": "没有要朗读的内容。",
+    "voiceDesktop": "内置声音是 DrawFlow 桌面版的功能。",
+    "noAudio": "Gemini 没有返回音频。",
+    "nothingRecorded": "没有录到任何内容。",
+    "notVideo": "这不是视频片段。",
+    "noSound": "这个视频没有可添加的声音。",
+    "badImage": "无法解码这张图片。",
+    "notProject": "这不是 DrawFlow 项目文件。"
+  }
+}

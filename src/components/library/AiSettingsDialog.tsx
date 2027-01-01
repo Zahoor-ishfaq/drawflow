@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { explainAiError } from '../../lib/ai/errors';
 import { Eye, EyeOff, RefreshCw, X } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ function ProviderRow({ id }: { id: TextProvider }) {
   const [busy, setBusy] = useState<false | 'list' | 'check'>(false);
   const [error, setError] = useState<string | null>(null);
   const [verified, setVerified] = useState<string | null>(null); // model id that answered
+  const { t } = useTranslation();
   const key = s.keys[id];
   const model = s.textModel[id];
   const active = s.textProvider === id;
@@ -67,7 +69,7 @@ function ProviderRow({ id }: { id: TextProvider }) {
       setModels(list);
       const ranked = rankForPlan(id, list.map((m) => m.id), plan);
       const keep = model && ranked.includes(bareModel(model)) ? bareModel(model) : ranked[0] ?? '';
-      if (!keep) { setError(plan === 'free' ? 'None of the listed models is on the free tier — switch Plan to Paid.' : 'The provider listed no chat models for this key.'); setBusy(false); return; }
+      if (!keep) { setError(plan === 'free' ? t('ai.set.noneFree') : t('ai.set.noChat')); setBusy(false); return; }
       if (id === 'gemini') {
         const img = pickImageModel(list);
         if (img && !s.imageModel.gemini) updateAiSettings({ imageModel: { ...s.imageModel, gemini: img } });
@@ -98,65 +100,65 @@ function ProviderRow({ id }: { id: TextProvider }) {
       </div>
       {HAS_FREE_TIER[id] && (
         <div className="mt-2 flex items-center gap-2">
-          <span className="w-14 shrink-0 text-[11.5px] text-t2">Plan</span>
-          <Segmented<Plan> className="w-[200px]" value={plan} onChange={(p) => { setPlan(p); setVerified(null); }} options={[{ value: 'free', label: 'Free tier' }, { value: 'paid', label: 'Paid' }]} />
-          <span className="text-[10.5px] text-t3">{plan === 'free' ? 'only models with free quota are offered' : 'every model the key can reach'}</span>
+          <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.plan')}</span>
+          <Segmented<Plan> className="w-[200px]" value={plan} onChange={(p) => { setPlan(p); setVerified(null); }} options={[{ value: 'free', label: t('ai.set.free') }, { value: 'paid', label: t('ai.set.paid') }]} />
+          <span className="text-[10.5px] text-t3">{plan === 'free' ? t('ai.set.freeHint') : t('ai.set.paidHint')}</span>
         </div>
       )}
       <div className="mt-2 flex gap-1.5">
         <input
           type={show ? 'text' : 'password'}
           className="df-input"
-          placeholder="API key"
+          placeholder={t('ai.set.apiKey')}
           value={key}
           autoComplete="off"
           onChange={(e) => updateAiSettings({ keys: { ...s.keys, [id]: e.target.value.trim() } })}
         />
-        <IconButton label={show ? 'Hide key' : 'Show key'} onClick={() => setShow((v) => !v)}>
+        <IconButton label={show ? t('ai.set.hideKey') : t('ai.set.showKey')} onClick={() => setShow((v) => !v)}>
           {show ? <EyeOff size={14} /> : <Eye size={14} />}
         </IconButton>
-        <Button variant="secondary" onClick={() => void fetchModels()} disabled={!key || !!busy} title="Fetch the model list, pick the best one for your plan and check that it answers">
-          <RefreshCw size={13} className={busy ? 'animate-spin' : ''} /> {busy === 'check' ? 'Checking…' : 'Models'}
+        <Button variant="secondary" onClick={() => void fetchModels()} disabled={!key || !!busy} title={t('ai.set.modelsHint')}>
+          <RefreshCw size={13} className={busy ? 'animate-spin' : ''} /> {busy === 'check' ? t('ai.set.checking') : t('ai.set.models')}
         </Button>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <span className="w-14 shrink-0 text-[11.5px] text-t2">Model</span>
+        <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.model')}</span>
         {visible ? (
           <select className="df-input" value={bareModel(model)} onChange={(e) => choose(e.target.value)}>
-            <option value="">— choose —</option>
+            <option value="">{t('ai.set.choose')}</option>
             {visible.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            {model && !visible.some((m) => m.id === bareModel(model)) && <option value={bareModel(model)}>{bareModel(model)} (not on this plan)</option>}
+            {model && !visible.some((m) => m.id === bareModel(model)) && <option value={bareModel(model)}>{t('ai.set.notOnPlan', { model: bareModel(model) })}</option>}
           </select>
         ) : (
           <input
             type="text"
             className="df-input"
-            placeholder="press Models, or type a model id"
+            placeholder={t('ai.set.typeModel')}
             value={model}
             onChange={(e) => updateAiSettings({ textModel: { ...s.textModel, [id]: bareModel(e.target.value) } })}
           />
         )}
       </div>
       {verified && verified === bareModel(model) && !error && (
-        <div className="mt-1.5 text-[11.5px] text-accent">✓ {verified} answers with this key{visible && models && visible.length < models.length ? ` · ${models.length - visible.length} paid-only model${models.length - visible.length === 1 ? '' : 's'} hidden` : ''}</div>
+        <div className="mt-1.5 text-[11.5px] text-accent">{t('ai.set.answers', { model: verified })}{visible && models && visible.length < models.length ? t('ai.set.hidden', { count: models.length - visible.length }) : ''}</div>
       )}
       {id === 'gemini' && (
         <div className="mt-2 flex items-center gap-2">
-          <span className="w-14 shrink-0 text-[11.5px] text-t2">Images</span>
+          <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.images')}</span>
           {models ? (
             <select className="df-input" value={s.imageModel.gemini} onChange={(e) => updateAiSettings({ imageModel: { ...s.imageModel, gemini: e.target.value } })}>
-              <option value="">— choose an image model —</option>
+              <option value="">{t('ai.set.chooseImage')}</option>
               {models.filter((m) => isGeminiImageModel(m.id)).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
           ) : (
-            <input type="text" className="df-input" placeholder="e.g. gemini-2.5-flash-image" value={s.imageModel.gemini}
+            <input type="text" className="df-input" placeholder={t('ai.set.example', { model: 'gemini-2.5-flash-image' })} value={s.imageModel.gemini}
               onChange={(e) => updateAiSettings({ imageModel: { ...s.imageModel, gemini: e.target.value.trim() } })} />
           )}
         </div>
       )}
       {id === 'openai' && (
         <div className="mt-2 flex items-center gap-2">
-          <span className="w-14 shrink-0 text-[11.5px] text-t2">Images</span>
+          <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.images')}</span>
           <input type="text" className="df-input" placeholder="gpt-image-1" value={s.imageModel.openai}
             onChange={(e) => updateAiSettings({ imageModel: { ...s.imageModel, openai: e.target.value.trim() } })} />
         </div>
@@ -184,6 +186,7 @@ function LocalVoiceRow() {
   const lv = s.localVoice;
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const { t } = useTranslation();
   const set = (patch: Partial<LocalVoiceSettings>) => updateAiSettings({ localVoice: { ...getAiSettings().localVoice, ...patch } });
 
   /** Reach the app and fetch its voice list (which also proves it is there). */
@@ -195,10 +198,10 @@ function LocalVoiceRow() {
     const count = getAiSettings().localVoice.voices.length;
     if (ok) {
       setNote(count
-        ? { ok: true, text: `✓ Connected — ${count} voice${count === 1 ? '' : 's'} loaded. Pick one in the voice card.` }
-        : { ok: true, text: '✓ Connected. This app doesn\'t list its voices — type the voice names below.' });
+        ? { ok: true, text: t('ai.set.local.connectedVoices', { count }) }
+        : { ok: true, text: t('ai.set.local.connectedNoList') });
     } else {
-      setNote({ ok: false, text: status === 'error' && message ? `${message}.` : 'No voice app answered at this address — is it installed and running? See “Download & setup help”.' });
+      setNote({ ok: false, text: status === 'error' && message ? `${message}.` : t('ai.set.local.noAnswer') });
     }
     setBusy(false);
   };
@@ -208,22 +211,21 @@ function LocalVoiceRow() {
       <div className="flex items-center justify-between">
         <label className="flex items-center gap-2 text-[13px] font-medium">
           <input type="checkbox" className="accent-[#0d9d97]" checked={lv.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
-          Local voice app (offline, free)
+          {t('ai.set.local.title')}
         </label>
-        <span className="text-[10.5px] text-t3">for narration only</span>
+        <span className="text-[10.5px] text-t3">{t('ai.set.local.narrationOnly')}</span>
       </div>
       <p className="mt-1.5 text-[11px] leading-relaxed text-t3">
-        Realistic and cloned voices generated on your own computer by a free app such as VoiceStudio or
-        qwentts.cpp — nothing goes to the internet. Install and start the app, then press Test.{' '}
-        <button type="button" className="text-accent hover:underline" onClick={() => useLocalVoice.getState().openGuide()}>Download &amp; setup help</button>
+        {t('ai.set.local.intro')}{' '}
+        <button type="button" className="text-accent hover:underline" onClick={() => useLocalVoice.getState().openGuide()}>{t('ai.set.local.help')}</button>
       </p>
       {lv.enabled && (
         <>
           <div className="mt-2 flex items-center gap-2">
-            <span className="w-14 shrink-0 text-[11.5px] text-t2">Address</span>
+            <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.local.address')}</span>
             <input type="text" className="df-input" placeholder="http://127.0.0.1:3900/v1" value={lv.url} onChange={(e) => set({ url: e.target.value.trim() })} />
-            <Button variant="secondary" onClick={() => void test()} disabled={!lv.url || busy} title="Connect to the app and load its voices">
-              <RefreshCw size={13} className={busy ? 'animate-spin' : ''} /> {busy ? 'Testing…' : 'Test'}
+            <Button variant="secondary" onClick={() => void test()} disabled={!lv.url || busy} title={t('ai.set.local.testHint')}>
+              <RefreshCw size={13} className={busy ? 'animate-spin' : ''} /> {busy ? t('ai.set.local.testing') : t('ai.set.local.test')}
             </Button>
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-16">
@@ -235,17 +237,17 @@ function LocalVoiceRow() {
             ))}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="w-14 shrink-0 text-[11.5px] text-t2">Voices</span>
-            <input type="text" className="df-input" placeholder={lv.voices.length ? `${lv.voices.length} from the app · add more names, comma-separated` : 'press Test, or type voice names, comma-separated'}
+            <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.local.voices')}</span>
+            <input type="text" className="df-input" placeholder={lv.voices.length ? t('ai.set.local.moreVoices', { count: lv.voices.length }) : t('ai.set.local.typeVoices')}
               value={lv.extraVoices} onChange={(e) => set({ extraVoices: e.target.value })} />
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="w-14 shrink-0 text-[11.5px] text-t2">Model</span>
-            <input type="text" className="df-input" placeholder="optional — the app's active engine" value={lv.model} onChange={(e) => set({ model: e.target.value.trim() })} />
+            <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.local.model')}</span>
+            <input type="text" className="df-input" placeholder={t('ai.set.local.modelHint')} value={lv.model} onChange={(e) => set({ model: e.target.value.trim() })} />
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="w-14 shrink-0 text-[11.5px] text-t2">Key</span>
-            <input type="password" className="df-input" placeholder="optional — only if the app asks for one" autoComplete="off" value={lv.key} onChange={(e) => set({ key: e.target.value.trim() })} />
+            <span className="w-14 shrink-0 text-[11.5px] text-t2">{t('ai.set.local.key')}</span>
+            <input type="password" className="df-input" placeholder={t('ai.set.local.keyHint')} autoComplete="off" value={lv.key} onChange={(e) => set({ key: e.target.value.trim() })} />
           </div>
           {note && <div className={'mt-1.5 text-[11.5px] ' + (note.ok ? 'text-accent' : 'text-red-500')}>{note.text}</div>}
         </>
@@ -259,16 +261,17 @@ const SHORT: Record<TextProvider, string> = { anthropic: 'Anthropic', openai: 'O
 /** Which provider each job goes to — the thing people most often get wrong. */
 function WhoDoesWhat() {
   const s = useAiSettings();
+  const { t } = useTranslation();
   const voices = (['openai', 'groq', 'gemini'] as TextProvider[]).filter((p) => s.keys[p]).map((p) => SHORT[p]);
-  if (s.localVoice.enabled && s.localVoice.url) voices.push('Local app (voice)');
+  if (s.localVoice.enabled && s.localVoice.url) voices.push(t('ai.set.who.localApp'));
   const rows: [string, string, boolean][] = [
-    ['Text, scripts, suggestions', textReady(s) ? `${SHORT[s.textProvider]} · ${s.textModel[s.textProvider]}` : `${SHORT[s.textProvider]} — add a key and pick a model`, textReady(s)],
-    ['Pictures & cartoons', imageReady(s) ? `${SHORT[s.imageProvider]} · ${s.imageModel[s.imageProvider]}` : `${SHORT[s.imageProvider]} — needs a key and an image model`, imageReady(s)],
-    ['AI voice & transcription', voices.length ? voices.join(', ') : 'add an OpenAI, Groq or Gemini key', voices.length > 0],
+    [t('ai.set.who.text'), textReady(s) ? `${SHORT[s.textProvider]} · ${s.textModel[s.textProvider]}` : t('ai.set.who.addKey', { provider: SHORT[s.textProvider] }), textReady(s)],
+    [t('ai.set.who.pictures'), imageReady(s) ? `${SHORT[s.imageProvider]} · ${s.imageModel[s.imageProvider]}` : t('ai.set.who.needsImage', { provider: SHORT[s.imageProvider] }), imageReady(s)],
+    [t('ai.set.who.voice'), voices.length ? voices.join(', ') : t('ai.set.who.addVoiceKey'), voices.length > 0],
   ];
   return (
     <div className="rounded-xl bg-panel2 px-3 py-2.5">
-      <div className="text-[10.5px] font-semibold uppercase tracking-wide text-t3">Who does what</div>
+      <div className="text-[10.5px] font-semibold uppercase tracking-wide text-t3">{t('ai.set.who.title')}</div>
       <div className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
         {rows.map(([job, who, ok]) => (
           <Fragment key={job}>
@@ -283,6 +286,7 @@ function WhoDoesWhat() {
 
 export function AiSettingsDialog({ onClose }: { onClose: () => void }) {
   const s = useAiSettings();
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#101623]/45" onMouseDown={onClose}>
       <div
@@ -292,28 +296,26 @@ export function AiSettingsDialog({ onClose }: { onClose: () => void }) {
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-line pr-2.5 pl-4">
-          <span className="text-[15px] font-semibold">AI settings</span>
-          <IconButton label="Close" onClick={onClose}><X size={15} /></IconButton>
+          <span className="text-[15px] font-semibold">{t('ai.set.title')}</span>
+          <IconButton label={t('common.close')} onClick={onClose}><X size={15} /></IconButton>
         </div>
         <div className="flex flex-col gap-3 overflow-y-auto p-4">
           <p className="text-[12px] leading-relaxed text-t2">
-            Keys are stored only in this browser and sent directly to the provider you pick. The radio button
-            chooses who handles text; pictures have their own choice at the bottom. Press <b>Models</b> after
-            pasting a key: the best model for your plan is chosen and checked with a one-word request.
+            <Trans i18nKey="ai.set.intro" components={{ b: <b /> }} />
           </p>
           <WhoDoesWhat />
           {PROVIDERS.map((id) => <ProviderRow key={id} id={id} />)}
           <div className="rounded-xl border border-line p-3">
-            <div className="text-[13px] font-medium">Pictures (cartoons, generated images)</div>
+            <div className="text-[13px] font-medium">{t('ai.set.pictures')}</div>
             <div className="mt-2 flex gap-4">
               {(['gemini', 'openai'] as ImageProvider[]).map((p) => (
                 <label key={p} className="flex items-center gap-2 text-[12.5px]">
                   <input type="radio" name="imageProvider" className="accent-[#0d9d97]" checked={s.imageProvider === p} onChange={() => updateAiSettings({ imageProvider: p })} />
-                  {p === 'gemini' ? 'Gemini (free tier)' : 'OpenAI (paid)'}
+                  {p === 'gemini' ? t('ai.set.geminiFree') : t('ai.set.openaiPaid')}
                 </label>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-t3">Photo → doodle needs no key at all — it runs inside the app.</p>
+            <p className="mt-2 text-[11px] text-t3">{t('ai.set.doodleNoKey')}</p>
           </div>
           <LocalVoiceRow />
         </div>

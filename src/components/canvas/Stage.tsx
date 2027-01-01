@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { useRenderContext } from '../../store/selectors';
 import { snap, useUiStore } from '../../store/uiStore';
@@ -11,7 +12,7 @@ import { paperDef } from '../../assets/paper';
 import { prepareGifs } from '../../lib/gif';
 import { liveVideoFrames, mediaTime, onLiveFrame, syncLiveVideos } from '../../lib/video';
 import { cueAt } from '../../lib/subtitles';
-import { prepareSubtitleFont, subtitleSprite } from '../../lib/subtitleSprite';
+import { captionSprite, prepareSubtitleFont } from '../../lib/subtitleSprite';
 import { pathTable, poseAt, routeD } from '../../lib/motionPath';
 import { ElementNode } from './ElementNode';
 import { Hand } from './Hand';
@@ -45,6 +46,7 @@ const CLICK_SLOP = 4; // px of movement below which a drag counts as a click
 const GUIDE_SNAP_PX = 6;
 
 export function Stage({ mode, cssWidth, cssHeight, editView, boundary, onPan }: StageProps) {
+  const { t } = useTranslation();
   const project = useStore((s) => s.project);
   const currentTime = useStore((s) => s.currentTime);
   const isPlaying = useStore((s) => s.isPlaying);
@@ -111,7 +113,9 @@ export function Stage({ mode, cssWidth, cssHeight, editView, boundary, onPan }: 
   const drawn = cameraMode ? visibleAt(ctx, currentTime) : ctx.stacked;
   // the words on screen; while editing, the first line stands in so the settings can be seen
   const cue = ctx.subtitles ? cueAt(ctx.cues, currentTime) ?? (cameraMode ? null : ctx.cues[0] ?? null) : null;
-  const subtitle = cue ? subtitleSprite(cue.text, ctx.subtitles!, project.width, project.height) : null;
+  // a word-by-word caption shown while editing stops part-way, so its look can be seen
+  const cueTime = cue && !cameraMode && (currentTime < cue.start || currentTime >= cue.end) ? cue.start + (cue.end - cue.start) * 0.45 : currentTime;
+  const subtitle = cue ? captionSprite(cue, ctx.subtitles!, project.width, project.height, cueTime) : null;
   const subtitleArea = cameraMode ? vb : boundary;
 
   // video clips: while editing they hold the frame they open on; in camera view they follow the time
@@ -428,7 +432,7 @@ export function Stage({ mode, cssWidth, cssHeight, editView, boundary, onPan }: 
             fontFamily="Inter, system-ui, sans-serif"
             fill="#5b6472"
           >
-            camera boundary — what the video captures
+            {t('canvas.boundary')}
           </text>
         </g>
       )}
@@ -471,7 +475,7 @@ export function Stage({ mode, cssWidth, cssHeight, editView, boundary, onPan }: 
       )}
 
       {drawn.map((el) => {
-        let frame = cameraMode ? elementFrameAt(el, currentTime, vb) : stillFrame;
+        let frame = cameraMode ? elementFrameAt(el, currentTime, vb, project.width) : stillFrame;
         if (!frame) return null;
         const href = el.video ? videoHrefs?.get(el.id) : undefined;
         if (href && cameraMode) frame.mediaHref = href;

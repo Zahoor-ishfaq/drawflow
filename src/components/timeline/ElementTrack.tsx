@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { useSequence } from '../../store/selectors';
 import { drawEnd, emphasisWindow, exitWindow, slotEnd } from '../../lib/timing';
@@ -22,6 +23,7 @@ export function ElementTrack({ pxPerSec, width }: { pxPerSec: number; width: num
   const scenes = useStore((s) => s.project.scenes ?? []);
   const drag = useRef<Drag | null>(null);
   const [snapLine, setSnapLine] = useState<number | null>(null);
+  const { t } = useTranslation();
   const visible = ordered.filter((e) => !e.hidden);
 
   const begin = (e: React.PointerEvent, el: DrawElement, handle: Drag['handle'], index: number) => {
@@ -98,7 +100,7 @@ export function ElementTrack({ pxPerSec, width }: { pxPerSec: number; width: num
     >
       {visible.length === 0 && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11.5px] text-t3">
-          Elements — drag edges to retime, drag blocks to reorder
+          {t('dlg.trackEmpty')}
         </div>
       )}
       {visible.map((el, i) => {
@@ -140,12 +142,12 @@ export function ElementTrack({ pxPerSec, width }: { pxPerSec: number; width: num
               </span>
               {/* handles */}
               {i > 0 && !el.withPrevious && (
-                <div className="absolute inset-y-0 left-0 w-2 cursor-ew-resize hover:bg-black/10" title="Transition (camera move) before this element"
+                <div className="absolute inset-y-0 left-0 w-2 cursor-ew-resize hover:bg-black/10" title={t('dlg.track.transition')}
                   onPointerDown={(e) => begin(e, el, 'start', i)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />
               )}
-              <div className="absolute inset-y-0 w-2 -translate-x-1/2 cursor-ew-resize hover:bg-black/10" style={{ left: (dEnd - start) * pxPerSec }} title="Drawing time"
+              <div className="absolute inset-y-0 w-2 -translate-x-1/2 cursor-ew-resize hover:bg-black/10" style={{ left: (dEnd - start) * pxPerSec }} title={t('dlg.track.drawing')}
                 onPointerDown={(e) => begin(e, el, 'draw', i)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />
-              <div className="absolute inset-y-0 right-0 w-2 cursor-ew-resize hover:bg-black/10" title="Pause after"
+              <div className="absolute inset-y-0 right-0 w-2 cursor-ew-resize hover:bg-black/10" title={t('dlg.track.pause')}
                 onPointerDown={(e) => begin(e, el, 'pause', i)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />
             </div>
             {exit && (

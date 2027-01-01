@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 // Text-to-speech and speech-to-text with the user's own keys. Anthropic has
 // neither, so these use OpenAI, Groq (Orpheus) and Gemini — or, offline, a
 // voice app on the user's computer that speaks OpenAI's /audio/speech.
@@ -205,7 +206,7 @@ async function joinAudio(blobs: Blob[]): Promise<Blob> {
 /** Speak `text`; resolves with a decodable audio blob. Long text is spoken in pieces and joined. */
 export async function synthesizeSpeech(provider: SpeechProvider, key: string, text: string, voice: string): Promise<Blob> {
   const pieces = chunkText(text, MAX_INPUT[provider]);
-  if (pieces.length === 0) throw new Error('There is nothing to say.');
+  if (pieces.length === 0) throw new Error(i18n.t('err.nothingToSay'));
   if (pieces.length > 1) {
     const parts: Blob[] = [];
     for (const piece of pieces) parts.push(await synthesizeSpeech(provider, key, piece, voice));
@@ -213,7 +214,7 @@ export async function synthesizeSpeech(provider: SpeechProvider, key: string, te
   }
   if (provider === 'kokoro') {
     const speak = window.drawflow?.voiceSpeak;
-    if (!speak) throw new Error('The built-in voice is part of the DrawFlow desktop app.');
+    if (!speak) throw new Error(i18n.t('err.voiceDesktop'));
     const r = await speak(text, voice);
     if ('error' in r) throw new Error(r.error);
     return new Blob([r.wav as BlobPart], { type: 'audio/wav' });
@@ -253,7 +254,7 @@ export async function synthesizeSpeech(provider: SpeechProvider, key: string, te
   if (!res.ok) throw new Error(await readError(res));
   const j = await res.json();
   const part = (j.candidates?.[0]?.content?.parts ?? []).find((p: { inlineData?: { data?: string; mimeType?: string } }) => p.inlineData?.data);
-  if (!part) throw new Error('Gemini returned no audio.');
+  if (!part) throw new Error(i18n.t('err.noAudio'));
   const mime: string = part.inlineData.mimeType ?? 'audio/L16;rate=24000';
   const rate = parseInt(/rate=(\d+)/.exec(mime)?.[1] ?? '24000', 10);
   const bin = atob(part.inlineData.data);

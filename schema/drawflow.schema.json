@@ -113,7 +113,19 @@
       "properties": {
         "start": { "type": "number", "minimum": 0 },
         "end": { "type": "number", "minimum": 0 },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "words": { "type": "array", "items": { "$ref": "#/definitions/SubtitleWord" }, "description": "When each word is said, on the same clock as the cue; estimated from the text when missing" }
+      }
+    },
+    "SubtitleWord": {
+      "type": "object",
+      "required": ["text", "start", "end"],
+      "properties": {
+        "text": { "type": "string", "description": "The word with the punctuation that follows it" },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "minimum": 0 },
+        "emphasis": { "type": "boolean", "description": "A key word: drawn in the accent colour and pops bigger" },
+        "color": { "type": "string", "description": "This word's own accent colour" }
       }
     },
     "SubtitleSettings": {
@@ -125,6 +137,10 @@
         "position": { "enum": ["top", "middle", "bottom"] },
         "color": { "type": "string" },
         "box": { "type": "boolean", "description": "Dark band behind the words, otherwise an outline" },
+        "style": { "enum": ["plain", "highlight", "pop", "karaoke", "typewriter"], "description": "plain shows the whole line; the others go word by word (default plain)" },
+        "accent": { "type": "string", "description": "Colour of the word being said and of key words (default #ffd60a)" },
+        "group": { "type": "integer", "minimum": 0, "maximum": 12, "description": "Word-by-word styles: words on screen at a time; 0 keeps whole lines" },
+        "safeArea": { "type": "boolean", "description": "On a vertical video, keep clear of the phone apps' buttons" },
         "cues": { "type": "array", "items": { "$ref": "#/definitions/SubtitleCue" }, "description": "From an imported .srt, in timeline seconds; replaces the voice clips' own subtitles" }
       }
     },
@@ -158,6 +174,49 @@
         "duration": { "type": "number", "minimum": 0 }, "delay": { "type": "number", "minimum": 0 }, "direction": { "$ref": "#/definitions/Direction" }
       }
     },
+    "ChartSpec": {
+      "type": "object",
+      "description": "The data a chart element is drawn from; paths are rebuilt from it when it changes",
+      "required": ["type", "labels", "series", "width", "height", "roughness", "fill", "showValues"],
+      "properties": {
+        "type": { "enum": ["bar", "line", "pie", "donut", "gauge"] },
+        "title": { "type": "string" },
+        "labels": { "type": "array", "items": { "type": "string" }, "description": "One per bar, point or slice" },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name", "values"],
+            "properties": { "name": { "type": "string" }, "values": { "type": "array", "items": { "type": "number" } }, "color": { "type": "string" } }
+          },
+          "description": "Pie, donut and gauge use the first series"
+        },
+        "colors": { "type": "array", "items": { "type": "string" }, "description": "Bar, slice or series colours, in order" },
+        "width": { "type": "number", "minimum": 120, "maximum": 8000 },
+        "height": { "type": "number", "minimum": 100, "maximum": 8000 },
+        "font": { "type": "string" },
+        "fontSize": { "type": "number", "minimum": 4, "maximum": 400 },
+        "textColor": { "type": "string" },
+        "roughness": { "type": "number", "minimum": 0, "maximum": 5, "description": "How hand-drawn the lines wobble; 0 is ruler-straight" },
+        "fill": { "enum": ["solid", "hachure", "none"] },
+        "showValues": { "type": "boolean" },
+        "countUp": { "type": "boolean", "description": "With showValues: each number counts up from 0 as the hand reaches it" },
+        "prefix": { "type": "string" }, "suffix": { "type": "string" },
+        "max": { "type": "number", "exclusiveMinimum": 0, "description": "Gauge: the value that fills it" },
+        "seed": { "type": "integer", "description": "Picks the wobble; another seed draws it differently" }
+      }
+    },
+    "MediaFrame": {
+      "type": "object",
+      "description": "A frame around a picture or video clip, e.g. a presenter's circle",
+      "required": ["shape", "border", "borderWidth"],
+      "properties": {
+        "shape": { "enum": ["circle", "squircle", "rounded", "ring"] },
+        "border": { "type": "string" },
+        "borderWidth": { "type": "number", "minimum": 0, "maximum": 200, "description": "Pixels on screen" },
+        "sketchy": { "type": "boolean", "description": "A hand-drawn border" },
+        "shadow": { "type": "boolean" }
+      }
+    },
     "DrawElement": {
       "type": "object",
       "required": ["id", "kind", "label", "paths", "fillColor", "strokeColor", "strokeWidth", "fillAfterDraw", "x", "y", "scale", "rotation", "startTime", "drawDuration", "pauseAfter", "transitionIn", "style", "slideFrom", "zIndex", "camera", "cameraZoom"],
@@ -168,6 +227,7 @@
         "paths": { "type": "array", "items": { "type": "string" }, "description": "SVG path data in local units; for images, the scribble-reveal path" },
         "pathFills": { "type": "array", "items": { "type": ["string", "null"] } },
         "pathStrokes": { "type": "array", "items": { "type": ["string", "null"] } },
+        "pathWidths": { "type": "array", "items": { "type": ["number", "null"], "minimum": 0 }, "description": "Line width per path in local units, so it grows with the element; null uses strokeWidth" },
         "fillRule": { "enum": ["nonzero", "evenodd"] },
         "fillColor": { "type": "string" },
         "strokeColor": { "type": "string" },
@@ -208,6 +268,52 @@
             "loop": { "type": "boolean" },
             "start": { "type": "number", "minimum": 0, "description": "Seconds skipped at the start of the file" },
             "hasAudio": { "type": "boolean" }
+          }
+        },
+        "frame": { "oneOf": [{ "$ref": "#/definitions/MediaFrame" }, { "type": "null" }] },
+        "pinned": { "type": "boolean", "description": "Stays in the same place on screen while the camera moves, and doesn't take a turn in the play order (a presenter in the corner)" },
+        "presenter": {
+          "type": "object", "additionalProperties": false,
+          "description": "A pinned presenter's moves: when it fills the screen, and whether it slides aside for what is drawn under it",
+          "properties": {
+            "fullScreen": {
+              "type": "array", "maxItems": 100,
+              "description": "Times (seconds into the video) when it grows to fill the screen; it goes back to its corner after each end",
+              "items": { "type": "object", "required": ["start", "end"], "additionalProperties": false, "properties": { "start": { "type": "number", "minimum": 0 }, "end": { "type": "number", "minimum": 0 } } }
+            },
+            "dodge": { "type": "boolean", "description": "Slide to the other side while something is drawn where it would cover it" }
+          }
+        },
+        "avatar": {
+          "type": "object", "required": ["hair", "skin", "hairColor", "shirt", "backdrop"],
+          "description": "A talking avatar: its paths are drawn from this, and its mouth moves with the loudness of a lane",
+          "properties": {
+            "hair": { "enum": ["short", "long", "curly", "bun", "none"] },
+            "skin": { "type": "string" }, "hairColor": { "type": "string" }, "shirt": { "type": "string" },
+            "backdrop": { "type": "string", "description": "The circle behind it, or none" },
+            "glasses": { "type": "boolean" },
+            "lane": { "enum": ["music", "voice", "sfx"], "description": "Default voice" }
+          }
+        },
+        "chart": { "$ref": "#/definitions/ChartSpec" },
+        "counters": {
+          "type": "object", "required": ["glyphs", "items"],
+          "description": "A chart whose numbers count up: the glyphs they are written with and where each number goes (rebuilt from chart)",
+          "properties": {
+            "glyphs": { "type": "object", "additionalProperties": { "type": "object", "required": ["d", "w"], "properties": { "d": { "type": "string" }, "w": { "type": "number" } } } },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["x", "y", "size", "align", "color", "value", "decimals", "prefix", "suffix", "after"],
+                "properties": {
+                  "x": { "type": "number" }, "y": { "type": "number" }, "size": { "type": "number", "exclusiveMinimum": 0 },
+                  "align": { "enum": ["left", "center", "right"] }, "color": { "type": "string" },
+                  "value": { "type": "number" }, "decimals": { "type": "integer", "minimum": 0, "maximum": 2 },
+                  "prefix": { "type": "string" }, "suffix": { "type": "string" },
+                  "after": { "type": "integer", "minimum": 0, "description": "How many of the element's paths are drawn before the hand reaches this number" }
+                }
+              }
+            }
           }
         },
         "camera": { "enum": ["auto", "whole", "previous", "custom", "scene"] },

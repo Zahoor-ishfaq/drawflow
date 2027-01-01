@@ -3,11 +3,26 @@
 // is trimmed or is split; an imported .srt is kept on the project instead,
 // in timeline seconds and replaces the voice's own. subtitleSprite.ts paints them.
 
-import type { AudioClip, Project, SubtitleCue, SubtitleSettings } from '../types';
+import type { AudioClip, CaptionStyle, Project, SubtitleCue, SubtitleSettings, SubtitleWord } from '../types';
 
 export const SUBTITLE_DEFAULTS: SubtitleSettings = {
   show: false, font: 'Arial', size: 44, position: 'bottom', color: '#ffffff', box: true,
 };
+
+export const CAPTION_STYLES: CaptionStyle[] = ['plain', 'highlight', 'pop', 'karaoke', 'typewriter'];
+export const DEFAULT_ACCENT = '#ffd60a';
+
+/** Where a subtitle on the timeline is kept, so a change to its words goes back to the right place. */
+export interface CueRef {
+  /** the voice clip it belongs to, or null for an imported .srt */
+  clipId: string | null;
+  index: number;
+}
+
+/** A subtitle in timeline seconds, with where it came from. */
+export interface TimelineCue extends SubtitleCue {
+  ref?: CueRef;
+}
 
 /** Two rows of about 42 Latin letters, or 21 Chinese, Japanese or Korean characters. */
 const CUE_WIDTH = 84;
@@ -175,36 +190,242 @@ export function cuesFromSpeech(text: string, speech: Span[], limit = CUE_WIDTH):
     start: timeOf(heardBy(starts[i]), true),
     end: timeOf(i + 1 < chunks.length ? heardBy(starts[i + 1] - 1) : spoken, false),
     text: chunk,
+    // each word is timed the same way as the lines: by where it sits in the text
+    words: wordSpans(chunk).map((w) => ({
+      text: w.text,
+      start: +timeOf(heardBy(starts[i] + w.from), true).toFixed(3),
+      end: +timeOf(heardBy(Math.min(total, starts[i] + w.to)), false).toFixed(3),
+    })),
   }));
   // give the eye a moment after the last word, without touching the next line
   return cues.map((c, i) => ({
     start: +c.start.toFixed(3),
     end: +Math.min(c.end + 0.3, cues[i + 1]?.start ?? Infinity).toFixed(3),
     text: c.text,
+    words: c.words,
   }));
 }
 
+// --- words -------------------------------------------------------------------
+
+const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+const OPENERS = /^[(\[{“‘《「『【〈（]+$/;
+
+/**
+ * The words of a line, each with the punctuation that belongs to it, and where
+ * it sits in the line (measured in width, see textWidth). Chinese and Japanese
+ * have no spaces: the browser's dictionary finds the words.
+ */
+export function wordSpans(text: string): { text: string; from: number; to: number }[] {
+  const out: { text: string; from: number; to: number }[] = [];
+  let at = 0;
+  let pending = ''; // an opening bracket or quote waits for the word after it
+  const pieces = segmenter
+    ? Array.from(segmenter.segment(text), (p) => ({ s: p.segment, word: !!p.isWordLike }))
+    : text.split(/(\s+)/).map((s) => ({ s, word: !!s.trim() }));
+  for (const { s, word } of pieces) {
+    const w = textWidth(s);
+    if (!s.trim()) { at += w; continue; }
+    const last = out[out.length - 1];
+    if (word || !last) {
+      out.push({ text: pending + s, from: at - textWidth(pending), to: at + w });
+      pending = '';
+    } else if (OPENERS.test(s)) {
+      pending += s;
+    } else if (last.to === at) {
+      last.text += s; // a comma, a full stop or a closing quote stays with the word before it
+      last.to = at + w;
+    } else if (/^["']+$/.test(s)) {
+      pending += s; // a straight quote after a space opens
+    } else {
+      out.push({ text: s, from: at, to: at + w });
+    }
+    at += w;
+  }
+  if (pending && out.length) out[out.length - 1].text += pending;
+  return out;
+}
+
+/** A line's words spread over its time by their length, for subtitles that have no word times. */
+export function estimateWords(cue: Pick<SubtitleCue, 'start' | 'end' | 'text'>): SubtitleWord[] {
+  const spans = wordSpans(cue.text);
+  if (!spans.length) return [];
+  const total = spans[spans.length - 1].to;
+  // the last words end a little before the line goes, as a narrator's would
+  const speaking = Math.max(0.05, (cue.end - cue.start) - Math.min(0.3, (cue.end - cue.start) * 0.15));
+  return spans.map((w) => ({
+    text: w.text,
+    start: +(cue.start + (w.from / total) * speaking).toFixed(3),
+    end: +(cue.start + (w.to / total) * speaking).toFixed(3),
+  }));
+}
+
+/** A line's words: their own times when it has them, else spread over the line. */
+export function wordsOf(cue: SubtitleCue): SubtitleWord[] {
+  return cue.words?.length ? cue.words : estimateWords(cue);
+}
+
+/** Han, kana and hangul: scripts written without spaces between words. */
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+/** A word without case or punctuation, for matching. */
+export const plainWord = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * Put word times from speech recognition (Whisper) on lines made from the same
+ * words. Words are matched in order, so a word heard differently only loses
+ * its own time: it is spread between its neighbours.
+ */
+export function timeWordsFromSpeech(cues: SubtitleCue[], heard: { word: string; start: number; end: number }[]): SubtitleCue[] {
+  const said = heard.map((h) => ({ ...h, key: plainWord(h.word) })).filter((h) => h.key);
+  // Chinese and Japanese are split into words differently by the recogniser and
+  // by the subtitles, so they are matched letter by letter: each heard piece
+  // shares its time among its letters
+  const letters: { ch: string; start: number; end: number; piece: number }[] = [];
+  const firstLetter: number[] = [];
+  said.forEach((h, j) => {
+    firstLetter.push(letters.length);
+    const chs = Array.from(h.key);
+    const step = (h.end - h.start) / chs.length;
+    chs.forEach((ch, q) => letters.push({ ch, start: h.start + step * q, end: h.start + step * (q + 1), piece: j }));
+  });
+  firstLetter.push(letters.length);
+  let k = 0, c = 0; // the next heard piece, and the next heard letter
+  const after = (j: number) => { k = j + 1; c = firstLetter[k]; };
+  return cues.map((cue) => {
+    const words = wordsOf(cue).map((w) => ({ ...w }));
+    const known = words.map((w) => {
+      const key = plainWord(w.text);
+      for (let j = k; j < Math.min(said.length, k + 4); j++) {
+        if (said[j].key === key) { after(j); return said[j]; }
+      }
+      if (!key || !CJK.test(key)) return null;
+      const chs = Array.from(key);
+      const from = Math.max(c, firstLetter[k] ?? letters.length);
+      for (let p = from; p < Math.min(letters.length - chs.length + 1, from + 24); p++) {
+        if (chs.every((ch, q) => letters[p + q].ch === ch)) {
+          const last = letters[p + chs.length - 1];
+          c = p + chs.length;
+          // past the piece it ends in, once that piece is used up
+          k = last.piece + (c >= firstLetter[last.piece + 1] ? 1 : 0);
+          return { start: letters[p].start, end: last.end };
+        }
+      }
+      return null;
+    });
+    words.forEach((w, i) => {
+      const hit = known[i];
+      if (hit) { w.start = +hit.start.toFixed(3); w.end = +hit.end.toFixed(3); }
+    });
+    if (!known.some(Boolean)) return { ...cue, words };
+    // keep the words in order and inside the line
+    for (let i = 0; i < words.length; i++) {
+      const lo = i ? words[i - 1].end : cue.start;
+      if (!known[i]) {
+        let j = i; while (j < words.length && !known[j]) j++;
+        const hi = j < words.length ? words[j].start : cue.end;
+        const step = (hi - lo) / (j - i);
+        for (let q = i; q < j; q++) { words[q].start = +(lo + step * (q - i)).toFixed(3); words[q].end = +(lo + step * (q - i + 1)).toFixed(3); }
+        i = j - 1;
+      }
+    }
+    const start = Math.min(cue.start, words[0].start);
+    const end = Math.max(cue.end, words[words.length - 1].end);
+    return { ...cue, start, end, words };
+  });
+}
+
+const STOP = /[.!?;:,。！？；：，、]["'”’)）」』]*$/;
+
+/**
+ * Short captions: a few words at a time, each shown from its first word until
+ * the next group starts. A group also ends at a comma or a full stop.
+ */
+export function groupCues<C extends SubtitleCue>(cues: C[], size: number): C[] {
+  if (!size || size < 1) return cues;
+  const out: C[] = [];
+  for (const cue of cues) {
+    const words = wordsOf(cue);
+    const groups: SubtitleWord[][] = [];
+    let cur: SubtitleWord[] = [];
+    for (const w of words) {
+      cur.push(w);
+      if (cur.length >= size || STOP.test(w.text)) { groups.push(cur); cur = []; }
+    }
+    if (cur.length) groups.push(cur);
+    groups.forEach((g, i) => {
+      out.push({
+        ...cue,
+        start: i ? g[0].start : cue.start,
+        end: i + 1 < groups.length ? groups[i + 1][0].start : cue.end,
+        text: g.reduce((acc, w) => (acc ? glue(acc, w.text) : w.text), ''),
+        words: g,
+      });
+    });
+  }
+  return out;
+}
+
 /** Every subtitle in the project, in timeline seconds. An imported .srt wins, so a corrected file can replace the voice's own. */
-export function subtitleCues(project: Pick<Project, 'subtitles'>, clips: AudioClip[]): SubtitleCue[] {
+export function subtitleCues(project: Pick<Project, 'subtitles'>, clips: AudioClip[]): TimelineCue[] {
   const imported = project.subtitles?.cues;
-  if (imported?.length) return [...imported].sort((a, b) => a.start - b.start);
-  const out: SubtitleCue[] = [];
+  if (imported?.length) {
+    return imported.map((c, index) => ({ ...c, ref: { clipId: null, index } })).sort((a, b) => a.start - b.start);
+  }
+  const out: TimelineCue[] = [];
   for (const c of clips) {
     if (c.lane !== 'voice' || c.muted || !c.cues) continue;
-    for (const q of c.cues) {
-      const start = Math.max(c.startTime, c.startTime + q.start - c.offset);
-      const end = Math.min(c.startTime + c.duration, c.startTime + q.end - c.offset);
-      if (end - start > 0.05) out.push({ start, end, text: q.text });
-    }
+    const shift = c.startTime - c.offset;
+    c.cues.forEach((q, index) => {
+      const start = Math.max(c.startTime, q.start + shift);
+      const end = Math.min(c.startTime + c.duration, q.end + shift);
+      if (end - start <= 0.05) return;
+      const cue: TimelineCue = { start, end, text: q.text, ref: { clipId: c.id, index } };
+      if (q.words?.length) cue.words = q.words.map((w) => ({ ...w, start: w.start + shift, end: w.end + shift }));
+      out.push(cue);
+    });
   }
   return out.sort((a, b) => a.start - b.start);
+}
+
+/** The subtitles as they show in the video: whole lines, or a few words at a time. */
+export function screenCues(project: Pick<Project, 'subtitles'>, clips: AudioClip[]): TimelineCue[] {
+  const s = subtitleSettings(project);
+  const cues = subtitleCues(project, clips);
+  return (s.style ?? 'plain') !== 'plain' && s.group ? groupCues(cues, s.group) : cues;
+}
+
+/**
+ * Store new words for a subtitle (from the timeline, in timeline seconds)
+ * where it came from: the imported file, or its voice clip.
+ */
+export function cueWordsPatch(
+  project: Pick<Project, 'subtitles'>,
+  clips: AudioClip[],
+  ref: CueRef,
+  words: SubtitleWord[],
+): { subtitles?: SubtitleSettings; clip?: { id: string; cues: SubtitleCue[] } } | null {
+  if (ref.clipId === null) {
+    const cues = project.subtitles?.cues;
+    if (!cues?.[ref.index]) return null;
+    return { subtitles: { ...subtitleSettings(project), cues: cues.map((c, i) => (i === ref.index ? { ...c, words } : c)) } };
+  }
+  const clip = clips.find((c) => c.id === ref.clipId);
+  if (!clip?.cues?.[ref.index]) return null;
+  const shift = clip.startTime - clip.offset;
+  const back = words.map((w) => ({ ...w, start: +(w.start - shift).toFixed(3), end: +(w.end - shift).toFixed(3) }));
+  return { clip: { id: clip.id, cues: clip.cues.map((c, i) => (i === ref.index ? { ...c, words: back } : c)) } };
 }
 
 /** Subtitles for a part of the video: only what shows in it, timed from its start. */
 export function cuesInRange(cues: SubtitleCue[], from: number, to: number): SubtitleCue[] {
   return cues
     .filter((c) => c.end > from && c.start < to)
-    .map((c) => ({ start: Math.max(0, c.start - from), end: Math.min(to, c.end) - from, text: c.text }));
+    .map((c) => {
+      const cue: SubtitleCue = { start: Math.max(0, c.start - from), end: Math.min(to, c.end) - from, text: c.text };
+      if (c.words?.length) cue.words = c.words.map((w) => ({ ...w, start: w.start - from, end: w.end - from }));
+      return cue;
+    });
 }
 
 export function cueAt(cues: SubtitleCue[], t: number): SubtitleCue | null {

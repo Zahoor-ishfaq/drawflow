@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Ban, CloudOff, Copy, Gauge, Info, KeyRound, ServerCrash, Settings, Wallet, Check, ExternalLink } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useProblemStore } from '../../store/problemStore';
@@ -12,6 +13,7 @@ const ICONS: Record<ProblemKind, typeof AlertTriangle> = {
 function ProblemDialog({ problem, onClose, onSettings }: { problem: Problem; onClose: () => void; onSettings: () => void }) {
   const [showDetails, setShowDetails] = useState(!!problem.showDetails);
   const [copied, setCopied] = useState(false);
+  const { t } = useTranslation();
   const Icon = ICONS[problem.kind];
 
   useEffect(() => {
@@ -56,7 +58,7 @@ function ProblemDialog({ problem, onClose, onSettings }: { problem: Problem; onC
 
         {problem.steps.length > 0 && (
           <div className="mt-4 rounded-xl bg-panel2 px-4 py-3">
-            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-t3">What you can do</div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-t3">{t('dlg.problem.whatToDo')}</div>
             <ol className="mt-1.5 flex flex-col gap-1 text-[12.5px] leading-relaxed text-t1">
               {problem.steps.map((s, i) => (
                 <li key={i} className="flex gap-2">
@@ -71,12 +73,12 @@ function ProblemDialog({ problem, onClose, onSettings }: { problem: Problem; onC
         {problem.details && (
           <div className="mt-3">
             <button type="button" className="text-[11.5px] text-t3 underline-offset-2 hover:text-t1 hover:underline" onClick={() => setShowDetails((v) => !v)}>
-              {showDetails ? 'Hide the provider\'s message' : 'Show the provider\'s message'}
+              {showDetails ? t('dlg.problem.hideMsg') : t('dlg.problem.showMsg')}
             </button>
             {showDetails && (
               <div className="relative mt-1.5">
                 <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-panel2 p-2.5 pr-9 font-mono text-[10.5px] leading-relaxed text-t2">{problem.details}</pre>
-                <button type="button" className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-md text-t3 hover:bg-hov hover:text-t1" title="Copy" onClick={() => void copy()}>
+                <button type="button" className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-md text-t3 hover:bg-hov hover:text-t1" title={t('dlg.problem.copy')} onClick={() => void copy()}>
                   {copied ? <Check size={13} /> : <Copy size={13} />}
                 </button>
               </div>
@@ -92,9 +94,9 @@ function ProblemDialog({ problem, onClose, onSettings }: { problem: Problem; onC
           )}
           <div className="flex-1" />
           {problem.settings && (
-            <Button variant="secondary" onClick={onSettings}><Settings size={13} /> AI settings</Button>
+            <Button variant="secondary" onClick={onSettings}><Settings size={13} /> {t('dlg.problem.aiSettings')}</Button>
           )}
-          <Button variant="primary" onClick={onClose} autoFocus>OK</Button>
+          <Button variant="primary" onClick={onClose} autoFocus>{t('common.ok')}</Button>
         </div>
       </div>
     </div>

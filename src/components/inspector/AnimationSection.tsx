@@ -13,77 +13,23 @@ import { Segmented } from '../ui/Segmented';
 import { Slider } from '../ui/Slider';
 import { HandPicker } from '../library/HandPanel';
 import { usePlugins, PLUGIN_EFFECT_PREFIX } from '../../lib/plugins';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
-const DIRECTIONS: { value: Direction; label: string }[] = [
-  { value: 'left', label: 'Left' },
-  { value: 'right', label: 'Right' },
-  { value: 'top', label: 'Top' },
-  { value: 'bottom', label: 'Bottom' },
-];
-
-const EASINGS: { value: MotionEasing; label: string }[] = [
-  { value: 'easeOut', label: 'Ease out' },
-  { value: 'easeIn', label: 'Ease in' },
-  { value: 'easeInOut', label: 'Smooth' },
-  { value: 'linear', label: 'Linear' },
-];
-
-const STROKE_ORDERS: { value: StrokeOrder; label: string }[] = [
-  { value: 'file', label: 'As drawn in the file' },
-  { value: 'reverse', label: 'Reverse' },
-  { value: 'leftToRight', label: 'Left → right' },
-  { value: 'rightToLeft', label: 'Right → left' },
-  { value: 'topToBottom', label: 'Top → bottom' },
-  { value: 'bottomToTop', label: 'Bottom → top' },
-  { value: 'centerOut', label: 'Centre outwards' },
-];
-
-const REVEALS: { value: RevealMode; label: string }[] = [
-  { value: 'scribble', label: 'Scribble' },
-  { value: 'wipe', label: 'Wipe' },
-  { value: 'radial', label: 'Radial' },
-  { value: 'center', label: 'From centre' },
-];
-
-const EMPHASIS: { value: EmphasisKind | 'none'; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'pulse', label: 'Pulse' },
-  { value: 'shake', label: 'Shake' },
-  { value: 'bounce', label: 'Bounce' },
-  { value: 'spin', label: 'Spin' },
-  { value: 'grow', label: 'Grow' },
-  { value: 'highlight', label: 'Highlight' },
-];
-
-const EXITS: { value: ExitKind | 'none'; label: string }[] = [
-  { value: 'none', label: 'Stays on the board' },
-  { value: 'fade', label: 'Fade out' },
-  { value: 'slide', label: 'Slide out' },
-  { value: 'wipe', label: 'Wipe out' },
-  { value: 'shrink', label: 'Shrink away' },
-  { value: 'erase', label: 'Erase (hand rubs it out)' },
-  { value: 'reverseDraw', label: 'Reverse draw' },
-];
+const DIRECTIONS: Direction[] = ['left', 'right', 'top', 'bottom'];
+const EASINGS: MotionEasing[] = ['easeOut', 'easeIn', 'easeInOut', 'linear'];
+const STROKE_ORDERS: StrokeOrder[] = ['file', 'reverse', 'leftToRight', 'rightToLeft', 'topToBottom', 'bottomToTop', 'centerOut'];
+const REVEALS: RevealMode[] = ['scribble', 'wipe', 'radial', 'center'];
+const EMPHASIS = ['none', 'pulse', 'shake', 'bounce', 'spin', 'grow', 'highlight'] as const;
+const EXITS = ['none', 'fade', 'slide', 'wipe', 'shrink', 'erase', 'reverseDraw'] as const;
 
 type RouteChoice = 'none' | 'draw' | 'arcLeft' | 'arcRight' | 'wave' | 'left' | 'right' | 'up';
+const ROUTES: RouteChoice[] = ['none', 'draw', 'arcLeft', 'arcRight', 'wave', 'left', 'right', 'up'];
 
-const FACINGS: { value: Direction; label: string }[] = [
-  { value: 'right', label: 'Right' },
-  { value: 'left', label: 'Left' },
-  { value: 'top', label: 'Up' },
-  { value: 'bottom', label: 'Down' },
-];
-
-const ROUTES: { value: RouteChoice; label: string }[] = [
-  { value: 'none', label: 'Stays where it is' },
-  { value: 'draw', label: 'Draw my own path on the board…' },
-  { value: 'arcLeft', label: 'Fly up and to the left' },
-  { value: 'arcRight', label: 'Fly up and to the right' },
-  { value: 'wave', label: 'Wave to the right' },
-  { value: 'left', label: 'Straight to the left' },
-  { value: 'right', label: 'Straight to the right' },
-  { value: 'up', label: 'Straight up' },
-];
+/** Direction names: "top"/"bottom" for where something comes from, "up"/"down" for which way a picture faces. */
+const dirLabel = (t: TFunction, d: Direction) => t(`anim.dir.${d}`);
+const faceLabel = (t: TFunction, d: Direction) => t(d === 'top' ? 'anim.dir.up' : d === 'bottom' ? 'anim.dir.down' : `anim.dir.${d}`);
+const FACINGS: Direction[] = ['right', 'left', 'top', 'bottom'];
 
 /** Ready-made routes, sized to the board, as offsets from the element's centre. */
 function presetRoute(kind: RouteChoice, w: number, h: number): MotionPoint[] {
@@ -106,10 +52,13 @@ function MotionPathControls({ element: el }: { element: DrawElement }) {
   const project = useStore((s) => s.project);
   const pathEditId = useUiStore((s) => s.pathEditId);
   const setUi = useUiStore((s) => s.set);
+  const { t } = useTranslation();
   const m = el.motion;
   const editing = pathEditId === el.id;
   const patchMotion = (p: Partial<MotionPath>) => m && updateElement(el.id, { motion: { ...m, ...p } });
   const w = motionWindow(el);
+  const routes = ROUTES.map((value) => ({ value, label: t(`anim.routes.${value}`) }));
+  const easings = EASINGS.map((value) => ({ value, label: t(`anim.ease.${value}`) }));
 
   const choose = (v: RouteChoice) => {
     if (v === 'none') { updateElement(el.id, { motion: null }); setUi({ pathEditId: null }); return; }
@@ -120,9 +69,15 @@ function MotionPathControls({ element: el }: { element: DrawElement }) {
 
   return (
     <>
-      <SectionHeader>Motion path</SectionHeader>
-      <Field label="Travel after it appears">
-        <Select<RouteChoice> value={m ? 'draw' : 'none'} options={m ? [{ value: 'draw', label: `Along its path (${m.points.length} points)` }, ...ROUTES.filter((r) => r.value !== 'draw')] : ROUTES} onChange={choose} />
+      <SectionHeader>{t('anim.motionPath')}</SectionHeader>
+      <Field label={t('anim.travel')}>
+        <Select<RouteChoice>
+          value={m ? 'draw' : 'none'}
+          options={m
+            ? [{ value: 'draw', label: t('anim.routes.along', { count: m.points.length }) }, ...routes.filter((r) => r.value !== 'draw')]
+            : routes}
+          onChange={choose}
+        />
       </Field>
       {m && (
         <>
@@ -132,42 +87,42 @@ function MotionPathControls({ element: el }: { element: DrawElement }) {
               className="flex-1"
               onClick={() => { if (editing) setUi({ pathEditId: null }); else { setCameraView(false); setUi({ pathEditId: el.id }); } }}
             >
-              <Route size={14} /> {editing ? 'Done' : 'Edit path on the board'}
+              <Route size={14} /> {editing ? t('anim.done') : t('anim.editPath')}
             </Button>
           </div>
           {editing && (
             <p className="text-[11px] leading-snug text-accent">
-              Click the board to add points; drag a point to move it. Backspace removes the last point, Enter finishes.
+              {t('anim.editPathHint')}
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Takes">
+            <Field label={t('anim.takes')}>
               <Slider value={m.duration} onChange={(v) => patchMotion({ duration: v })} min={0.2} max={30} step={0.1} withInput={false} />
             </Field>
-            <Field label="Sets off after">
+            <Field label={t('anim.setsOffAfter')}>
               <Slider value={m.delay} onChange={(v) => patchMotion({ delay: v })} min={0} max={30} step={0.1} withInput={false} />
             </Field>
           </div>
-          <Field label="Speed">
-            <Segmented<MotionEasing> value={m.easing ?? 'easeInOut'} onChange={(v) => patchMotion({ easing: v })} options={EASINGS} />
+          <Field label={t('anim.speed')}>
+            <Segmented<MotionEasing> value={m.easing ?? 'easeInOut'} onChange={(v) => patchMotion({ easing: v })} options={easings} />
           </Field>
           <label className="flex items-center gap-2 text-[12px] text-t2">
             <input type="checkbox" checked={!!m.orient} onChange={(e) => patchMotion({ orient: e.target.checked || undefined })} />
-            Turn to face the direction of travel
+            {t('anim.orient')}
           </label>
           {m.orient && (
-            <Field label="The picture faces">
-              <Segmented<Direction> value={m.facing ?? 'right'} onChange={(v) => patchMotion({ facing: v === 'right' ? undefined : v })} options={FACINGS} />
+            <Field label={t('anim.facing')}>
+              <Segmented<Direction> value={m.facing ?? 'right'} onChange={(v) => patchMotion({ facing: v === 'right' ? undefined : v })} options={FACINGS.map((value) => ({ value, label: faceLabel(t, value) }))} />
             </Field>
           )}
           <label className="flex items-center gap-2 text-[12px] text-t2">
             <input type="checkbox" checked={m.smooth !== false} onChange={(e) => patchMotion({ smooth: e.target.checked ? undefined : false })} />
-            Smooth curve through the points
+            {t('anim.smoothCurve')}
           </label>
           <p className="tabular text-[11px] text-t3">
             {w
-              ? `Sets off at ${w.start.toFixed(1)}s, arrives at ${w.end.toFixed(1)}s and stays there; later elements keep drawing meanwhile.`
-              : 'Add at least one more point on the board to give it somewhere to go.'}
+              ? t('anim.motionWindow', { start: w.start.toFixed(1), end: w.end.toFixed(1) })
+              : t('anim.needPoint')}
           </p>
         </>
       )}
@@ -189,6 +144,7 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
   const cameraBoundary = useStore((s) => s.cameraBoundary);
   const cameraView = useStore((s) => s.cameraView);
   const focusOn = useStore((s) => s.focusOn);
+  const { t } = useTranslation();
   const sequence = useSequence();
   const index = sequence.findIndex((e) => e.id === el.id);
   const isFirst = index === 0;
@@ -198,34 +154,31 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
   const hasScenes = (project.scenes?.length ?? 0) > 0;
   const { effects: pluginEffects } = usePlugins();
   const pluginOpts = (kind: 'entrance' | 'emphasis' | 'exit') =>
-    pluginEffects.filter((e) => e.kind === kind).map((e) => ({ value: `${PLUGIN_EFFECT_PREFIX}${e.id}` as never, label: `${e.label} (plugin)` }));
+    pluginEffects.filter((e) => e.kind === kind).map((e) => ({ value: `${PLUGIN_EFFECT_PREFIX}${e.id}` as never, label: t('anim.plugin', { label: e.label }) }));
 
   const entranceOptions: { value: DrawStyle; label: string }[] = [
-    { value: 'draw', label: isImage ? 'Hand reveals it' : 'Hand draws it' },
-    { value: 'slide', label: 'Slide in' },
-    { value: 'wipe', label: 'Wipe in' },
-    { value: 'fade', label: 'Fade in' },
-    { value: 'scale', label: 'Scale in' },
-    { value: 'pop', label: 'Pop' },
-    { value: 'bounce', label: 'Bounce in' },
-    ...(isText ? [{ value: 'typewriter' as DrawStyle, label: 'Typewriter' }] : []),
-    { value: 'appear', label: 'Appear' },
+    { value: 'draw', label: t(isImage ? 'anim.entrances.reveal' : 'anim.entrances.draw') },
+    ...(['slide', 'wipe', 'fade', 'scale', 'pop', 'bounce', ...(isText ? ['typewriter'] : []), 'appear'] as DrawStyle[])
+      .map((value) => ({ value, label: t(`anim.entrances.${value as 'slide'}`) })),
     ...(pluginOpts('entrance') as { value: DrawStyle; label: string }[]),
   ];
 
   const exitW = exitWindow(el);
+  const directions = DIRECTIONS.map((value) => ({ value, label: dirLabel(t, value) }));
+  const easings = EASINGS.map((value) => ({ value, label: t(`anim.ease.${value}`) }));
+  const emphasisName = (kind: string) => (EMPHASIS as readonly string[]).includes(kind) ? t(`anim.emph.${kind as 'pulse'}`) : kind;
 
   return (
     <div className="flex flex-col gap-3">
-      <SectionHeader>Timing</SectionHeader>
-      <Field label={`Animate — seconds to ${el.style === 'draw' ? 'draw' : 'appear'}`}>
+      <SectionHeader>{t('anim.timing')}</SectionHeader>
+      <Field label={t(el.style === 'draw' ? 'anim.animateDraw' : 'anim.animateAppear')}>
         <Slider value={el.drawDuration} onChange={(v) => patch({ drawDuration: v })} min={0.1} max={20} step={0.1} />
       </Field>
-      <Field label="Pause — hold after drawing">
+      <Field label={t('anim.pause')}>
         <Slider value={el.pauseAfter} onChange={(v) => patch({ pauseAfter: v })} min={0} max={10} step={0.1} />
       </Field>
       {!el.withPrevious && (
-        <Field label={isFirst ? 'Transition — camera move (first element: none)' : 'Transition — camera move into this'}>
+        <Field label={t(isFirst ? 'anim.transitionFirst' : 'anim.transition')}>
           <Slider
             value={isFirst ? 0 : el.transitionIn}
             onChange={(v) => patch({ transitionIn: v })}
@@ -240,56 +193,56 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
             checked={!!el.withPrevious}
             onChange={(e) => patch({ withPrevious: e.target.checked, ...(e.target.checked ? { camera: 'previous' as CameraMode } : {}) })}
           />
-          Start together with the previous element
+          {t('anim.withPrevious')}
         </label>
       )}
       <p className="tabular text-[11px] text-t3">
-        Starts at {el.startTime.toFixed(1)}s · finishes at {slotEnd(el).toFixed(1)}s
-        {exitW ? ` · leaves at ${exitW.end.toFixed(1)}s` : ''}
+        {t('anim.startsAt', { start: el.startTime.toFixed(1), end: slotEnd(el).toFixed(1) })}
+        {exitW ? t('anim.leavesAt', { time: exitW.end.toFixed(1) }) : ''}
       </p>
 
-      <SectionHeader>Entrance</SectionHeader>
-      <Field label="Effect">
+      <SectionHeader>{t('anim.entrance')}</SectionHeader>
+      <Field label={t('anim.effect')}>
         <Select value={el.style} options={entranceOptions} onChange={(v) => patch({ style: v })} />
       </Field>
       {(el.style === 'slide' || el.style === 'wipe') && (
-        <Field label={el.style === 'slide' ? 'Slide in from' : 'Wipe from'}>
-          <Segmented<Direction> value={el.slideFrom ?? 'left'} onChange={(v) => patch({ slideFrom: v })} options={DIRECTIONS} />
+        <Field label={t(el.style === 'slide' ? 'anim.slideFrom' : 'anim.wipeFrom')}>
+          <Segmented<Direction> value={el.slideFrom ?? 'left'} onChange={(v) => patch({ slideFrom: v })} options={directions} />
         </Field>
       )}
       {['fade', 'slide', 'wipe', 'scale'].includes(el.style) && (
-        <Field label="Easing">
-          <Segmented<MotionEasing> value={el.easing ?? 'easeOut'} onChange={(v) => patch({ easing: v })} options={EASINGS} />
+        <Field label={t('anim.easing')}>
+          <Segmented<MotionEasing> value={el.easing ?? 'easeOut'} onChange={(v) => patch({ easing: v })} options={easings} />
         </Field>
       )}
       {el.style === 'draw' && !isImage && el.paths.length > 1 && (
-        <Field label="Stroke order">
-          <Select value={el.strokeOrder ?? 'file'} options={STROKE_ORDERS} onChange={(v) => patch({ strokeOrder: v })} />
+        <Field label={t('anim.strokeOrder')}>
+          <Select value={el.strokeOrder ?? 'file'} options={STROKE_ORDERS.map((value) => ({ value, label: t(`anim.order.${value}`) }))} onChange={(v) => patch({ strokeOrder: v })} />
         </Field>
       )}
       {el.style === 'draw' && isImage && (
         <>
-          <Field label="Reveal">
-            <Segmented<RevealMode> value={el.revealMode ?? 'scribble'} onChange={(v) => patch({ revealMode: v })} options={REVEALS} />
+          <Field label={t('anim.revealLabel')}>
+            <Segmented<RevealMode> value={el.revealMode ?? 'scribble'} onChange={(v) => patch({ revealMode: v })} options={REVEALS.map((value) => ({ value, label: t(`anim.reveal.${value}`) }))} />
           </Field>
           {el.revealMode === 'wipe' && (
-            <Field label="Wipe from">
-              <Segmented<Direction> value={el.slideFrom ?? 'left'} onChange={(v) => patch({ slideFrom: v })} options={DIRECTIONS} />
+            <Field label={t('anim.wipeFrom')}>
+              <Segmented<Direction> value={el.slideFrom ?? 'left'} onChange={(v) => patch({ slideFrom: v })} options={directions} />
             </Field>
           )}
         </>
       )}
       {(el.style === 'draw' || el.exit?.kind === 'erase' || el.exit?.kind === 'reverseDraw') && (
-        <Field label="Drawing hand">
+        <Field label={t('anim.hand')}>
           <HandPicker value={el.hand} onChange={(v) => patch({ hand: v })} allowDefault compact />
         </Field>
       )}
 
-      <SectionHeader>Emphasis</SectionHeader>
-      <Field label="After it is drawn">
+      <SectionHeader>{t('anim.emphasis')}</SectionHeader>
+      <Field label={t('anim.afterDrawn')}>
         <Select<EmphasisKind | 'none'>
           value={el.emphasis?.kind ?? 'none'}
-          options={[...EMPHASIS, ...(pluginOpts('emphasis') as { value: EmphasisKind; label: string }[])]}
+          options={[...EMPHASIS.map((value) => ({ value, label: t(`anim.emph.${value}`) })), ...(pluginOpts('emphasis') as { value: EmphasisKind; label: string }[])]}
           onChange={(v) => patch({
             emphasis: v === 'none' ? null : { kind: v, duration: el.emphasis?.duration ?? 0.8, delay: el.emphasis?.delay ?? 0.2, repeat: el.emphasis?.repeat ?? 2 },
           })}
@@ -297,28 +250,28 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
       </Field>
       {el.emphasis && (
         <div className="grid grid-cols-3 gap-2">
-          <Field label="Each">
+          <Field label={t('anim.each')}>
             <Slider value={el.emphasis.duration} onChange={(v) => patch({ emphasis: { ...el.emphasis!, duration: v } })} min={0.1} max={5} step={0.1} withInput={false} />
           </Field>
-          <Field label="Times">
+          <Field label={t('anim.times')}>
             <Slider value={el.emphasis.repeat} onChange={(v) => patch({ emphasis: { ...el.emphasis!, repeat: Math.round(v) } })} min={1} max={10} step={1} precision={0} withInput={false} />
           </Field>
-          <Field label="Delay">
+          <Field label={t('anim.delay')}>
             <Slider value={el.emphasis.delay} onChange={(v) => patch({ emphasis: { ...el.emphasis!, delay: v } })} min={0} max={5} step={0.1} withInput={false} />
           </Field>
           <p className="tabular col-span-3 -mt-1 text-[11px] text-t3">
-            {el.emphasis.kind} {el.emphasis.repeat}× {el.emphasis.duration.toFixed(1)}s, {el.emphasis.delay.toFixed(1)}s after drawing — the next element waits for it
+            {t('anim.emphasisNote', { kind: emphasisName(el.emphasis.kind), repeat: el.emphasis.repeat, duration: el.emphasis.duration.toFixed(1), delay: el.emphasis.delay.toFixed(1) })}
           </p>
         </div>
       )}
 
       <MotionPathControls element={el} />
 
-      <SectionHeader>Exit</SectionHeader>
-      <Field label="Leaves the board">
+      <SectionHeader>{t('anim.exit')}</SectionHeader>
+      <Field label={t('anim.leavesBoard')}>
         <Select<ExitKind | 'none'>
           value={el.exit?.kind ?? 'none'}
-          options={[...EXITS, ...(pluginOpts('exit') as { value: ExitKind; label: string }[])]}
+          options={[...EXITS.map((value) => ({ value, label: t(`anim.exits.${value}`) })), ...(pluginOpts('exit') as { value: ExitKind; label: string }[])]}
           onChange={(v) => patch({
             exit: v === 'none' ? null : { kind: v, duration: el.exit?.duration ?? 0.8, delay: el.exit?.delay ?? 0, direction: el.exit?.direction ?? 'right' },
           })}
@@ -327,26 +280,26 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
       {el.exit && (
         <>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Takes">
+            <Field label={t('anim.takes')}>
               <Slider value={el.exit.duration} onChange={(v) => patch({ exit: { ...el.exit!, duration: v } })} min={0.1} max={10} step={0.1} withInput={false} />
             </Field>
-            <Field label="After its pause">
+            <Field label={t('anim.afterPause')}>
               <Slider value={el.exit.delay} onChange={(v) => patch({ exit: { ...el.exit!, delay: v } })} min={0} max={60} step={0.5} withInput={false} />
             </Field>
           </div>
           {(el.exit.kind === 'slide' || el.exit.kind === 'wipe') && (
-            <Field label="Towards">
-              <Segmented<Direction> value={el.exit.direction} onChange={(v) => patch({ exit: { ...el.exit!, direction: v } })} options={DIRECTIONS} />
+            <Field label={t('anim.towards')}>
+              <Segmented<Direction> value={el.exit.direction} onChange={(v) => patch({ exit: { ...el.exit!, direction: v } })} options={directions} />
             </Field>
           )}
           <p className="tabular text-[11px] text-t3">
-            Leaves {el.exit.delay.toFixed(1)}s after its pause, over {el.exit.duration.toFixed(1)}s — later elements keep drawing meanwhile.
+            {t('anim.exitNote', { delay: el.exit.delay.toFixed(1), duration: el.exit.duration.toFixed(1) })}
           </p>
         </>
       )}
 
-      <SectionHeader>Camera</SectionHeader>
-      <Field label="Framing while this draws">
+      <SectionHeader>{t('anim.camera')}</SectionHeader>
+      <Field label={t('anim.framing')}>
         <Segmented<CameraMode>
           value={el.camera === 'scene' && !hasScenes ? 'whole' : el.camera}
           onChange={(v) => {
@@ -357,16 +310,16 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
             }
           }}
           options={[
-            { value: 'previous', label: 'Stay' },
-            { value: 'custom', label: 'This shot' },
-            { value: 'auto', label: 'Zoom to it' },
-            ...(hasScenes ? [{ value: 'scene' as CameraMode, label: 'Scene' }] : []),
-            { value: 'whole', label: 'All' },
+            { value: 'previous', label: t('anim.cam.previous') },
+            { value: 'custom', label: t('anim.cam.custom') },
+            { value: 'auto', label: t('anim.cam.auto') },
+            ...(hasScenes ? [{ value: 'scene' as CameraMode, label: t('anim.cam.scene') }] : []),
+            { value: 'whole', label: t('anim.cam.whole') },
           ]}
         />
       </Field>
       {el.camera === 'auto' && (
-        <Field label="Zoom tightness">
+        <Field label={t('anim.zoomTightness')}>
           <Slider value={el.cameraZoom} onChange={(v) => patch({ cameraZoom: v })} min={0.4} max={2} step={0.05} precision={2} />
         </Field>
       )}
@@ -376,30 +329,22 @@ export function AnimationSection({ element: el }: { element: DrawElement }) {
             variant="secondary"
             className="justify-center"
             onClick={() => focusOn(el.id)}
-            title="Bring the canvas to where the camera will be while this element draws"
+            title={t('anim.goToShotHint')}
           >
-            <Crosshair size={13} /> Go to shot
+            <Crosshair size={13} /> {t('anim.goToShot')}
           </Button>
           <Button
             variant="secondary"
             className="justify-center"
             onClick={() => patch({ camera: 'custom', customCamera: viewFromRect(cameraBoundary, project) })}
-            title="Record the dashed boundary on the canvas as the camera shot for this element"
+            title={t('anim.setFromBoundaryHint')}
           >
-            <Camera size={13} /> Set from boundary
+            <Camera size={13} /> {t('anim.setFromBoundary')}
           </Button>
         </div>
       )}
       <p className="text-[11px] leading-relaxed text-t3">
-        {el.camera === 'previous'
-          ? 'Stays: the camera keeps the previous shot for this element. To start a new shot here, pan or zoom the canvas until the dashed boundary frames what you want, then press Set from boundary.'
-          : el.camera === 'custom'
-            ? 'This element starts a new shot (the teal outline on the canvas when it differs from the boundary). To change it: Go to shot, pan or zoom the canvas, then Set from boundary.'
-            : el.camera === 'whole'
-              ? 'The camera pulls back to show every element.'
-              : el.camera === 'scene'
-                ? 'The camera frames everything in this scene.'
-                : 'The camera zooms in on this element by itself.'}
+        {t(`anim.camHelp.${el.camera === 'scene' && !hasScenes ? 'whole' : el.camera === 'previous' || el.camera === 'custom' || el.camera === 'whole' || el.camera === 'scene' ? el.camera : 'auto'}`)}
       </p>
     </div>
   );

@@ -150,6 +150,8 @@ export function activeSequence(elements: DrawElement[]): DrawElement[] {
  * previous one's slot (draw + emphasis + pause) is over, plus its own
  * transition (the first element has no transition). "With previous" starts
  * together with the element before it. Hidden elements take no time.
+ * A pinned element (a presenter in the corner) floats over the board: it
+ * starts in its place but never holds up the elements after it.
  * Also normalizes zIndex to 0..n-1.
  */
 function rechain(elements: DrawElement[]): DrawElement[] {
@@ -160,6 +162,8 @@ function rechain(elements: DrawElement[]): DrawElement[] {
     let start: number;
     if (el.hidden) {
       start = t;
+    } else if (el.pinned) {
+      start = el.withPrevious || first ? prevStart : t + el.transitionIn;
     } else if (first) {
       start = 0;
       first = false;
@@ -477,6 +481,8 @@ export const useStore = create<AppState>()(
         const paths: string[] = [];
         const pathFills: (string | null)[] = [];
         const pathStrokes: (string | null)[] = [];
+        // paths with their own width (charts) keep it, at the size they were
+        const pathWidths: (number | null)[] = [];
         for (const el of vectors) {
           const m = elementMatrix(el);
           const local: [number, number, number, number, number, number] = [m[0], m[1], m[2], m[3], m[4] - cx, m[5] - cy];
@@ -484,6 +490,8 @@ export const useStore = create<AppState>()(
             paths.push(transformPath(d, local));
             pathFills.push(el.pathFills?.[i] ?? el.fillColor);
             pathStrokes.push(el.pathStrokes?.[i] ?? el.strokeColor);
+            const w = el.pathWidths?.[i];
+            pathWidths.push(w != null ? w * el.scale : null);
           });
         }
         const first = vectors[0];
@@ -493,6 +501,8 @@ export const useStore = create<AppState>()(
           kind: 'svg',
           label: `Group (${vectors.length})`,
           paths, pathFills, pathStrokes,
+          pathWidths: pathWidths.some((w) => w !== null) ? pathWidths : undefined,
+          chart: undefined,
           x: cx, y: cy, scale: 1, rotation: 0, flipX: false, flipY: false,
           strokeWidth: first.strokeWidth,
           zIndex: first.zIndex,
@@ -694,9 +704,9 @@ export const useStore = create<AppState>()(
         const remaining = scenes.filter((s) => s.id !== id);
         const idx = scenes.findIndex((s) => s.id === id);
         const fallback = remaining[Math.max(0, idx - 1)]?.id;
-        const next = deleteElements
-          ? elements.filter((e) => e.sceneId !== id)
-          : elements.map((e) => (e.sceneId === id ? { ...e, sceneId: fallback } : e));
+        // an avatar talks through the whole video, so it moves to the next scene instead of going with this one
+        const next = (deleteElements ? elements.filter((e) => e.sceneId !== id || e.avatar) : elements)
+          .map((e) => (e.sceneId === id ? { ...e, sceneId: fallback } : e));
         commit(set, get, next, {
           project: { ...project, scenes: remaining },
           audioClips: get().audioClips.map((c) => (c.sceneId === id ? { ...c, sceneId: undefined } : c)),

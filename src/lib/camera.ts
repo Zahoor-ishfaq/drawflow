@@ -6,6 +6,7 @@
 import type { CameraEasing, CameraView, DrawElement, Project } from '../types';
 import { applyTransform, measurePaths } from './drawing';
 import { elementEnd } from './timing';
+import { countersBounds } from './counters';
 
 export const END_ZOOM_SECONDS = 1.2;
 /** an auto-framed element fills roughly this fraction of the frame */
@@ -68,7 +69,12 @@ export function localBounds(el: DrawElement): Bounds {
     if (!c) return { x: 0, y: 0, width: w, height: h };
     return { x: w * c.left, y: h * c.top, width: w * (1 - c.left - c.right), height: h * (1 - c.top - c.bottom) };
   }
-  return measurePaths(el.paths).bbox;
+  const b = measurePaths(el.paths).bbox;
+  // a chart's counting numbers are not paths, but they are part of it
+  const c = el.counters ? countersBounds(el) : null;
+  if (!c) return b;
+  const x = Math.min(b.x, c.x), y = Math.min(b.y, c.y);
+  return { x, y, width: Math.max(b.x + b.width, c.x + c.width) - x, height: Math.max(b.y + b.height, c.y + c.height) - y };
 }
 
 /** Camera showing every element of one scene. */
@@ -93,6 +99,8 @@ export function autoCamera(el: DrawElement, project: Project): CameraView {
 /** Camera for element `index` of the play-ordered list. */
 export function cameraForElement(index: number, ordered: DrawElement[], project: Project): CameraView {
   const el = ordered[index];
+  // an element pinned to the screen never moves the camera: the shot before it holds
+  if (el.pinned) return index > 0 ? cameraForElement(index - 1, ordered, project) : wholeView(project);
   switch (el.camera) {
     case 'whole': return overviewView(ordered, project);
     case 'scene': return sceneView(el.sceneId, ordered, project);
@@ -120,8 +128,8 @@ export function buildCameraTimeline(ordered: DrawElement[], project: Project): C
   let contentEnd = 0;
   ordered.forEach((el, i) => {
     contentEnd = Math.max(contentEnd, elementEnd(el));
-    // an element drawn together with the previous one shares its shot
-    if (el.withPrevious && i > 0 && el.camera !== 'custom') return;
+    // an element drawn together with the previous one shares its shot; a pinned one never moves it
+    if (i > 0 && (el.pinned || (el.withPrevious && el.camera !== 'custom'))) return;
     const view = cameraForElement(i, ordered, project);
     const moveEnd = el.startTime;
     const moveStart = i === 0 ? 0 : Math.max(0, el.startTime - el.transitionIn);

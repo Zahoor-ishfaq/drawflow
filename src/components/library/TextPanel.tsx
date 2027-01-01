@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { addTextElement } from '../../lib/addElements';
 import { DEFAULT_FONT_ID, DEFAULT_FONT_SIZE, looksRtl } from '../../lib/textToPaths';
 import { Button } from '../ui/Button';
@@ -10,6 +11,7 @@ export function TextPanel({ onAdded }: { onAdded?: () => void }) {
   const [settings, setSettings] = useState<TextSettings>({ fontId: DEFAULT_FONT_ID, fontSize: DEFAULT_FONT_SIZE });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const submit = async () => {
     if (!text.trim() || busy) return;
@@ -20,7 +22,7 @@ export function TextPanel({ onAdded }: { onAdded?: () => void }) {
       setText('');
       onAdded?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not generate text paths.');
+      setError(e instanceof Error ? e.message : t('lib.text.failed'));
     } finally {
       setBusy(false);
     }
@@ -28,10 +30,10 @@ export function TextPanel({ onAdded }: { onAdded?: () => void }) {
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <Field label="Your text">
+      <Field label={t('lib.text.yours')}>
         <textarea
           className="df-input min-h-[64px] resize-y"
-          placeholder="Type something…"
+          placeholder={t('lib.text.placeholder')}
           value={text}
           autoFocus
           dir={settings.rtl ? 'rtl' : undefined}
@@ -53,12 +55,10 @@ export function TextPanel({ onAdded }: { onAdded?: () => void }) {
         onClick={() => void submit()}
         disabled={busy || !text.trim()}
       >
-        {busy ? 'Adding…' : 'Add to canvas'}
+        {busy ? t('lib.text.adding') : t('lib.text.add')}
       </Button>
       <p className="text-[11.5px] leading-relaxed text-t3">
-        The handwritten font looks most convincing when drawn. Text is written
-        letter by letter by the animated hand; "Typewriter" in the Animation tab
-        types it out instead.
+        {t('lib.text.note')}
       </p>
     </div>
   );

@@ -56,7 +56,8 @@ export function matchPhrases(phrases: SpeechSegment[], count: number): SpeechSeg
  */
 export function fitToPhrases(ordered: DrawElement[], phrases: SpeechSegment[]): Map<string, Partial<DrawElement>> {
   const patches = new Map<string, Partial<DrawElement>>();
-  const visible = ordered.filter((e) => !e.hidden && !e.withPrevious);
+  // a pinned presenter or avatar takes no turn, so it gets no phrase
+  const visible = ordered.filter((e) => !e.hidden && !e.withPrevious && !e.pinned);
   const matched = matchPhrases(phrases, visible.length);
   if (matched.length === 0) return patches;
   let prevEnd = 0; // when the previous slot ends

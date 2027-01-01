@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 // The "understanding" half: the chosen text model turns a request into a
 // small plan (library picks, text, hand-written SVG). Library matching runs
 // locally against our bundled index; the model only supplies keywords.
@@ -47,7 +48,7 @@ export async function drawSvg(label: string): Promise<string> {
     user: `Draw: ${label}`,
   });
   const svg = extractSvg(text);
-  if (!svg || !validSvg(svg)) throw new Error('The model did not return a usable drawing — try again or rephrase.');
+  if (!svg || !validSvg(svg)) throw new Error(i18n.t('err.noDrawing'));
   return svg;
 }
 
@@ -97,6 +98,6 @@ export async function plan(request: string): Promise<Proposal[]> {
       if (validSvg(svg)) out.push({ kind: 'svg', id, label, svg });
     }
   }
-  if (out.length === 0) throw new Error('Nothing usable came back — try rephrasing.');
+  if (out.length === 0) throw new Error(i18n.t('err.nothingUsable'));
   return out;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { useUiStore } from '../../store/uiStore';
 import { formatTimecode } from '../../lib/time';
@@ -13,6 +14,7 @@ export function FullscreenPreview() {
   const setUi = useUiStore((s) => s.set);
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const { t } = useTranslation();
   const [chrome, setChrome] = useState(true);
   const hideTimer = useRef(0);
 
@@ -61,7 +63,7 @@ export function FullscreenPreview() {
         className={'absolute right-0 bottom-0 left-0 flex items-center gap-3 bg-gradient-to-t from-black/70 to-transparent px-5 py-4 text-white transition-opacity ' + (chrome ? 'opacity-100' : 'opacity-0')}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" onClick={() => (isPlaying ? s.pause() : s.play())} aria-label={isPlaying ? 'Pause' : 'Play'}>
+        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" onClick={() => (isPlaying ? s.pause() : s.play())} aria-label={isPlaying ? t('transport.pause') : t('transport.play')}>
           {isPlaying ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
         </button>
         <input
@@ -74,7 +76,7 @@ export function FullscreenPreview() {
           onChange={(e) => { s.pause(); s.setTime(parseFloat(e.target.value)); }}
         />
         <span className="tabular text-[12.5px]">{formatTimecode(currentTime, project.fps)} / {formatTimecode(project.duration, project.fps)}</span>
-        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" onClick={() => setUi({ fullscreenPreview: false })} aria-label="Exit full screen">
+        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" onClick={() => setUi({ fullscreenPreview: false })} aria-label={t('dlg.full.exit')}>
           <X size={16} />
         </button>
       </div>

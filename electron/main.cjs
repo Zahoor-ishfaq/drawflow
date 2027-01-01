@@ -14,6 +14,12 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const { existsSync } = require('node:fs');
 const { serverEntry, settingsText, findApps, connect } = require('./mcp-connect.cjs');
+const { findSystemFont } = require('./system-fonts.cjs');
+const { systemLanguage, fill } = require('./menu-text.cjs');
+
+// the language of the menus and dialogs: the system's until the page says which one it shows
+let uiLanguage = 'en';
+const T = (key, vars) => fill(uiLanguage, key, vars);
 
 const SCHEME = 'app';
 const DEV_SERVER_URL = process.argv.includes('--dev') ? 'http://localhost:5173' : null;
@@ -146,8 +152,8 @@ function sendMenu(action, payload) {
 async function openProjectFile() {
   const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
   const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-    title: 'Open a DrawFlow project',
-    filters: [{ name: 'DrawFlow project', extensions: ['json'] }],
+    title: T('openTitle'),
+    filters: [{ name: T('projectFiles'), extensions: ['json'] }],
     properties: ['openFile'],
   });
   if (canceled || !filePaths[0]) return;
@@ -159,9 +165,9 @@ async function openProjectFile() {
 ipcMain.handle('drawflow:save-file', async (event, { filename, text }) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const { canceled, filePath } = await dialog.showSaveDialog(win, {
-    title: 'Save the project as a file',
+    title: T('saveTitle'),
     defaultPath: filename,
-    filters: [{ name: 'DrawFlow project', extensions: ['json'] }],
+    filters: [{ name: T('projectFiles'), extensions: ['json'] }],
   });
   if (canceled || !filePath) return false;
   await fs.writeFile(filePath, text, 'utf8');
@@ -238,6 +244,7 @@ ipcMain.handle('drawflow:local-fetch', async (_event, { url, method, headers, bo
 // scripts/build-voice-worker.mjs; development runs the source directly.
 const VOICE_MODELS = () => path.join(app.getPath('userData'), 'models');
 const VOICE_MODEL_FILE = 'onnx-community/Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx';
+const WORDS_MODEL_FILE = 'onnx-community/whisper-base_timestamped/onnx/decoder_model_merged_quantized.onnx';
 let voiceWorker = null;
 let voiceSeq = 0;
 const voiceJobs = new Map(); // id → { resolve, onProgress }
@@ -253,9 +260,9 @@ function startVoiceWorker() {
   child.on('message', (msg) => {
     const job = voiceJobs.get(msg.id);
     if (!job) return;
-    if (msg.type === 'progress') { job.onProgress(msg.loaded, msg.total); return; }
+    if (msg.type === 'progress') { job.onProgress(msg.loaded, msg.total, msg.what); return; }
     voiceJobs.delete(msg.id);
-    job.resolve(msg.type === 'done' ? { wav: msg.wav } : { error: msg.message });
+    job.resolve(msg.type !== 'done' ? { error: msg.message } : msg.words ? msg.words : { wav: msg.wav });
   });
   child.on('exit', () => {
     if (voiceWorker === child) voiceWorker = null;
@@ -272,105 +279,171 @@ ipcMain.handle('drawflow:voice-speak', (event, { text, voice, speed }) => {
   return new Promise((resolve) => {
     voiceJobs.set(id, {
       resolve,
-      onProgress: (loaded, total) => { if (!event.sender.isDestroyed()) event.sender.send('drawflow:voice-progress', { loaded, total }); },
+      onProgress: (loaded, total, what) => { if (!event.sender.isDestroyed()) event.sender.send('drawflow:voice-progress', { loaded, total, what }); },
     });
     voiceWorker.postMessage({ id, type: 'speak', text, voice, speed });
   });
 });
 
-/** Has the built-in voice's model been downloaded already? */
-ipcMain.handle('drawflow:voice-status', () => ({ downloaded: existsSync(path.join(VOICE_MODELS(), VOICE_MODEL_FILE)) }));
+/** The words said in a clip (mono 16 kHz samples) and when; resolves { text, words } or { error }. */
+ipcMain.handle('drawflow:voice-transcribe', (event, { pcm, language }) => {
+  if (!voiceWorker) voiceWorker = startVoiceWorker();
+  const id = ++voiceSeq;
+  return new Promise((resolve) => {
+    voiceJobs.set(id, {
+      resolve,
+      onProgress: (loaded, total, what) => { if (!event.sender.isDestroyed()) event.sender.send('drawflow:voice-progress', { loaded, total, what }); },
+    });
+    voiceWorker.postMessage({ id, type: 'transcribe', pcm, language });
+  });
+});
+
+/** A font with Chinese, Japanese or Korean letters from this computer, for text on the board. */
+ipcMain.handle('drawflow:system-font', (event, { script, style }) => {
+  const found = findSystemFont(script, style);
+  return found ? { file: found.file, data: new Uint8Array(found.data.buffer, found.data.byteOffset, found.data.byteLength) } : { error: 'No font with these letters was found on this computer.' };
+});
+
+/** Have the built-in voice's model and the one that hears words been downloaded already? */
+ipcMain.handle('drawflow:voice-status', () => ({
+  downloaded: existsSync(path.join(VOICE_MODELS(), VOICE_MODEL_FILE)),
+  wordsDownloaded: existsSync(path.join(VOICE_MODELS(), WORDS_MODEL_FILE)),
+}));
 
 app.on('will-quit', () => { if (voiceWorker) voiceWorker.kill(); });
 
 /** The Connect AI (MCP) button, and the same item under Help: see mcp-connect.cjs. */
 async function connectAiApps() {
   const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
-  const show = (options) => dialog.showMessageBox(win, { title: 'Connect to AI apps', noLink: true, ...options });
+  const show = (options) => dialog.showMessageBox(win, { title: T('connectTitle'), noLink: true, ...options });
   if (!app.isPackaged) {
-    await show({ type: 'info', message: 'This works in the installed app.', detail: 'From source, follow mcp/README.md instead.' });
+    await show({ type: 'info', message: T('fromSource'), detail: T('fromSourceDetail') });
     return;
   }
   // the portable exe unpacks to a temporary folder, so an AI app could not find it again
   if (process.env.PORTABLE_EXECUTABLE_FILE) {
-    await show({ type: 'info', message: 'AI apps need the installed version of DrawFlow.', detail: 'The portable version runs from a temporary folder. Install DrawFlow with the Setup file, then choose this again.' });
+    await show({ type: 'info', message: T('portable'), detail: T('portableDetail') });
     return;
   }
   const entry = serverEntry(process.execPath, path.join(__dirname, 'mcp', 'server.cjs'));
   const apps = findApps();
   const names = [...new Set(apps.map((a) => a.name))];
-  const buttons = apps.length ? [`Connect ${names.join(' and ')}`, 'Copy settings', 'Cancel'] : ['Copy settings', 'Cancel'];
+  const joined = names.join(T('and'));
+  const buttons = apps.length ? [T('connectApps', { names: joined }), T('copySettings'), T('cancel')] : [T('copySettings'), T('cancel')];
   const { response } = await show({
     type: 'question',
     buttons,
     cancelId: buttons.length - 1,
-    message: apps.length ? 'Let your AI app make whiteboard videos with DrawFlow?' : 'No AI app found on this computer.',
-    detail: apps.length
-      ? `DrawFlow will be added to the settings of ${names.join(' and ')}. Nothing else in those settings changes, and a copy of each file is kept.\n\nFor any other app, use Copy settings and paste them into its MCP settings.`
-      : 'Claude Desktop, Cursor and Windsurf are connected automatically once installed. For any other MCP app, use Copy settings and paste them into its MCP settings.',
+    message: apps.length ? T('ask') : T('noApp'),
+    detail: apps.length ? T('askDetail', { names: joined }) : T('noAppDetail'),
   });
-  const choice = buttons[response];
-  if (choice === 'Cancel') return;
-  if (choice === 'Copy settings') {
+  // the buttons are worded in the editor's language, so go by position: [Connect,] Copy settings, Cancel
+  if (response === buttons.length - 1) return;
+  if (response === buttons.length - 2) {
     clipboard.writeText(settingsText(entry));
-    await show({ type: 'info', message: 'Settings copied.', detail: 'Paste them into your AI app\'s MCP settings, then restart the app.' });
+    await show({ type: 'info', message: T('copied'), detail: T('copiedDetail') });
     return;
   }
   const failed = [];
   for (const a of apps) {
-    try { connect(a.file, entry); } catch (error) { failed.push(`${a.name}: could not read ${a.file} (${error.message})`); }
+    try { connect(a.file, entry); } catch (error) { failed.push(T('couldNotRead', { name: a.name, file: a.file, error: error.message })); }
   }
   await show(failed.length
-    ? { type: 'warning', message: 'Some apps could not be connected.', detail: `${failed.join('\n')}\n\nNothing was changed in those files. Fix the file, or use Copy settings.` }
-    : { type: 'info', message: 'Connected.', detail: `Restart ${names.join(' and ')}, then ask for a video, for example:\n\n"Make a 9:16 whiteboard video about how a seed becomes a tree."` });
+    ? { type: 'warning', message: T('someFailed'), detail: T('someFailedDetail', { list: failed.join('\n') }) }
+    : { type: 'info', message: T('connected'), detail: T('connectedDetail', { names: joined }) });
 }
 
 ipcMain.handle('drawflow:connect-ai', () => connectAiApps());
 
-// The application menu: the default Edit / View / Window menus, plus a File
-// menu with the project actions the web app keeps under "Saved…".
+// The application menu: Edit / View / Window, plus a File menu with the project
+// actions the web app keeps under "Saved…". Every label is in the editor's
+// language (menu-text.cjs), so the Edit / View / Window menus are spelled out
+// item by item instead of using Electron's English role menus.
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   const template = [
     ...(isMac ? [{ role: 'appMenu' }] : []),
     {
-      label: 'File',
+      label: T('file'),
       submenu: [
-        { label: 'New project', accelerator: 'CmdOrCtrl+N', click: () => sendMenu('new-project') },
-        { label: 'New from template…', click: () => sendMenu('templates') },
+        { label: T('newProject'), accelerator: 'CmdOrCtrl+N', click: () => sendMenu('new-project') },
+        { label: T('newFromTemplate'), click: () => sendMenu('templates') },
         { type: 'separator' },
-        { label: 'Open file…', accelerator: 'CmdOrCtrl+Shift+O', click: () => void openProjectFile() },
-        { label: 'Projects, templates & history…', accelerator: 'CmdOrCtrl+O', click: () => sendMenu('projects') },
+        { label: T('openFile'), accelerator: 'CmdOrCtrl+Shift+O', click: () => void openProjectFile() },
+        { label: T('projects'), accelerator: 'CmdOrCtrl+O', click: () => sendMenu('projects') },
         { type: 'separator' },
-        { label: 'Save checkpoint now', click: () => sendMenu('save-now') },
-        { label: 'Save version…', accelerator: 'CmdOrCtrl+S', click: () => sendMenu('save-version') },
-        { label: 'Save project as template…', click: () => sendMenu('save-template') },
-        { label: 'Save to file…', accelerator: 'CmdOrCtrl+Shift+S', click: () => sendMenu('save-file') },
+        { label: T('saveNow'), click: () => sendMenu('save-now') },
+        { label: T('saveVersion'), accelerator: 'CmdOrCtrl+S', click: () => sendMenu('save-version') },
+        { label: T('saveTemplate'), click: () => sendMenu('save-template') },
+        { label: T('saveFile'), accelerator: 'CmdOrCtrl+Shift+S', click: () => sendMenu('save-file') },
         { type: 'separator' },
-        { label: 'Download video…', accelerator: 'CmdOrCtrl+E', click: () => sendMenu('export') },
+        { label: T('download'), accelerator: 'CmdOrCtrl+E', click: () => sendMenu('export') },
         { type: 'separator' },
-        isMac ? { role: 'close' } : { role: 'quit', label: 'Exit' },
+        isMac ? { role: 'close', label: T('close') } : { role: 'quit', label: T('exit') },
       ],
     },
-    { role: 'editMenu' },
-    { role: 'viewMenu' },
-    { role: 'windowMenu' },
+    {
+      label: T('edit'),
+      submenu: [
+        { role: 'undo', label: T('undo') },
+        { role: 'redo', label: T('redo') },
+        { type: 'separator' },
+        { role: 'cut', label: T('cut') },
+        { role: 'copy', label: T('copy') },
+        { role: 'paste', label: T('paste') },
+        { role: 'delete', label: T('delete') },
+        { type: 'separator' },
+        { role: 'selectAll', label: T('selectAll') },
+      ],
+    },
+    {
+      label: T('view'),
+      submenu: [
+        { role: 'reload', label: T('reload') },
+        { role: 'forceReload', label: T('forceReload') },
+        { role: 'toggleDevTools', label: T('devTools') },
+        { type: 'separator' },
+        { role: 'resetZoom', label: T('resetZoom') },
+        { role: 'zoomIn', label: T('zoomIn') },
+        { role: 'zoomOut', label: T('zoomOut') },
+        { type: 'separator' },
+        { role: 'togglefullscreen', label: T('fullscreen') },
+      ],
+    },
+    {
+      label: T('window'),
+      ...(isMac ? { role: 'windowMenu' } : {}),
+      submenu: [
+        { role: 'minimize', label: T('minimize') },
+        ...(isMac ? [{ role: 'zoom', label: T('zoom') }] : [{ role: 'close', label: T('close') }]),
+      ],
+    },
     {
       role: 'help',
+      label: T('help'),
       submenu: [
-        { label: 'Connect to AI apps (MCP)…', click: () => void connectAiApps() },
+        { label: T('connectAi'), click: () => void connectAiApps() },
         { type: 'separator' },
-        { label: 'User guide', click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow/blob/main/docs/user-guide.md') },
-        { label: 'Report a problem', click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow/issues') },
-        { label: 'DrawFlow on GitHub', click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow') },
+        { label: T('guide'), click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow/blob/main/docs/user-guide.md') },
+        { label: T('report'), click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow/issues') },
+        { label: T('github'), click: () => shell.openExternal('https://github.com/Zahoor-ishfaq/drawflow') },
       ],
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+/** The page says which language it shows (at start and whenever it changes): the menus follow. */
+ipcMain.on('drawflow:ui-language', (event, lang) => {
+  const next = ['en', 'zh-CN', 'ja'].includes(lang) ? lang : 'en';
+  if (next === uiLanguage) return;
+  uiLanguage = next;
+  buildMenu();
+});
+
 app.whenReady().then(() => {
   if (!DEV_SERVER_URL) serveBuiltApp();
+  uiLanguage = systemLanguage(app.getLocale());
   buildMenu();
   createWindow();
 

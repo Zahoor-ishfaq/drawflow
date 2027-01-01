@@ -1,7 +1,7 @@
 {
   "name": "drawflow",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,8 @@
     "test:headed": "playwright test --headed",
     "library:build": "node scripts/library/build.mjs",
     "mcp": "node mcp/server.mjs",
-    "test:mcp": "node mcp/smoke-test.mjs"
+    "test:mcp": "node mcp/smoke-test.mjs",
+    "i18n:check": "node scripts/check-locales.mjs"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "0.12.10",
@@ -26,6 +27,7 @@
     "@modelcontextprotocol/sdk": "^1.31.0",
     "fflate": "^0.8.3",
     "gifenc": "^1.0.3",
+    "i18next": "^27.2.17",
     "kokoro-js": "^1.2.1",
     "lucide-react": "^0.441.0",
     "mediabunny": "1.65.2",
@@ -35,6 +37,7 @@
     "playwright-core": "^1.63.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-i18next": "^18.0.5",
     "webm-muxer": "^5.1.4",
     "zod": "^3.25.76",
     "zundo": "^2.1.0",

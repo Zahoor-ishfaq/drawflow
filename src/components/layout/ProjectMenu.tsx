@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Check, ChevronDown, CloudOff, FilePlus2, FolderOpen, History, LayoutTemplate, Loader2, Save } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { exportProjectFile, importProjectFile, newProject, saveNow, saveTemplate, saveVersion, useSaveStatus } from '../../lib/persistence';
@@ -6,17 +8,18 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { ProjectsDialog } from './ProjectsDialog';
 import { emitShortcut, onShortcut } from '../../hooks/useKeyboardShortcuts';
 
-function ago(at: number): string {
+function ago(at: number, t: TFunction): string {
   const s = Math.max(0, Math.round((Date.now() - at) / 1000));
-  if (s < 5) return 'just now';
-  if (s < 60) return `${s}s ago`;
+  if (s < 5) return t('project.justNow');
+  if (s < 60) return t('project.secondsAgo', { count: s });
   const m = Math.round(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return t('project.minutesAgo', { count: m });
   return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Small inline prompt for a name (templates, versions). */
 function NamePrompt({ title, placeholder, onSubmit, onCancel }: { title: string; placeholder: string; onSubmit: (name: string) => void; onCancel: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#101623]/45" onMouseDown={onCancel}>
@@ -24,8 +27,8 @@ function NamePrompt({ title, placeholder, onSubmit, onCancel }: { title: string;
         <div className="mb-2 text-[14px] font-semibold">{title}</div>
         <input autoFocus className="df-input" placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) onSubmit(name.trim()); if (e.key === 'Escape') onCancel(); }} />
         <div className="mt-3 flex justify-end gap-1.5">
-          <button type="button" className="h-8 rounded-full px-3.5 text-[13px] text-t2 hover:bg-hov" onClick={onCancel}>Cancel</button>
-          <button type="button" className="h-8 rounded-full bg-accent px-3.5 text-[13px] font-medium text-white disabled:opacity-40" disabled={!name.trim()} onClick={() => onSubmit(name.trim())}>Save</button>
+          <button type="button" className="h-8 rounded-full px-3.5 text-[13px] text-t2 hover:bg-hov" onClick={onCancel}>{t('common.cancel')}</button>
+          <button type="button" className="h-8 rounded-full bg-accent px-3.5 text-[13px] font-medium text-white disabled:opacity-40" disabled={!name.trim()} onClick={() => onSubmit(name.trim())}>{t('common.save')}</button>
         </div>
       </div>
     </div>
@@ -33,6 +36,7 @@ function NamePrompt({ title, placeholder, onSubmit, onCancel }: { title: string;
 }
 
 export function ProjectMenu() {
+  const { t } = useTranslation();
   const status = useSaveStatus();
   const [open, setOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -65,11 +69,11 @@ export function ProjectMenu() {
   }, [open]);
 
   const label =
-    status.state === 'saving' ? 'Saving…'
-    : status.state === 'dirty' ? 'Unsaved changes'
-    : status.state === 'saved' && status.at ? `Saved ${ago(status.at)}`
-    : status.state === 'error' ? 'Save failed'
-    : 'Not saved yet';
+    status.state === 'saving' ? t('project.saving')
+    : status.state === 'dirty' ? t('project.dirty')
+    : status.state === 'saved' && status.at ? t('project.saved', { when: ago(status.at, t) })
+    : status.state === 'error' ? t('project.failed')
+    : t('project.notSaved');
 
   const saveToFile = async () => {
     const { blob, filename } = await exportProjectFile();
@@ -94,7 +98,7 @@ export function ProjectMenu() {
       const p = await importProjectFile(file);
       if (p.length) setProblems(p);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not open this file.');
+      alert(e instanceof Error ? e.message : t('project.cantOpen'));
     }
     setOpen(false);
   };
@@ -141,7 +145,7 @@ export function ProjectMenu() {
         type="button"
         className="df-ui-anim flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-panel px-3 text-[12px] text-t2 transition-colors hover:bg-hov hover:text-t1"
         onClick={() => setOpen((o) => !o)}
-        title="Project: checkpoints are saved automatically in this browser"
+        title={t('project.buttonHint')}
       >
         {status.state === 'saving' ? <Loader2 size={13} className="animate-spin" />
           : status.state === 'saved' ? <Check size={13} className="text-accent" />
@@ -152,26 +156,26 @@ export function ProjectMenu() {
       </button>
       {open && (
         <div className="absolute top-9 right-0 z-50 w-72 overflow-hidden rounded-xl border border-line bg-panel py-1 shadow-[0_12px_40px_rgba(25,35,55,0.18)]">
-          <MenuItem icon={<FolderOpen size={14} />} label="Projects, templates & history…" hint="everything saved in this browser" onClick={() => { setProjects('projects'); setOpen(false); }} />
-          <MenuItem icon={<FilePlus2 size={14} />} label="New project" hint="the current one stays in your projects" onClick={fresh} />
-          <MenuItem icon={<LayoutTemplate size={14} />} label="New from template…" onClick={() => { setProjects('templates'); setOpen(false); }} />
+          <MenuItem icon={<FolderOpen size={14} />} label={t('project.projects')} hint={t('project.projectsHint')} onClick={() => { setProjects('projects'); setOpen(false); }} />
+          <MenuItem icon={<FilePlus2 size={14} />} label={t('project.new')} hint={t('project.newHint')} onClick={fresh} />
+          <MenuItem icon={<LayoutTemplate size={14} />} label={t('project.fromTemplate')} onClick={() => { setProjects('templates'); setOpen(false); }} />
           <div className="my-1 h-px bg-line" />
-          <MenuItem icon={<Save size={14} />} label="Save checkpoint now" hint="auto-saved after every change" onClick={() => { void saveNow(); setOpen(false); }} />
-          <MenuItem icon={<History size={14} />} label="Save version…" hint="a named point in the history you can go back to" onClick={() => { setPrompt('version'); setOpen(false); }} />
-          <MenuItem icon={<LayoutTemplate size={14} />} label="Save project as template…" onClick={() => { setPrompt('template'); setOpen(false); }} />
-          <MenuItem icon={<LayoutTemplate size={14} />} label={scenes.length ? 'Save scene as template…' : 'Save selection as scene template…'} hint={scenes.length ? "the selected element's scene (or the last one)" : 'reusable in any project'} onClick={() => { setPrompt('scene'); setOpen(false); }} />
+          <MenuItem icon={<Save size={14} />} label={t('project.checkpoint')} hint={t('project.checkpointHint')} onClick={() => { void saveNow(); setOpen(false); }} />
+          <MenuItem icon={<History size={14} />} label={t('project.version')} hint={t('project.versionHint')} onClick={() => { setPrompt('version'); setOpen(false); }} />
+          <MenuItem icon={<LayoutTemplate size={14} />} label={t('project.asTemplate')} onClick={() => { setPrompt('template'); setOpen(false); }} />
+          <MenuItem icon={<LayoutTemplate size={14} />} label={scenes.length ? t('project.sceneTemplate') : t('project.selectionTemplate')} hint={scenes.length ? t('project.sceneTemplateHint') : t('project.selectionTemplateHint')} onClick={() => { setPrompt('scene'); setOpen(false); }} />
           <div className="my-1 h-px bg-line" />
-          <MenuItem icon={<FolderOpen size={14} />} label="Save to file…" hint="a .drawflow.json you can back up or share" onClick={() => void saveToFile()} />
-          <MenuItem icon={<FolderOpen size={14} />} label="Open file…" hint="opens as a new project" onClick={() => fileRef.current?.click()} />
+          <MenuItem icon={<FolderOpen size={14} />} label={t('project.toFile')} hint={t('project.toFileHint')} onClick={() => void saveToFile()} />
+          <MenuItem icon={<FolderOpen size={14} />} label={t('project.openFile')} hint={t('project.openFileHint')} onClick={() => fileRef.current?.click()} />
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
       )}
       {confirmNew && (
         <ConfirmDialog
-          title="Start a new project?"
-          message="The current project is kept in your projects list; a blank one opens."
-          confirmLabel="New project"
-          cancelLabel="Keep working"
+          title={t('project.confirmNewTitle')}
+          message={t('project.confirmNewMessage')}
+          confirmLabel={t('project.new')}
+          cancelLabel={t('project.keepWorking')}
           onConfirm={() => { setConfirmNew(false); void newProject(); }}
           onCancel={() => setConfirmNew(false)}
         />
@@ -179,18 +183,18 @@ export function ProjectMenu() {
       {projects && <ProjectsDialog initialTab={projects} onClose={() => setProjects(null)} />}
       {prompt && (
         <NamePrompt
-          title={prompt === 'version' ? 'Save a version' : prompt === 'template' ? 'Save as template' : 'Save scene as template'}
-          placeholder={prompt === 'version' ? 'e.g. Before the redesign' : 'Template name'}
+          title={prompt === 'version' ? t('project.versionTitle') : prompt === 'template' ? t('project.templateTitle') : t('project.sceneTemplateTitle')}
+          placeholder={prompt === 'version' ? t('project.versionPlaceholder') : t('project.templatePlaceholder')}
           onSubmit={(n) => void submitPrompt(n)}
           onCancel={() => setPrompt(null)}
         />
       )}
       {problems && (
         <ConfirmDialog
-          title="Opened with fixes"
-          message={`Some parts of the file were adjusted:\n• ${problems.slice(0, 6).join('\n• ')}${problems.length > 6 ? `\n… and ${problems.length - 6} more` : ''}`}
-          confirmLabel="OK"
-          cancelLabel="Close"
+          title={t('project.fixedTitle')}
+          message={`${t('project.fixedMessage')}\n• ${problems.slice(0, 6).join('\n• ')}${problems.length > 6 ? `\n${t('project.andMore', { count: problems.length - 6 })}` : ''}`}
+          confirmLabel={t('common.ok')}
+          cancelLabel={t('common.close')}
           onConfirm={() => setProblems(null)}
           onCancel={() => setProblems(null)}
         />

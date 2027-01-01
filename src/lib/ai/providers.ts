@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 // Thin clients for the four providers. Everything is a plain fetch from the
 // browser with the user's own key (Anthropic needs its browser-access header).
 
@@ -89,7 +90,7 @@ export async function probeModel(provider: TextProvider, key: string, model: str
 }
 
 export async function listModels(provider: TextProvider, key: string): Promise<ModelInfo[]> {
-  if (!key) throw new Error('Enter an API key first.');
+  if (!key) throw new Error(i18n.t('err.enterKey'));
   switch (provider) {
     case 'anthropic': {
       const res = await fetch(`${ANTHROPIC}/models?limit=100`, {
@@ -131,8 +132,8 @@ export function isGeminiImageModel(id: string): boolean {
 // --- chat -----------------------------------------------------------------
 
 async function chatOnce(provider: TextProvider, key: string, model: string, input: ChatInput): Promise<string> {
-  if (!key) throw new Error('No API key for this provider — add one in AI settings.');
-  if (!model) throw new Error('Pick a model in AI settings.');
+  if (!key) throw new Error(i18n.t('err.noKey'));
+  if (!model) throw new Error(i18n.t('err.pickModel'));
   model = bareModel(model);
   const maxTokens = input.maxTokens ?? 4096;
   switch (provider) {
@@ -236,8 +237,8 @@ export async function generateImage(
   provider: ImageProvider, key: string, model: string, prompt: string,
   input?: { mime: string; base64: string },
 ): Promise<GeneratedImage> {
-  if (!key) throw new Error('No API key for the image provider — add one in AI settings.');
-  if (!model) throw new Error('Pick an image model in AI settings.');
+  if (!key) throw new Error(i18n.t('err.noImageKey'));
+  if (!model) throw new Error(i18n.t('err.pickImageModel'));
   model = bareModel(model);
   if (provider === 'gemini') {
     const parts: unknown[] = [{ text: prompt }];
@@ -251,7 +252,7 @@ export async function generateImage(
     const j = await res.json();
     const out = (j.candidates?.[0]?.content?.parts ?? []) as { inlineData?: { mimeType: string; data: string } }[];
     const img = out.find((p) => p.inlineData)?.inlineData;
-    if (!img) throw new Error('The model returned no image (try a different image model).');
+    if (!img) throw new Error(i18n.t('err.noImage'));
     return { mime: img.mimeType, base64: img.data };
   }
   // OpenAI

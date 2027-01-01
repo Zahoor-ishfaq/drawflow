@@ -13,35 +13,37 @@ import { IconButton } from '../ui/IconButton';
 import { Button } from '../ui/Button';
 import { loadRasterImage } from '../../lib/images';
 import { scribblePath } from '../../lib/scribble';
+import { useTranslation } from 'react-i18next';
 
-const ALIGN: { mode: AlignMode; label: string; Icon: typeof AlignStartVertical }[] = [
-  { mode: 'left', label: 'Align left', Icon: AlignStartVertical },
-  { mode: 'hcenter', label: 'Align centre', Icon: AlignCenterVertical },
-  { mode: 'right', label: 'Align right', Icon: AlignEndVertical },
-  { mode: 'top', label: 'Align top', Icon: AlignStartHorizontal },
-  { mode: 'vcenter', label: 'Align middle', Icon: AlignCenterHorizontal },
-  { mode: 'bottom', label: 'Align bottom', Icon: AlignEndHorizontal },
+const ALIGN: { mode: AlignMode; Icon: typeof AlignStartVertical }[] = [
+  { mode: 'left', Icon: AlignStartVertical },
+  { mode: 'hcenter', Icon: AlignCenterVertical },
+  { mode: 'right', Icon: AlignEndVertical },
+  { mode: 'top', Icon: AlignStartHorizontal },
+  { mode: 'vcenter', Icon: AlignCenterHorizontal },
+  { mode: 'bottom', Icon: AlignEndHorizontal },
 ];
 
 /** Alignment row shared by the single- and multi-selection inspectors. */
 export function AlignRow({ ids, withDistribute }: { ids: string[]; withDistribute?: boolean }) {
   const align = useStore((s) => s.align);
   const distribute = useStore((s) => s.distribute);
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-0.5">
-      {ALIGN.map(({ mode, label, Icon }) => (
-        <IconButton key={mode} label={label} onClick={() => align(ids, mode)} className="!h-7 !w-7">
+      {ALIGN.map(({ mode, Icon }) => (
+        <IconButton key={mode} label={t(`xform.align.${mode}`)} onClick={() => align(ids, mode)} className="!h-7 !w-7">
           <Icon size={14} />
         </IconButton>
       ))}
       {withDistribute && (
         <>
           <span className="mx-1 h-4 w-px bg-line" />
-          <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => distribute(ids, 'h')} title="Even horizontal spacing">
-            Spread ↔
+          <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => distribute(ids, 'h')} title={t('xform.spreadHHint')}>
+            {t('xform.spreadH')}
           </Button>
-          <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => distribute(ids, 'v')} title="Even vertical spacing">
-            Spread ↕
+          <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => distribute(ids, 'v')} title={t('xform.spreadVHint')}>
+            {t('xform.spreadV')}
           </Button>
         </>
       )}
@@ -54,6 +56,7 @@ export function TransformSection({ element: el }: { element: DrawElement }) {
   const setLayer = useStore((s) => s.setLayer);
   const ungroup = useStore((s) => s.ungroup);
   const replaceImage = useStore((s) => s.replaceImage);
+  const { t } = useTranslation();
   const patch = (p: Partial<DrawElement>) => updateElement(el.id, p);
   const fileRef = useRef<HTMLInputElement>(null);
   const crop = el.crop ?? { left: 0, top: 0, right: 0, bottom: 0 };
@@ -66,7 +69,7 @@ export function TransformSection({ element: el }: { element: DrawElement }) {
 
   return (
     <div>
-      <SectionHeader>Transform</SectionHeader>
+      <SectionHeader>{t('xform.transform')}</SectionHeader>
       <div className="grid grid-cols-2 gap-2">
         <NumberInput label="X" value={el.x} onChange={(v) => patch({ x: v })} step={1} />
         <NumberInput label="Y" value={el.y} onChange={(v) => patch({ y: v })} step={1} />
@@ -80,63 +83,63 @@ export function TransformSection({ element: el }: { element: DrawElement }) {
         />
       </div>
       <div className="mt-2 flex items-center gap-0.5">
-        <IconButton label="Flip horizontally" active={!!el.flipX} onClick={() => patch({ flipX: !el.flipX })} className="!h-7 !w-7">
+        <IconButton label={t('xform.flipH')} active={!!el.flipX} onClick={() => patch({ flipX: !el.flipX })} className="!h-7 !w-7">
           <FlipHorizontal2 size={14} />
         </IconButton>
-        <IconButton label="Flip vertically" active={!!el.flipY} onClick={() => patch({ flipY: !el.flipY })} className="!h-7 !w-7">
+        <IconButton label={t('xform.flipV')} active={!!el.flipY} onClick={() => patch({ flipY: !el.flipY })} className="!h-7 !w-7">
           <FlipVertical2 size={14} />
         </IconButton>
         <span className="mx-1 h-4 w-px bg-line" />
-        <IconButton label={el.locked ? 'Unlock (Ctrl+L)' : 'Lock position (Ctrl+L)'} active={!!el.locked} onClick={() => patch({ locked: !el.locked })} className="!h-7 !w-7">
+        <IconButton label={t(el.locked ? 'xform.unlock' : 'xform.lock')} active={!!el.locked} onClick={() => patch({ locked: !el.locked })} className="!h-7 !w-7">
           {el.locked ? <Lock size={14} /> : <LockOpen size={14} />}
         </IconButton>
-        <IconButton label={el.hidden ? 'Show (Ctrl+Shift+H)' : 'Hide from the video (Ctrl+Shift+H)'} active={!!el.hidden} onClick={() => patch({ hidden: !el.hidden })} className="!h-7 !w-7">
+        <IconButton label={t(el.hidden ? 'xform.show' : 'xform.hide')} active={!!el.hidden} onClick={() => patch({ hidden: !el.hidden })} className="!h-7 !w-7">
           {el.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
         </IconButton>
         {el.groupChildren?.length ? (
           <>
             <span className="mx-1 h-4 w-px bg-line" />
-            <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => ungroup(el.id)} title="Ungroup (Ctrl+Shift+G)">
-              <Ungroup size={13} /> Ungroup
+            <Button className="!h-7 !px-2 text-[11.5px]" onClick={() => ungroup(el.id)} title={t('xform.ungroupHint')}>
+              <Ungroup size={13} /> {t('xform.ungroup')}
             </Button>
           </>
         ) : null}
       </div>
 
       <div className="mt-3">
-        <Field label="Opacity">
+        <Field label={t('xform.opacity')}>
           <Slider value={el.opacity ?? 1} onChange={(v) => patch({ opacity: v })} min={0} max={1} step={0.01} precision={2} />
         </Field>
       </div>
 
-      <SectionHeader>Arrange</SectionHeader>
-      <div className="mb-1 text-[11px] text-t3">Align to the video frame</div>
+      <SectionHeader>{t('xform.arrange')}</SectionHeader>
+      <div className="mb-1 text-[11px] text-t3">{t('xform.alignFrame')}</div>
       <AlignRow ids={[el.id]} />
-      <div className="mt-2 mb-1 text-[11px] text-t3">Stacking</div>
+      <div className="mt-2 mb-1 text-[11px] text-t3">{t('xform.stacking')}</div>
       <div className="flex items-center gap-0.5">
-        <IconButton label="Send to back (Ctrl+[)" onClick={() => setLayer([el.id], 'back')} className="!h-7 !w-7">
+        <IconButton label={t('xform.toBack')} onClick={() => setLayer([el.id], 'back')} className="!h-7 !w-7">
           <SendToBack size={14} />
         </IconButton>
-        <IconButton label="Send backward ([)" onClick={() => setLayer([el.id], 'backward')} className="!h-7 !w-7">
+        <IconButton label={t('xform.backward')} onClick={() => setLayer([el.id], 'backward')} className="!h-7 !w-7">
           <ChevronDown size={14} />
         </IconButton>
-        <IconButton label="Bring forward (])" onClick={() => setLayer([el.id], 'forward')} className="!h-7 !w-7">
+        <IconButton label={t('xform.forward')} onClick={() => setLayer([el.id], 'forward')} className="!h-7 !w-7">
           <ChevronUp size={14} />
         </IconButton>
-        <IconButton label="Bring to front (Ctrl+])" onClick={() => setLayer([el.id], 'front')} className="!h-7 !w-7">
+        <IconButton label={t('xform.toFront')} onClick={() => setLayer([el.id], 'front')} className="!h-7 !w-7">
           <BringToFront size={14} />
         </IconButton>
         {(el.layer ?? 0) !== 0 && (
-          <span className="ml-1 text-[11px] text-t3">layer {el.layer! > 0 ? '+' : ''}{el.layer}</span>
+          <span className="ml-1 text-[11px] text-t3">{t('xform.layer', { layer: `${el.layer! > 0 ? '+' : ''}${el.layer}` })}</span>
         )}
       </div>
 
       {el.kind === 'image' && el.image && (
         <>
-          <SectionHeader>Image</SectionHeader>
+          <SectionHeader>{t('xform.image')}</SectionHeader>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {(['left', 'right', 'top', 'bottom'] as const).map((side) => (
-              <Field key={side} label={`Crop ${side}`}>
+              <Field key={side} label={t(`xform.crop.${side}`)}>
                 <Slider
                   value={crop[side]}
                   onChange={(v) => {
@@ -152,10 +155,10 @@ export function TransformSection({ element: el }: { element: DrawElement }) {
           </div>
           <div className="mt-2 flex items-center gap-2">
             <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => fileRef.current?.click()}>
-              <ImageUp size={13} /> Replace image…
+              <ImageUp size={13} /> {t('xform.replaceImage')}
             </Button>
             {el.crop && (
-              <Button className="!h-7 !px-2 text-[12px]" onClick={() => patch({ crop: undefined })}>Reset crop</Button>
+              <Button className="!h-7 !px-2 text-[12px]" onClick={() => patch({ crop: undefined })}>{t('xform.resetCrop')}</Button>
             )}
             <input
               ref={fileRef}

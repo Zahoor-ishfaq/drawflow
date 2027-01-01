@@ -10,7 +10,9 @@ identical to the editor's Export button (same renderer, same encoders).
 - `npm run build` once (the CLI needs `dist/`).
 - Google Chrome, Microsoft Edge, or Playwright's Chromium
   (`npx playwright install chromium`). Pass `--browser <path>` to use a
-  specific executable.
+  specific executable. To add browser switches, set `DRAWFLOW_BROWSER_ARGS`,
+  e.g. `DRAWFLOW_BROWSER_ARGS=--disable-gpu` if the graphics driver crashes
+  during long renders.
 
 ## Commands
 

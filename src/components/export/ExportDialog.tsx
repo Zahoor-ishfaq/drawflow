@@ -16,6 +16,7 @@ import { usePlugins } from '../../lib/plugins';
 import { cuesInRange, saveSrt, subtitleCues, subtitleSettings } from '../../lib/subtitles';
 import { gpuAllowed, setGpuAllowed } from '../../lib/mediaEncoder';
 import { lastExportLog } from '../../lib/exportLog';
+import { useTranslation } from 'react-i18next';
 
 type DialogState =
   | { step: 'options' }
@@ -29,15 +30,7 @@ const SIZES: { value: Size; label: string }[] = [
   { value: '1080', label: '1080p' },
   { value: '1440', label: '1440p' },
   { value: '2160', label: '4K' },
-  { value: 'custom', label: 'Custom' },
 ];
-
-const PHASE_LABEL: Record<ExportPhase, string> = {
-  loading: 'Preparing…',
-  capturing: 'Rendering frames…',
-  encoding: 'Mixing audio…',
-  finishing: 'Writing file…',
-};
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [format, setFormat] = useState<ExportFormat>('mp4');
@@ -46,6 +39,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<DialogState>({ step: 'options' });
   const [rangeId, setRangeId] = useState<string>('all');
   const [gpu, setGpu] = useState(gpuAllowed);
+  const { t } = useTranslation();
   const exportProgress = useStore((s) => s.exportProgress);
   const project = useStore((s) => s.project);
   const elements = useStore((s) => s.elements);
@@ -114,15 +108,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   const isVideo = format === 'mp4' || format === 'webm';
   const phaseLabel = state.step === 'working'
-    ? `${PHASE_LABEL[state.phase]}${state.phase === 'capturing' ? ` ${Math.round(exportProgress * 100)}%` : ''}`
+    ? `${t(`export.phase.${state.phase}`)}${state.phase === 'capturing' ? ` ${Math.round(exportProgress * 100)}%` : ''}`
     : '';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101623]/45">
       <div className="w-[440px] rounded-2xl border border-line bg-panel shadow-[0_20px_60px_rgba(15,25,45,0.3)]">
         <div className="flex h-12 items-center justify-between border-b border-line pr-2.5 pl-4">
-          <span className="text-[15px] font-semibold">Export</span>
-          <IconButton label="Close" onClick={onClose} disabled={working}>
+          <span className="text-[15px] font-semibold">{t('export.title')}</span>
+          <IconButton label={t('common.close')} onClick={onClose} disabled={working}>
             <X size={15} />
           </IconButton>
         </div>
@@ -130,43 +124,41 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         <div className="flex flex-col gap-3.5 p-4">
           {fallbackBlocked && (
             <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-[12px] leading-relaxed text-red-600">
-              <span className="font-semibold">Video export unavailable.</span> This browser has no
-              built-in video encoder and the page is not cross-origin isolated, so the fallback
-              encoder can't run either. GIF, PNG frames and snapshots still work.
+              <span className="font-semibold">{t('export.unavailable')}</span> {t('export.unavailableNote')}
             </div>
           )}
 
           {(state.step === 'options' || state.step === 'error') && (
             <>
-              <Field label="Format">
+              <Field label={t('export.format')}>
                 <Segmented<ExportFormat>
                   value={format}
                   onChange={setFormat}
-                  options={EXPORT_FORMATS.map((f) => ({ value: f.value, label: f.label }))}
+                  options={EXPORT_FORMATS.map((f) => ({ value: f.value, label: f.value === 'png' ? t('export.formats.png') : f.value === 'png-sequence' ? t('export.formats.pngSequence') : f.label }))}
                 />
               </Field>
-              <Field label="Size">
-                <Segmented<Size> value={size} onChange={setSize} options={SIZES} />
+              <Field label={t('export.size')}>
+                <Segmented<Size> value={size} onChange={setSize} options={[...SIZES, { value: 'custom', label: t('export.custom') }]} />
               </Field>
               {scenes.length > 0 && format !== 'png' && (
-                <Field label="Render">
+                <Field label={t('export.render')}>
                   <select className="df-input" value={rangeId} onChange={(e) => setRangeId(e.target.value)}>
-                    <option value="all">Whole project</option>
+                    <option value="all">{t('export.whole')}</option>
                     {scenes.map((sc) => (
-                      <option key={sc.id} value={sc.id}>{sc.name} only ({sc.start.toFixed(1)}s – {sc.end.toFixed(1)}s)</option>
+                      <option key={sc.id} value={sc.id}>{t('export.sceneOnly', { name: sc.name, start: sc.start.toFixed(1), end: sc.end.toFixed(1) })}</option>
                     ))}
                   </select>
                 </Field>
               )}
               {cues.length > 0 && (
-                <Field label="Subtitles">
+                <Field label={t('export.subtitles')}>
                   <div className="flex items-center justify-between gap-3">
                     <label className="flex items-center gap-2 text-[12.5px]">
                       <input type="checkbox" checked={subtitles.show} onChange={(e) => updateProject({ subtitles: { ...subtitles, show: e.target.checked } })} />
-                      Show in the video
+                      {t('export.showSubtitles')}
                     </label>
                     <Button variant="secondary" onClick={() => saveSrt(range ? `${project.name} ${range.name}` : project.name, range ? cuesInRange(cues, range.start, range.end) : cues)}>
-                      Save .srt
+                      {t('export.saveSrt')}
                     </Button>
                   </div>
                 </Field>
@@ -174,7 +166,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-3 text-[12px] text-t3">
                 {size === 'custom' ? (
                   <NumberInput
-                    label="Height"
+                    label={t('export.height')}
                     value={customHeight}
                     onChange={(v) => setCustomHeight(Math.max(64, Math.min(4320, Math.round(v))))}
                     step={2}
@@ -182,13 +174,13 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 ) : null}
                 <span>
                   {width} × {height} px · {project.fps} fps
-                  {format === 'gif' ? ` (GIF plays at ${Math.round(project.fps / Math.max(1, Math.round(project.fps / 15)))} fps)` : ''}
+                  {format === 'gif' ? t('export.gifFps', { fps: Math.round(project.fps / Math.max(1, Math.round(project.fps / 15))) }) : ''}
                 </span>
               </div>
               {isVideo && native && (
-                <label className="flex items-center gap-2 text-[12.5px]" title="Encode on the graphics card's video encoder when it has one; DrawFlow falls back to the processor by itself if the card refuses.">
+                <label className="flex items-center gap-2 text-[12.5px]" title={t('export.gpuHint')}>
                   <input type="checkbox" checked={gpu} onChange={(e) => { setGpu(e.target.checked); setGpuAllowed(e.target.checked); }} />
-                  Use the graphics card (GPU) to encode
+                  {t('export.gpu')}
                 </label>
               )}
               {state.step === 'error' && (
@@ -200,15 +192,10 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 </>
               )}
               <p className="text-[11.5px] leading-relaxed text-t3">
-                {format === 'png'
-                  ? 'Saves the frame at the current playhead position as a PNG.'
-                  : format === 'png-sequence'
-                    ? 'Every frame as a numbered PNG inside a ZIP — for compositing elsewhere.'
-                    : format === 'gif'
-                      ? 'Animated GIF, no audio. Keep it short and small; 480p or less is best.'
-                      : native
-                        ? 'Rendered with the built-in video encoder (on the graphics card when it has one) — a 30 s clip usually takes under a minute.'
-                        : 'This browser has no built-in encoder; the slower software encoder will be used.'}
+                {t(format === 'png' ? 'export.note.png'
+                  : format === 'png-sequence' ? 'export.note.pngSequence'
+                    : format === 'gif' ? 'export.note.gif'
+                      : native ? 'export.note.native' : 'export.note.software')}
               </p>
               <Button
                 variant="primary"
@@ -216,7 +203,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 onClick={() => void run()}
                 disabled={isVideo && fallbackBlocked}
               >
-                {state.step === 'error' ? 'Retry export' : 'Start export'}
+                {state.step === 'error' ? t('export.retry') : t('export.start')}
               </Button>
             </>
           )}
@@ -234,8 +221,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-[11.5px] text-t3">Keep this tab open while exporting.</p>
-                <Button onClick={cancel}>Cancel</Button>
+                <p className="text-[11.5px] text-t3">{t('export.keepOpen')}</p>
+                <Button onClick={cancel}>{t('common.cancel')}</Button>
               </div>
             </div>
           )}
@@ -243,9 +230,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           {state.step === 'done' && (
             <div className="flex flex-col gap-3 py-1">
               <div className="text-[13px] text-t2">
-                Done — {(state.result.sizeBytes / (1024 * 1024)).toFixed(1)} MB in {(state.result.elapsedMs / 1000).toFixed(state.result.elapsedMs < 10000 ? 1 : 0)}s
-                {state.result.engine === 'ffmpeg' ? ' (software encoder)'
-                  : state.result.engine.startsWith('webcodecs') ? (state.result.gpu ? ' · encoded on the graphics card' : ' · encoded on the processor') : ''}
+                {t('export.done', { size: (state.result.sizeBytes / (1024 * 1024)).toFixed(1), seconds: (state.result.elapsedMs / 1000).toFixed(state.result.elapsedMs < 10000 ? 1 : 0) })}
+                {state.result.engine === 'ffmpeg' ? t('export.software')
+                  : state.result.engine.startsWith('webcodecs') ? t(state.result.gpu ? 'export.onGpu' : 'export.onCpu') : ''}
               </div>
               <a
                 href={state.result.url}
@@ -253,7 +240,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-medium text-white shadow-[0_2px_8px_rgba(13,157,151,0.35)] hover:brightness-105"
               >
                 <Download size={15} />
-                Download {state.result.filename}
+                {t('export.download', { file: state.result.filename })}
               </a>
               <ExportDetails />
               {exporters.map((x) => (
@@ -265,7 +252,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 </Button>
               ))}
               <Button className="justify-center" onClick={() => setState({ step: 'options' })}>
-                Export another
+                {t('export.another')}
               </Button>
             </div>
           )}
@@ -282,6 +269,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 function ExportDetails() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { t } = useTranslation();
   const text = lastExportLog()?.text();
   if (!text) return null;
   const copy = async () => {
@@ -302,10 +290,10 @@ function ExportDetails() {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-3 text-[12px] text-t3">
         <button type="button" className="hover:text-t1 hover:underline" onClick={() => setOpen(!open)}>
-          {open ? 'Hide export details' : 'Show export details'}
+          {open ? t('export.hideDetails') : t('export.showDetails')}
         </button>
         <Button variant="secondary" onClick={() => void copy()}>
-          {copied ? 'Copied' : 'Copy export details'}
+          {copied ? t('export.copied') : t('export.copyDetails')}
         </Button>
       </div>
       {open && (

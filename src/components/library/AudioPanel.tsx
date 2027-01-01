@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { AudioLines, Mic, Music, Play, Plus, RefreshCw, Sparkles, Volume2 } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
+import { AudioLines, Mic, Music, Play, Plus, RefreshCw, Smile, Sparkles, Video, Volume2 } from 'lucide-react';
+import { addAvatarElement } from '../../lib/addElements';
+import { guessLanguage, hasOfflineWords, heardCaptions, transcribeOffline, wordsModelReady } from '../../lib/ai/offlineWords';
 import { useStore } from '../../store/useStore';
 import { audioContext, decodeToSource, getSource } from '../../store/audioSources';
 import { importAudioFile, clipSelectionId } from '../timeline/AudioLane';
 import { startRecording, useRecorder } from '../../lib/recorder';
+import { openPresenterRecorder } from '../../lib/presenter';
 import { SFX, clipCaptions, previewSfx, sfxSource } from '../../lib/audioTools';
 import { fitToPhrases, narrationPhrases } from '../../lib/narration';
 import { hasBuiltInVoice, isLocalNotSetUp, SPEECH_LABELS, speechKey, speechProviders, synthesizeSpeech, transcribe, voicesFor, type SpeechProvider } from '../../lib/ai/speech';
@@ -34,6 +38,7 @@ let guideShownOnce = false;
  * computer — and drop it on the voice lane.
  */
 function AiVoice({ at }: { at: number }) {
+  const { t } = useTranslation();
   const ai = useAiSettings();
   const builtIn = hasBuiltInVoice();
   const cloud: SpeechProvider[] = speechProviders(ai).filter((p) => p !== 'local' && p !== 'kokoro');
@@ -55,7 +60,7 @@ function AiVoice({ at }: { at: number }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const appName = LOCAL_APPS.find((a) => a.url === ai.localVoice.url)?.name ?? 'your voice app';
+  const appName = LOCAL_APPS.find((a) => a.url === ai.localVoice.url)?.name ?? t('audio.ai.yourApp');
 
   useEffect(() => {
     if (mode !== 'offline') return;
@@ -79,8 +84,15 @@ function AiVoice({ at }: { at: number }) {
         return;
       }
       const blob = await synthesizeSpeech(provider, speechKey(provider, getAiSettings()), text.trim(), voice);
-      const src = await decodeToSource(blob, `AI voice — ${text.trim().slice(0, 28)}`);
+      const src = await decodeToSource(blob, t('audio.ai.clipName', { text: text.trim().slice(0, 28) }));
       addClip(src.id, src.name, 'voice', src.duration, at, clipCaptions(src.buffer, text));
+      // the words are known: when the listening model is here, time each one to when it is said
+      if (await wordsModelReady()) {
+        void heardCaptions(src.buffer, text).then((made) => {
+          const clip = useStore.getState().audioClips.find((c) => c.sourceId === src.id);
+          if (clip && made.cues && clip.transcript === made.transcript) useStore.getState().updateAudioClip(clip.id, { cues: made.cues });
+        }).catch(() => undefined);
+      }
     } catch (e) {
       if (provider === 'local' && isLocalNotSetUp(e)) {
         // it was there and has gone (closed, crashed): back to the setup popup
@@ -96,37 +108,35 @@ function AiVoice({ at }: { at: number }) {
   };
 
   const busyLabel = provider === 'kokoro' && model.progress !== null
-    ? `Downloading the voice model… ${model.progress}%`
-    : provider === 'kokoro' && model.downloaded === false ? 'Preparing the built-in voice…' : 'Generating…';
+    ? t('audio.ai.downloading', { percent: model.progress })
+    : provider === 'kokoro' && model.downloaded === false ? t('audio.ai.preparing') : t('audio.ai.generating');
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-line bg-panel2 p-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">AI voice</div>
+      <div className="flex flex-col gap-1.5">
+        <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">{t('audio.ai.title')}</div>
+        {/* full width on its own line: "オフライン（無料）" does not fit in half of a narrow switch */}
         <Segmented<'online' | 'offline'>
-          className="w-[190px]"
           value={mode}
           onChange={(m) => { setMode(m); setError(null); }}
-          options={[{ value: 'online', label: 'Online' }, { value: 'offline', label: 'Offline (free)' }]}
+          options={[{ value: 'online', label: t('audio.ai.online') }, { value: 'offline', label: t('audio.ai.offlineFree') }]}
         />
       </div>
-      <textarea className="df-input min-h-[60px] resize-y" placeholder="What should the voice say?" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea className="df-input min-h-[60px] resize-y" placeholder={t('audio.ai.say')} value={text} onChange={(e) => setText(e.target.value)} />
 
       {mode === 'online' ? (
         cloud.length === 0 ? (
           <p className="text-[11.5px] leading-relaxed text-t3">
-            Online voices need an OpenAI, Groq or Gemini key — add one under AI → gear. Or use the{' '}
-            <button type="button" className="text-accent hover:underline" onClick={() => setMode('offline')}>Offline</button>{' '}
-            tab: free, private, runs on this computer.
+            <Trans i18nKey="audio.ai.needKey" components={{ b: <button type="button" className="text-accent hover:underline" onClick={() => setMode('offline')} /> }} />
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Service">
+            <Field label={t('audio.ai.service')}>
               <select className="df-input" value={provider} onChange={(e) => { const p = e.target.value as SpeechProvider; setProvider(p); setVoice(voicesFor(p, ai)[0].id); }}>
                 {cloud.map((p) => <option key={p} value={p}>{SPEECH_LABELS[p]}</option>)}
               </select>
             </Field>
-            <Field label="Voice">
+            <Field label={t('audio.ai.voice')}>
               <select className="df-input" value={voice} onChange={(e) => setVoice(e.target.value)}>
                 {voices.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
               </select>
@@ -139,10 +149,10 @@ function AiVoice({ at }: { at: number }) {
             <Segmented<'builtin' | 'app'>
               value={engine}
               onChange={setEngine}
-              options={[{ value: 'builtin', label: 'Built-in voice' }, { value: 'app', label: 'Voice app (cloning)' }]}
+              options={[{ value: 'builtin', label: t('audio.ai.builtIn') }, { value: 'app', label: t('audio.ai.app') }]}
             />
           ) : (
-            <p className="text-[11px] leading-relaxed text-t3">The ready-to-use built-in voice comes with the DrawFlow desktop app. Here you can use a voice app on this computer.</p>
+            <p className="text-[11px] leading-relaxed text-t3">{t('audio.ai.webOnly')}</p>
           )}
 
           {engine === 'builtin' ? (
@@ -150,9 +160,9 @@ function AiVoice({ at }: { at: number }) {
               <div className="flex items-center gap-2">
                 <span className={'h-2 w-2 shrink-0 rounded-full ' + (model.downloaded ? 'bg-accent' : model.progress !== null ? 'bg-amber-400' : 'bg-t3')} />
                 <span className="min-w-0 flex-1 text-t2">
-                  {model.progress !== null ? `Downloading the voice model… ${model.progress}%`
-                    : model.downloaded ? 'Ready — works without internet, nothing to install'
-                      : 'Downloads once on first use (about 92 MB), then works offline'}
+                  {model.progress !== null ? t('audio.ai.downloading', { percent: model.progress })
+                    : model.downloaded ? t('audio.ai.ready')
+                      : t('audio.ai.firstUse')}
                 </span>
               </div>
               {model.progress !== null && (
@@ -163,33 +173,32 @@ function AiVoice({ at }: { at: number }) {
             <div className="flex items-center gap-2 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[11.5px]">
               <span className={'h-2 w-2 shrink-0 rounded-full ' + (local.status === 'connected' ? 'bg-accent' : local.status === 'checking' ? 'bg-amber-400' : 'bg-t3')} />
               <span className="min-w-0 flex-1 truncate text-t2">
-                {local.status === 'connected' ? `Connected to ${appName} on this computer`
-                  : local.status === 'checking' ? 'Looking for a voice app on this computer…'
-                    : local.status === 'error' ? `${appName} answered with a problem`
-                      : 'No voice app found on this computer'}
+                {local.status === 'connected' ? t('audio.ai.connected', { name: appName })
+                  : local.status === 'checking' ? t('audio.ai.looking')
+                    : local.status === 'error' ? t('audio.ai.problem', { name: appName })
+                      : t('audio.ai.noApp')}
               </span>
               {local.status === 'connected' ? (
-                <button type="button" className="text-t3 hover:text-accent" title="Check again and reload the voices" onClick={() => void local.check()}>
+                <button type="button" className="text-t3 hover:text-accent" title={t('audio.ai.reload')} onClick={() => void local.check()}>
                   <RefreshCw size={12} />
                 </button>
               ) : (
-                <button type="button" className="shrink-0 font-medium text-accent hover:underline" onClick={local.openGuide}>Set up</button>
+                <button type="button" className="shrink-0 font-medium text-accent hover:underline" onClick={local.openGuide}>{t('audio.ai.setUp')}</button>
               )}
             </div>
           )}
-          <Field label="Voice">
+          <Field label={t('audio.ai.voice')}>
             <select className="df-input" value={voice} onChange={(e) => setVoice(e.target.value)}>
               {voices.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
             </select>
           </Field>
           {engine === 'builtin' ? (
             <p className="text-[11px] leading-relaxed text-t3">
-              English voices, made on this computer. For your own cloned voice, use a{' '}
-              <button type="button" className="text-accent hover:underline" onClick={() => setEngine('app')}>voice app</button>.
+              <Trans i18nKey="audio.ai.englishOnly" components={{ a: <button type="button" className="text-accent hover:underline" onClick={() => setEngine('app')} /> }} />
             </p>
           ) : (
             <button type="button" className="self-start text-[11px] text-t3 hover:text-accent hover:underline" onClick={local.openGuide}>
-              What is this? Download &amp; setup help
+              {t('audio.ai.help')}
             </button>
           )}
         </>
@@ -197,13 +206,14 @@ function AiVoice({ at }: { at: number }) {
 
       {error && <div className="text-[11.5px] text-red-500">{error}</div>}
       <Button variant="secondary" className="justify-center" disabled={busy || !text.trim() || (mode === 'online' && cloud.length === 0)} onClick={() => void speak()}>
-        <Sparkles size={13} /> {busy ? busyLabel : `Generate ${mode === 'offline' ? 'offline ' : ''}voice at ${at.toFixed(1)} s`}
+        <Sparkles size={13} /> {busy ? busyLabel : t(mode === 'offline' ? 'audio.ai.generateOffline' : 'audio.ai.generate', { at: at.toFixed(1) })}
       </Button>
     </div>
   );
 }
 
 export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
+  const { t } = useTranslation();
   const clips = useStore((s) => s.audioClips);
   const elements = useStore((s) => s.elements);
   const currentTime = useStore((s) => s.currentTime);
@@ -221,7 +231,7 @@ export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
       await importAudioFile(file, lane, lane === 'music' ? 0 : currentTime);
       onAdded?.();
     } catch {
-      setError('Could not decode this audio file.');
+      setError(t('audio.cantDecode'));
     }
   };
 
@@ -235,16 +245,16 @@ export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
     const s = useStore.getState();
     const phrases = narrationPhrases(s.audioClips);
     const ordered = [...s.elements].sort((a, b) => a.zIndex - b.zIndex);
-    if (phrases.length === 0) { setFitNote('No speech found on the voice lane.'); return; }
+    if (phrases.length === 0) { setFitNote(t('audio.noSpeech')); return; }
     const patches = fitToPhrases(ordered, phrases);
     for (const [id, p] of patches) s.updateElement(id, p);
-    setFitNote(`Matched ${patches.size} elements to ${phrases.length} phrases.`);
+    setFitNote(t('audio.matched', { elements: patches.size, phrases: phrases.length }));
   };
 
-  /** AI: sentence timestamps from a transcript (OpenAI / Groq Whisper). */
+  /** Sentence timestamps from a transcript: OpenAI / Groq Whisper, or Whisper on this computer without a key. */
   const fitTranscript = async () => {
     const provider = ai.keys.groq ? 'groq' : ai.keys.openai ? 'openai' : null;
-    if (!provider) { setFitNote('Add a Groq or OpenAI key for transcription.'); return; }
+    if (!provider && !hasOfflineWords()) { setFitNote(t('audio.needTranscriber')); return; }
     setBusy('transcribe');
     setFitNote(null);
     try {
@@ -253,8 +263,10 @@ export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
       for (const c of voiceClips) {
         const src = getSource(c.sourceId);
         if (!src) continue;
-        const t = await transcribe(provider, ai.keys[provider], src.blob, src.blob.type.includes('webm') ? 'audio.webm' : 'audio.wav');
-        for (const seg of t.segments) {
+        const heard = provider
+          ? await transcribe(provider, ai.keys[provider], src.blob, src.blob.type.includes('webm') ? 'audio.webm' : 'audio.wav')
+          : await transcribeOffline(src.buffer, guessLanguage(c.transcript));
+        for (const seg of heard.segments) {
           if (seg.end <= c.offset || seg.start >= c.offset + c.duration) continue;
           phrases.push({ start: c.startTime + Math.max(0, seg.start - c.offset), end: c.startTime + Math.min(c.duration, seg.end - c.offset) });
         }
@@ -263,9 +275,9 @@ export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
       const ordered = [...s.elements].sort((a, b) => a.zIndex - b.zIndex);
       const patches = fitToPhrases(ordered, phrases);
       for (const [id, p] of patches) s.updateElement(id, p);
-      setFitNote(`Transcribed ${phrases.length} sentences; matched ${patches.size} elements.`);
+      setFitNote(t('audio.transcribed', { sentences: phrases.length, elements: patches.size }));
     } catch (e) {
-      setFitNote(reportAiError(e, provider, 'transcribe').title);
+      setFitNote(provider ? reportAiError(e, provider, 'transcribe').title : e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
     }
@@ -273,72 +285,89 @@ export function AudioPanel({ onAdded }: { onAdded?: () => void }) {
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <SectionHeader>Voiceover</SectionHeader>
+      <SectionHeader>{t('audio.voiceover')}</SectionHeader>
       <Button
         variant="primary"
         className="justify-center"
         disabled={rec.active}
         onClick={() => { onAdded?.(); void startRecording(); }}
-        title="The scribe plays from the playhead while you narrate; the take lands on the Voice lane"
+        title={t('audio.recordHint')}
       >
         <Mic size={14} />
-        Record from {currentTime.toFixed(1)} s
+        {t('audio.recordFrom', { at: currentTime.toFixed(1) })}
       </Button>
       {rec.error && <div className="text-[12px] text-red-500">{rec.error}</div>}
+      <Button
+        variant="secondary"
+        className="justify-center"
+        onClick={() => { onAdded?.(); openPresenterRecorder(); }}
+        title={t('audio.cameraHint')}
+      >
+        <Video size={14} />
+        {t('audio.camera')}
+      </Button>
+      <Button
+        variant="secondary"
+        className="justify-center"
+        onClick={() => { onAdded?.(); addAvatarElement(); }}
+        title={t('avatar.addHint')}
+      >
+        <Smile size={14} />
+        {t('avatar.add')}
+      </Button>
       <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line text-[12px] text-t3 hover:border-accent hover:text-accent">
         <Mic size={14} />
-        Upload a recording (MP3, WAV, M4A…) at {currentTime.toFixed(1)} s
+        {t('audio.upload', { at: currentTime.toFixed(1) })}
         <input type="file" accept="audio/*" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0], 'voice'); e.target.value = ''; }} />
       </label>
       <AiVoice at={currentTime} />
       {error && <div className="text-[12px] text-red-500">{error}</div>}
 
-      <SectionHeader>Music</SectionHeader>
+      <SectionHeader>{t('audio.music')}</SectionHeader>
       <label className="flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line text-[12.5px] text-t3 hover:border-accent hover:text-accent">
         <Music size={16} />
-        Add music (MP3, WAV, M4A…) — starts at 0 s
+        {t('audio.addMusic')}
         <input type="file" accept="audio/*" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0], 'music'); e.target.value = ''; }} />
       </label>
 
-      <SectionHeader>Sound effects</SectionHeader>
+      <SectionHeader>{t('audio.sfx')}</SectionHeader>
       <div className="grid grid-cols-2 gap-1">
         {SFX.map((fx) => (
           <div key={fx.id} className="flex items-center gap-1 rounded-lg border border-line bg-panel2 px-1.5 py-1">
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-white hover:text-accent" title="Preview" onClick={() => void previewSfx(fx.id, audioContext())}>
+            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-white hover:text-accent" title={t('audio.preview')} onClick={() => void previewSfx(fx.id, audioContext())}>
               <Play size={11} />
             </button>
-            <span className="min-w-0 flex-1 truncate text-[11.5px]">{fx.name}</span>
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-white hover:text-accent" title={`Add at ${currentTime.toFixed(1)} s`} onClick={() => void addSfx(fx.id)}>
+            <span className="min-w-0 flex-1 truncate text-[11.5px]">{t(`audio.sfxNames.${fx.id}` as 'audio.sfxNames.pop', { defaultValue: fx.name })}</span>
+            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-white hover:text-accent" title={t('audio.addAt', { at: currentTime.toFixed(1) })} onClick={() => void addSfx(fx.id)}>
               <Plus size={12} />
             </button>
           </div>
         ))}
       </div>
       <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-line py-1.5 text-[11.5px] text-t3 hover:border-accent hover:text-accent">
-        <Volume2 size={12} /> Add your own effect at {currentTime.toFixed(1)} s
+        <Volume2 size={12} /> {t('audio.ownSfx', { at: currentTime.toFixed(1) })}
         <input type="file" accept="audio/*" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0], 'sfx'); e.target.value = ''; }} />
       </label>
 
-      <SectionHeader>Sync with narration</SectionHeader>
+      <SectionHeader>{t('audio.sync')}</SectionHeader>
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" className="justify-center" disabled={voiceClips.length === 0 || elements.length === 0} onClick={fitOffline}
-          title="Detect the pauses in the voiceover and give each element one phrase (offline)">
-          <AudioLines size={13} /> Fit to pauses
+          title={t('audio.pausesHint')}>
+          <AudioLines size={13} /> {t('audio.fitPauses')}
         </Button>
         <Button variant="secondary" className="justify-center" disabled={voiceClips.length === 0 || elements.length === 0 || !!busy} onClick={() => void fitTranscript()}
-          title="Transcribe the voiceover (Groq or OpenAI Whisper) and align elements to its sentences">
-          <Sparkles size={13} /> {busy ? 'Transcribing…' : 'Fit to sentences (AI)'}
+          title={ai.keys.groq || ai.keys.openai || !hasOfflineWords() ? t('audio.sentencesHint') : t('words.offlineHint')}>
+          <Sparkles size={13} /> {busy ? t('audio.transcribing') : t('audio.fitSentences')}
         </Button>
       </div>
       {fitNote && <div className="text-[11.5px] text-t2">{fitNote}</div>}
       <p className="text-[11.5px] leading-relaxed text-t3">
-        Each element's drawing time and pause are retimed so element 1 goes with phrase 1, and so on.
-        Undo (Ctrl+Z) puts the old timing back.
+        {t('audio.fitNote')}
       </p>
 
       {clips.length > 0 && (
         <div className="flex flex-col gap-1">
-          <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">On the timeline</div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">{t('audio.onTimeline')}</div>
           {clips.map((c) => (
             <button
               key={c.id}

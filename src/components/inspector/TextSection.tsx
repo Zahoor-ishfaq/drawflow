@@ -5,6 +5,7 @@ import { textToPaths, boldStrokeWidth, DEFAULT_FONT_ID, DEFAULT_FONT_SIZE } from
 import { Field, SectionHeader } from '../ui/Field';
 import { Button } from '../ui/Button';
 import { TextControls, type TextSettings } from '../library/TextControls';
+import { useTranslation } from 'react-i18next';
 
 function settingsOf(el: DrawElement): TextSettings {
   return {
@@ -26,6 +27,7 @@ export function TextSection({ element: el }: { element: DrawElement }) {
   const [settings, setSettings] = useState<TextSettings>(settingsOf(el));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   // sync when a different text element is selected
   useEffect(() => {
@@ -61,7 +63,7 @@ export function TextSection({ element: el }: { element: DrawElement }) {
         label: trimmed.length > 24 ? `${trimmed.slice(0, 24)}…` : trimmed,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not regenerate text.');
+      setError(e instanceof Error ? e.message : t('panels.text.failed'));
     } finally {
       setBusy(false);
     }
@@ -74,8 +76,8 @@ export function TextSection({ element: el }: { element: DrawElement }) {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <SectionHeader>Text</SectionHeader>
-      <Field label="Content">
+      <SectionHeader>{t('panels.text.title')}</SectionHeader>
+      <Field label={t('panels.text.content')}>
         <textarea
           className="df-input min-h-[54px] resize-y"
           value={text}
@@ -88,7 +90,7 @@ export function TextSection({ element: el }: { element: DrawElement }) {
       {error && <div className="text-[12px] text-red-500">{error}</div>}
       {textDirty && (
         <Button variant="secondary" className="justify-center" onClick={() => void apply()} disabled={busy || !text.trim()}>
-          {busy ? 'Updating…' : 'Update text'}
+          {busy ? t('panels.text.updating') : t('panels.text.update')}
         </Button>
       )}
     </div>

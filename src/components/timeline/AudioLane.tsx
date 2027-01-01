@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Mic, Music, Volume2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { useAudioSource, decodeToSource } from '../../store/audioSources';
 import { waveformPeaks } from '../../lib/audioEngine';
@@ -64,6 +65,7 @@ function Waveform({ clip, width, height, color }: { clip: AudioClip; width: numb
 }
 
 function ClipBlock({ clip, pxPerSec, onSnap }: { clip: AudioClip; pxPerSec: number; onSnap: (t: number | null) => void }) {
+  const { t: tr } = useTranslation();
   const selected = useStore((s) => s.selectedId === clipSelectionId(clip.id));
   const anySolo = useStore((s) => s.audioClips.some((c) => c.solo));
   const source = useAudioSource(clip.sourceId);
@@ -134,9 +136,9 @@ function ClipBlock({ clip, pxPerSec, onSnap }: { clip: AudioClip; pxPerSec: numb
         {clip.muted ? '🔇 ' : clip.solo ? '🎧 ' : ''}{clip.name}
       </span>
       <div className="absolute inset-y-0 left-0 w-2.5 cursor-ew-resize opacity-70 hover:opacity-100" style={{ background: tone.border }}
-        onPointerDown={(e) => begin(e, 'trimStart')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} title="Trim start" />
+        onPointerDown={(e) => begin(e, 'trimStart')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} title={tr('dlg.trimStart')} />
       <div className="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize opacity-70 hover:opacity-100" style={{ background: tone.border }}
-        onPointerDown={(e) => begin(e, 'trimEnd')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} title="Trim end" />
+        onPointerDown={(e) => begin(e, 'trimEnd')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} title={tr('dlg.trimEnd')} />
     </div>
   );
 }
@@ -161,6 +163,7 @@ export async function importAudioFile(file: File, lane: AudioLaneKind, at = 0): 
 
 /** One time-proportional lane. */
 function Lane({ lane, width, pxPerSec }: { lane: AudioLaneKind; width: number; pxPerSec: number }) {
+  const { t } = useTranslation();
   const clips = useStore((s) => s.audioClips);
   const currentTime = useStore((s) => s.currentTime);
   const rec = useRecorder();
@@ -183,14 +186,14 @@ function Lane({ lane, width, pxPerSec }: { lane: AudioLaneKind; width: number; p
         if (f && f.type.startsWith('audio/')) {
           const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
           const at = pxPerSec > 0 ? Math.max(0, (e.clientX - rect.left) / pxPerSec) : 0;
-          void importAudioFile(f, lane, at).catch(() => alert('Could not decode this audio file.'));
+          void importAudioFile(f, lane, at).catch(() => alert(t('audio.cantDecode')));
         }
       }}
     >
       {mine.length === 0 && (
         <div className="pointer-events-none sticky left-0 flex h-full w-[min(100%,700px)] items-center justify-center gap-2 text-[11.5px] text-t3">
           <def.Icon size={12} />
-          {def.hint}
+          {t(`timeline.laneHint.${def.kind}`)}
         </div>
       )}
       {mine.map((c) => <ClipBlock key={c.id} clip={c} pxPerSec={pxPerSec} onSnap={setSnapLine} />)}

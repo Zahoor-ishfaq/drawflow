@@ -4,7 +4,7 @@
 // transitions and hand pose. Both the live React canvas and the deterministic
 // export pipeline consume these, so preview and exported video always match.
 
-import type { AudioClip, BackgroundImage, Direction, DrawElement, HandStyle, MotionEasing, Project, Scene, SubtitleCue, SubtitleSettings } from '../types';
+import type { AudioClip, BackgroundImage, Crop, Direction, DrawElement, HandStyle, MotionEasing, Project, Scene, SubtitleCue, SubtitleSettings } from '../types';
 import { applyTransform, dashPropsAt, handTransformAt, measurePaths, pointAt, type DashProps, type PathMeasure } from './drawing';
 import { buildCameraTimeline, cameraAt, localBounds, viewBoxFor, type CameraTimeline } from './camera';
 import { handDef, handInnerSvg, type HandDef } from '../assets/hands';
@@ -14,7 +14,11 @@ import { drawEnd, emphasisWindow, exitWindow, motionWindow, slotEnd } from './ti
 import { pathTable, poseAt, turnBetween } from './motionPath';
 import { pluginEffect } from './plugins';
 import { gifFrameAt } from './gif';
-import { subtitleCues, subtitleSettings } from './subtitles';
+import { framePaths } from './frameShape';
+import { counterPaths, counterValuesAt } from './counters';
+import { applyPresenter, fullScreenAmount, planPresenters } from './presenterLayout';
+import { avatarFaceAt, voiceLevels } from './avatar';
+import { screenCues, subtitleSettings } from './subtitles';
 import { subtitleSpriteAt } from './subtitleSprite';
 
 export const FILL_FADE_SECONDS = 0.2;
@@ -48,6 +52,14 @@ export interface ElementFrame {
   gifClock: number;
   /** the video frame to show, when the renderer has one (else the poster) */
   mediaHref?: string | null;
+  /** a chart's counting numbers: the value each shows (null = not yet); absent = their final values */
+  counters?: (number | null)[];
+  /** a presenter going full screen: the crop it has now, in place of its own */
+  crop?: Crop;
+  /** how far a presenter's frame has opened out to a plain rectangle (0..1) */
+  frameOpen?: number;
+  /** paths drawn in place of the element's own, by index (a talking avatar's mouth and eyes) */
+  pathOverrides?: Record<number, string>;
 }
 
 export const FULL_FRAME: ElementFrame = {
@@ -348,18 +360,47 @@ export function eraseScribble(b: Rect): string {
 export function elementFrameAt(
   el: DrawElement,
   t: number,
-  view: { width: number; height: number },
+  view: { width: number; height: number; x?: number; y?: number },
+  /** board width: given when `view` is the camera's view, so pinned elements stay on screen */
+  boardWidth?: number,
 ): ElementFrame | null {
   if (el.hidden || t < el.startTime) return null;
   let frame = entranceFrame(el, t, view);
   frame = applyEmphasis(el, t, frame);
   frame = applyMotion(el, t, frame);
-  const after = applyExit(el, t, frame, view);
+  let after = applyExit(el, t, frame, view);
   if (!after) return null;
+  if (el.pinned && boardWidth) {
+    if (el.presenter) after = applyPresenter(el, t, after, boardWidth, (boardWidth * view.height) / Math.max(view.width, 1e-6));
+    after = pinToView(el, after, view, boardWidth);
+  }
+  if (el.avatar && !after.dashes && after.visibleCount === null) {
+    const face = avatarFaceAt(el, t);
+    if (face) after = { ...after, pathOverrides: face };
+  }
+  if (el.counters) {
+    const counters = counterValuesAt(el, t);
+    if (counters) after = { ...after, counters };
+  }
   const op = el.opacity ?? 1;
   // a picture always gets a new frame object, or the live canvas would keep a GIF still
   if (el.image) return { ...after, groupOpacity: after.groupOpacity * op, gifClock: t - el.startTime };
   return op === 1 ? after : { ...after, groupOpacity: after.groupOpacity * op };
+}
+
+/**
+ * A pinned element is placed against the whole board view; when the camera
+ * moves or zooms, it moves and scales with the view so it keeps its place in
+ * the frame.
+ */
+function pinToView(el: DrawElement, frame: ElementFrame, view: { width: number; x?: number; y?: number }, boardWidth: number): ElementFrame {
+  const k = view.width / boardWidth;
+  return {
+    ...frame,
+    dx: (view.x ?? 0) + (el.x + frame.dx) * k - el.x,
+    dy: (view.y ?? 0) + (el.y + frame.dy) * k - el.y,
+    scale: frame.scale * k,
+  };
 }
 
 /** Stacking order: play order plus the per-element layer offset. */
@@ -519,6 +560,24 @@ export function handFrameAt(
   project: Project,
   timeline: CameraTimeline,
 ): HandFrame | null {
+  const hand = handOnBoardAt(ordered, t, project, timeline);
+  // a presenter filling the screen covers the board: the hand slides away meanwhile
+  let cover = 0;
+  for (const el of ordered) if (el.pinned && el.presenter?.fullScreen) cover = Math.max(cover, fullScreenAmount(el, t));
+  if (!hand || cover <= 0) return hand;
+  if (cover >= 0.999) return null;
+  const vb = viewBoxFor(cameraAt(t, timeline, project), project);
+  const away = { x: hand.def.mirror ? vb.x - vb.width * 0.08 : vb.x + vb.width * 1.08, y: vb.y + vb.height * 1.08 };
+  const p = easeInOut(cover);
+  return { ...hand, x: hand.x + (away.x - hand.x) * p, y: hand.y + (away.y - hand.y) * p };
+}
+
+function handOnBoardAt(
+  ordered: DrawElement[],
+  t: number,
+  project: Project,
+  timeline: CameraTimeline,
+): HandFrame | null {
   const cam = cameraAt(t, timeline, project);
   const vb = viewBoxFor(cam, project);
   // the hand waits just outside the frame on the side its arm comes from
@@ -563,11 +622,14 @@ export function handFrameAt(
     const offscreen = offscreenFor(def);
 
     const { start, end } = act;
+    // a pinned element is drawn where it shows: in the camera's view
+    const k = vb.width / project.width;
+    const onScreen = (pt: { x: number; y: number } | null) => (pt && el.pinned ? { x: vb.x + pt.x * k, y: vb.y + pt.y * k } : pt);
     const sample = (time: number) => {
       const p = Math.min(1, Math.max(0, (time - start) / Math.max(end - start, 1e-6)));
-      if (act.kind === 'draw') return tipPoint(el, p);
-      if (act.kind === 'reverse') return tipPoint(el, 1 - p);
-      return eraseTip(el, p);
+      if (act.kind === 'draw') return onScreen(tipPoint(el, p));
+      if (act.kind === 'reverse') return onScreen(tipPoint(el, 1 - p));
+      return onScreen(eraseTip(el, p));
     };
 
     if (t >= start && t < end) {
@@ -625,9 +687,9 @@ export function elementTransform(el: DrawElement, frame: ElementFrame): string {
 }
 
 /** Image clip rectangle (crop) in image px, or null when uncropped. */
-function cropRect(el: DrawElement): Rect | null {
-  if (!el.image || !el.crop) return null;
-  const c = el.crop;
+function cropRect(el: DrawElement, override?: Crop): Rect | null {
+  const c = override ?? el.crop;
+  if (!el.image || !c) return null;
   const w = el.image.width, h = el.image.height;
   if (!c.left && !c.top && !c.right && !c.bottom) return null;
   return { x: w * c.left, y: h * c.top, width: w * (1 - c.left - c.right), height: h * (1 - c.top - c.bottom) };
@@ -683,20 +745,41 @@ export function elementInnerSvg(el: DrawElement, frame: ElementFrame): string {
       }
       inner += '</mask>';
     }
-    const crop = cropRect(el);
+    // a frame (a presenter's circle) clips the picture to its shape, in place of the crop
+    const fr = el.frame ? framePaths(el, el.frame, frame) : null;
+    const crop = fr ? null : cropRect(el, frame.crop);
     if (crop) {
       inner += `<clipPath id="crop-${uid}"><rect x="${crop.x}" y="${crop.y}" width="${crop.width}" height="${crop.height}"/></clipPath>`;
     }
     const src = frame.mediaHref ?? gifFrameAt(el.image.src, frame.gifClock)?.url() ?? el.image.src;
-    inner +=
-      `<image href="${src}" width="${el.image.width}" height="${el.image.height}" ` +
-      `preserveAspectRatio="none"${masked ? ` mask="url(#${maskId})"` : ''}${crop ? ` clip-path="url(#crop-${uid})"` : ''}/>`;
-    return out + open + inner + close;
+    if (!fr) {
+      inner +=
+        `<image href="${src}" width="${el.image.width}" height="${el.image.height}" ` +
+        `preserveAspectRatio="none"${masked ? ` mask="url(#${maskId})"` : ''}${crop ? ` clip-path="url(#crop-${uid})"` : ''}/>`;
+      return out + open + inner + close;
+    }
+    let framed = '';
+    if (fr.shadow) {
+      const pad = fr.shadow.blur * 3 + fr.shadow.drop;
+      framed +=
+        `<filter id="fshadow-${uid}" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${el.image.width + pad * 2}" height="${el.image.height + pad * 2}">` +
+        `<feGaussianBlur stdDeviation="${fr.shadow.blur.toFixed(2)}"/></filter>` +
+        `<path d="${fr.clip}" transform="translate(0 ${fr.shadow.drop.toFixed(2)})" fill="#000" fill-opacity="0.35" filter="url(#fshadow-${uid})"/>`;
+    }
+    framed +=
+      `<clipPath id="frame-${uid}"><path d="${fr.clip}"/></clipPath>` +
+      `<image href="${src}" width="${el.image.width}" height="${el.image.height}" preserveAspectRatio="none" clip-path="url(#frame-${uid})"/>`;
+    for (const b of fr.borders) {
+      framed += `<path d="${b}" fill="none" stroke="${esc(el.frame!.border)}" stroke-width="${fr.borderWidth.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    // while it is being revealed, the frame comes in with the picture
+    return out + open + inner + (masked ? `<g mask="url(#${maskId})">${framed}</g>` : framed) + close;
   }
 
   const paths = el.paths
-    .map((d, i) => {
+    .map((own, i) => {
       if (frame.visibleCount !== null && i >= frame.visibleCount) return '';
+      const d = frame.pathOverrides?.[i] ?? own;
       const dash = frame.dashes?.[i];
       const dashAttrs = dash
         ? ` stroke-dasharray="${dash.strokeDasharray}" stroke-dashoffset="${dash.strokeDashoffset}"`
@@ -704,12 +787,19 @@ export function elementInnerSvg(el: DrawElement, frame: ElementFrame): string {
       const { fill, stroke } = pathColors(el, i);
       return (
         `<path d="${esc(d)}" fill="${esc(fill)}" fill-opacity="${frame.fillOpacity}" fill-rule="${el.fillRule ?? 'nonzero'}" ` +
-        `stroke="${esc(stroke)}" stroke-width="${el.strokeWidth / el.scale}" ` +
+        `stroke="${esc(stroke)}" stroke-width="${pathStrokeWidth(el, i)}" ` +
         `stroke-linecap="round" stroke-linejoin="round"${dashAttrs}/>`
       );
     })
     .join('');
-  return out + open + paths + close;
+  // a chart's counting numbers, at the values they have reached
+  const counted = el.counters ? counterPaths(el, frame.counters).map((c) => `<path d="${c.d}" fill="${esc(c.color)}"/>`).join('') : '';
+  return out + open + paths + counted + close;
+}
+
+/** Stroke width of path i in the element's own units. */
+export function pathStrokeWidth(el: DrawElement, i: number): number {
+  return el.pathWidths?.[i] ?? el.strokeWidth / el.scale;
 }
 
 /**
@@ -748,16 +838,27 @@ export interface RenderContext {
 
 export function makeRenderContext(project: Project, elements: DrawElement[], clips: AudioClip[] = []): RenderContext {
   const visible = elements.filter((e) => !e.hidden);
-  const ordered = [...visible].sort((a, b) => a.zIndex - b.zIndex);
+  let ordered = [...visible].sort((a, b) => a.zIndex - b.zIndex);
   const subtitles = subtitleSettings(project);
+  const timeline = buildCameraTimeline(ordered, project);
+  // presenters that dodge learn from the camera when to move aside
+  const planned = planPresenters(ordered, timeline, project);
+  // a talking avatar listens to its lane
+  for (const el of ordered) {
+    if (!el.avatar) continue;
+    const talk = voiceLevels(clips, el.avatar.lane ?? 'voice');
+    if (talk) planned.set(el.id, { ...(planned.get(el.id) ?? el), talk });
+  }
+  const withPlan = (list: DrawElement[]) => (planned.size ? list.map((e) => planned.get(e.id) ?? e) : list);
+  ordered = withPlan(ordered);
   return {
     project,
     ordered,
-    stacked: sortedByZ(visible),
-    timeline: buildCameraTimeline(ordered, project),
+    stacked: withPlan(sortedByZ(visible)),
+    timeline,
     scenes: buildSceneSpans(ordered, project),
     subtitles: subtitles.show ? subtitles : null,
-    cues: subtitles.show ? subtitleCues(project, clips) : [],
+    cues: subtitles.show ? screenCues(project, clips) : [],
   };
 }
 
@@ -843,7 +944,7 @@ export function svgStringForTime(
   if (image) parts.push(backgroundSvg(image, vb));
 
   for (const el of visibleAt(ctx, t)) {
-    const frame = elementFrameAt(el, t, vb);
+    const frame = elementFrameAt(el, t, vb, project.width);
     if (!frame) continue;
     if (media?.has(el.id)) frame.mediaHref = media.get(el.id);
     parts.push(`<g transform="${elementTransform(el, frame)}" opacity="${frame.groupOpacity}">`);

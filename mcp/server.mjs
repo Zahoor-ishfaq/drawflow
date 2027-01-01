@@ -13,6 +13,7 @@
 //   DRAWFLOW_PROJECTS   folder for projects (default: ~/Documents/DrawFlow)
 //   DRAWFLOW_MODELS     folder for the voice model (default: the desktop app's)
 //   DRAWFLOW_BROWSER    Chromium/Chrome/Edge executable (default: Chrome, Edge, Chromium)
+//   DRAWFLOW_BROWSER_ARGS  extra browser switches, e.g. --disable-gpu
 
 // stdout carries the protocol: anything a library prints goes to stderr instead
 console.log = console.info = console.debug = (...a) => console.error(...a);
@@ -25,6 +26,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, startApp, renderToFile } from '../cli/app-session.mjs';
+import systemFonts from '../electron/system-fonts.cjs';
+
+const { findSystemFont } = systemFonts;
 
 const VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
@@ -35,6 +39,8 @@ const MODELS = process.env.DRAWFLOW_MODELS || path.join(
     : process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support')
       : (process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config')),
   'drawflow', 'models');
+/** Present once the listening model (offline word timing) is downloaded; as in electron/voice-core.cjs. */
+const WORDS_MODEL_FILE = 'onnx-community/whisper-base_timestamped/onnx/decoder_model_merged_quantized.onnx';
 
 const log = (...a) => console.error('[drawflow-mcp]', ...a);
 
@@ -49,9 +55,9 @@ async function builtInVoice() {
     const { createVoice } = core.default ?? core;
     voice = createVoice({
       modelsDir: MODELS,
-      onProgress: (loaded, total) => {
+      onProgress: (loaded, total, what) => {
         voiceDownload = Math.floor((100 * loaded) / total);
-        log(`downloading the voice model… ${voiceDownload}%`);
+        log(`downloading the ${what === 'words' ? 'listening' : 'voice'} model… ${voiceDownload}%`);
         if (loaded >= total) voiceDownload = null;
       },
     });
@@ -69,6 +75,19 @@ async function session() {
     prepare: async (context) => {
       // the page's built-in voice calls window.drawflow.voiceSpeak — as in the desktop app
       await context.exposeFunction('__drawflowSpeak', async (text, voiceId, speed) => Buffer.from(await (await builtInVoice()).speak(text, voiceId, speed ?? 1)).toString('base64'));
+      // and hears when each word is said (window.drawflow.voiceTranscribe), the samples as base64 float32
+      await context.exposeFunction('__drawflowHear', async (b64, language) => {
+        const bytes = Buffer.from(b64, 'base64');
+        const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+        return (await builtInVoice()).transcribe(new Float32Array(pcm), language);
+      });
+      // Chinese, Japanese and Korean text on the board needs a font from this computer (window.drawflow.systemFont)
+      await context.exposeFunction('__drawflowSystemFont', (script, style) => {
+        const found = findSystemFont(script, style);
+        return found ? { file: found.file, b64: found.data.toString('base64') } : null;
+      });
+      const wordsDownloaded = existsSync(path.join(MODELS, WORDS_MODEL_FILE));
+      await context.addInitScript((ready) => { window.__drawflowWordsReady = ready; }, wordsDownloaded);
       await context.addInitScript(() => {
         window.drawflow = {
           voiceSpeak: async (text, voiceId, speed) => {
@@ -79,7 +98,23 @@ async function session() {
               return { error: String(e?.message ?? e) };
             }
           },
-          voiceStatus: async () => ({ downloaded: true }),
+          voiceTranscribe: async (pcm, language) => {
+            try {
+              const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+              let bin = '';
+              for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+              return await window.__drawflowHear(btoa(bin), language);
+            } catch (e) {
+              return { error: String(e?.message ?? e) };
+            }
+          },
+          voiceStatus: async () => ({ downloaded: true, wordsDownloaded: !!window.__drawflowWordsReady }),
+          systemFont: async (script, style) => {
+            const found = await window.__drawflowSystemFont(script, style);
+            if (!found) return { error: 'No font with these letters was found on this computer.' };
+            const res = await fetch(`data:application/octet-stream;base64,${found.b64}`);
+            return { file: found.file, data: new Uint8Array(await res.arrayBuffer()) };
+          },
         };
       });
     },
@@ -223,7 +258,9 @@ Good videos: 3 to 8 scenes, one idea per scene, 1 or 2 spoken sentences per scen
 For YouTube Shorts, TikTok or Reels use resolution "vertical" (9:16). Keep scene text very short there: the board is narrow.
 Subtitles: narration text from add_voiceover becomes subtitles timed to the voice, also when you give audio_path with text. Call set_subtitles with show true to put them in the video, and choose font, size and position there. For a language other than English use a font that has its letters, such as Microsoft YaHei for Chinese.
 To make something move across the board (a bird flying, a car driving), add it to a scene (an animated GIF keeps playing), then call add_motion_path with the route.
-A video clip (MP4, WebM, MOV) goes in a scene as a content item of type video; it plays in the video, and the scene waits until it has played. To give a scene its own background colour or a background picture, call set_background (leave out scene for the whole video).
+A video clip (MP4, WebM, MOV) goes in a scene as a content item of type video; it plays in the video, and the scene waits until it has played. With presenter true it becomes a talking head instead: a circle in the corner that stays put when the camera moves, floats over the scene (the drawing goes on while it plays) and puts its sound on the Voice lane. Put a presenter first in its scene to have it from the start; call set_presenter to have it fill the screen at chosen moments (an intro, a key point) or slide aside while something is drawn under it. Without a camera recording, add_avatar puts a cartoon presenter in the corner whose mouth moves with the voiceover. To give a scene its own background colour or a background picture, call set_background (leave out scene for the whole video).
+Charts: add_chart makes a scene with a hand-drawn bar, line, pie, donut or gauge chart from your data; a chart can also be a content item of add_scene (type chart) next to text.
+Word-by-word captions: set_subtitles with style pop, highlight, karaoke or typewriter (and words_at_a_time 2 to 4 for short-video captions), then mark_key_words for the words that should pop bigger in the accent colour.
 add_voiceover and render can take minutes. If one answers with status "working", call check_job until it is done before doing anything else.
 Finish by telling the user where the video file is.`;
 
@@ -254,13 +291,36 @@ const item = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text'), text: z.string().min(1).describe('Words to hand-write; \\n for line breaks. Keep it short (a title or key phrase).'), size: z.enum(['title', 'normal', 'small']).optional() }),
   z.object({ type: z.literal('svg'), svg: z.string().optional().describe('SVG markup. Line art (stroke, no fill) draws best.'), path: z.string().optional().describe('…or a path to an .svg file.'), label: z.string().optional() }),
   z.object({ type: z.literal('image'), path: z.string().describe('Path to a PNG, JPEG, WebP or GIF; it is revealed with a scribble.'), label: z.string().optional() }),
-  z.object({ type: z.literal('video'), path: z.string().describe('Path to a video clip (MP4, WebM or MOV, up to 100 MB). It pops in and plays; the scene waits until it has played to the end. Its sound is not used.'), label: z.string().optional(), loop: z.boolean().optional().describe('Play it again and again while it is on the board (default: play once and stop on the last frame).') }),
+  z.object({ type: z.literal('video'), path: z.string().describe('Path to a video clip (MP4, WebM or MOV, up to 100 MB). It pops in and plays; the scene waits until it has played to the end. Its sound is not used, unless it is a presenter.'), label: z.string().optional(), loop: z.boolean().optional().describe('Play it again and again while it is on the board (default: play once and stop on the last frame).'), presenter: z.boolean().optional().describe('A talking head: shown in a circle in the bottom-right corner, staying put when the camera moves; the scene does not wait for it, and its sound goes on the Voice lane (so it can have subtitles).') }),
   z.object({ type: z.literal('library'), query: z.string().min(1).describe('Search the built-in library of 5,000+ drawings, e.g. "light bulb", "person thinking", "rocket".'), color: z.boolean().optional().describe('Coloured version where available.') }),
+  z.object({ type: z.literal('chart'), chart: z.lazy(() => chartSchema).describe('A hand-drawn chart (see add_chart).') }),
 ]);
+
+const chartSchema = z.object({
+  type: z.enum(['bar', 'line', 'pie', 'donut', 'gauge']).describe('bar: compare amounts; line: change over time; pie or donut: parts of a whole; gauge: one value against a target.'),
+  title: z.string().optional().describe('Written above the chart.'),
+  labels: z.array(z.string()).max(40).default([]).describe('One per bar, point or slice, e.g. ["2023", "2024", "2025"]. For a gauge, one caption such as "of the target".'),
+  values: z.array(z.number()).max(40).optional().describe('The values, one per label (a single series). For a gauge, one value.'),
+  series: z.array(z.object({ name: z.string(), values: z.array(z.number()).max(40), color: z.string().optional() })).max(8).optional().describe('…or several series (bar and line charts), each with a value per label.'),
+  colors: z.array(z.string()).max(40).optional().describe('Colours for the bars or slices, such as "#e63946" (default: a built-in palette).'),
+  show_values: z.boolean().optional().describe('Write the values (percentages for pie and donut) on the chart (default true).'),
+  count_up: z.boolean().optional().describe('The numbers count up from 0 to their value as the hand reaches them (default false).'),
+  prefix: z.string().max(8).optional().describe('Before each value, e.g. "$".'),
+  suffix: z.string().max(8).optional().describe('After each value, e.g. "%".'),
+  max: z.number().positive().optional().describe('Gauge: the value that fills it (default 100).'),
+  roughness: z.number().min(0).max(3).optional().describe('0 clean lines, 1 hand-drawn (default), 3 very rough.'),
+  fill: z.enum(['solid', 'hachure', 'none']).optional().describe('Bars and slices: filled with colour (default), shaded with pencil strokes, or outlines.'),
+});
+
+/** The chart as the app's automation takes it. */
+const chartInput = (c) => ({
+  type: c.type, title: c.title, labels: c.labels, values: c.values, series: c.series, colors: c.colors,
+  showValues: c.show_values, countUp: c.count_up, prefix: c.prefix, suffix: c.suffix, max: c.max, roughness: c.roughness, fill: c.fill,
+});
 
 server.registerTool('add_scene', {
   title: 'Add a scene',
-  description: 'Append a scene to a project. Each scene gets its own part of the board (the camera moves to it and the board is cleared) and its items are hand-drawn one after another, laid out left to right. Content can be text, SVG, an image file or a picture from the built-in library — one item or a list.',
+  description: 'Append a scene to a project. Each scene gets its own part of the board (the camera moves to it and the board is cleared) and its items are hand-drawn one after another, laid out left to right. Content can be text, SVG, an image file, a video clip, a chart or a picture from the built-in library — one item or a list.',
   inputSchema: {
     project: z.string().describe('Project title, file name or path.'),
     content: z.union([item, z.array(item).min(1).max(6)]).describe('What the scene shows.'),
@@ -281,7 +341,9 @@ server.registerTool('add_scene', {
       items.push({ type: 'image', base64: media.base64, mime: media.mime, name: it.label ?? media.name });
     } else if (it.type === 'video') {
       const media = await readMedia(it.path, 'video');
-      items.push({ type: 'video', base64: media.base64, mime: media.mime, name: it.label ?? media.name, loop: it.loop });
+      items.push({ type: 'video', base64: media.base64, mime: media.mime, name: it.label ?? media.name, loop: it.loop, presenter: it.presenter });
+    } else if (it.type === 'chart') {
+      items.push({ type: 'chart', chart: chartInput(it.chart) });
     } else items.push(it);
   }
   return withProject(project, async (page) => {
@@ -290,6 +352,23 @@ server.registerTool('add_scene', {
     return text({ scene: r.name, id: r.id, items: r.elements, starts: +r.start.toFixed(2), ends: +r.end.toFixed(2), projectDuration: +total.toFixed(2) });
   });
 }));
+
+server.registerTool('add_chart', {
+  title: 'Add a chart scene',
+  description: 'Append a scene with a hand-drawn chart: the hand draws the axes, then the bars, line or slices, then the numbers. Bar and line charts can have several series. Narrate it with add_voiceover like any scene; check it with get_preview.',
+  inputSchema: {
+    project: z.string().describe('Project title, file name or path.'),
+    chart: chartSchema,
+    name: z.string().optional().describe('Scene name (default "Scene N").'),
+    draw_duration: z.number().positive().max(60).optional().describe('Seconds the chart takes to draw (default: 3 to 12, by how much there is).'),
+    hold_duration: z.number().min(0).max(60).optional().describe('Seconds the finished chart stays on screen.'),
+    transition: z.enum(['cut', 'fade', 'wipe']).optional().describe('How the scene starts (default fade, cut for the first).'),
+  },
+}, tool(async ({ project, chart, name, draw_duration, hold_duration, transition }) => withProject(project, async (page) => {
+  const r = await page.evaluate((o) => window.DrawFlow.addScene(o), { name, items: [{ type: 'chart', chart: chartInput(chart) }], drawDuration: draw_duration, holdDuration: hold_duration, transition });
+  const total = await page.evaluate(() => window.DrawFlow.project.duration);
+  return text({ scene: r.name, id: r.id, starts: +r.start.toFixed(2), ends: +r.end.toFixed(2), projectDuration: +total.toFixed(2) });
+})));
 
 server.registerTool('add_voiceover', {
   title: 'Add a voiceover to a scene',
@@ -301,12 +380,13 @@ server.registerTool('add_voiceover', {
     audio_path: z.string().optional().describe('…or a path to an audio file (WAV, MP3, M4A, OGG, FLAC, WebM).'),
     voice: z.string().optional().describe('Built-in voice for text (see list_voices; default af_heart).'),
     fit_drawing: z.boolean().default(true).describe('Retime the scene\'s drawing to the narration.'),
+    exact_word_timing: z.boolean().optional().describe('Time each subtitle word to when it is really said, heard offline by the built-in listening model (the first use downloads it, about 76 MB). Default: only when that model is already downloaded. Best with word-by-word subtitle styles.'),
   },
-}, job('voice', ({ scene }) => `the voiceover for scene ${scene}`, async ({ project, scene, text: words, audio_path, voice: voiceId, fit_drawing }) => {
+}, job('voice', ({ scene }) => `the voiceover for scene ${scene}`, async ({ project, scene, text: words, audio_path, voice: voiceId, fit_drawing, exact_word_timing }) => {
   if (!words && !audio_path) throw new Error('Give "text" to speak or an "audio_path".');
   const audio = audio_path ? await readMedia(audio_path, 'audio') : undefined;
   return withProject(project, async (page) => {
-    const r = await page.evaluate((o) => window.DrawFlow.addVoiceover(o), { scene, text: words, audio, voice: voiceId, fit: fit_drawing });
+    const r = await page.evaluate((o) => window.DrawFlow.addVoiceover(o), { scene, text: words, audio, voice: voiceId, fit: fit_drawing, exactWords: exact_word_timing });
     const total = await page.evaluate(() => window.DrawFlow.project.duration);
     return text({ scene: r.scene, voiceoverSeconds: r.duration, sceneStarts: +r.start.toFixed(2), sceneEnds: +r.end.toFixed(2), projectDuration: +total.toFixed(2) });
   });
@@ -332,6 +412,49 @@ server.registerTool('add_motion_path', {
   return text(r);
 })));
 
+server.registerTool('set_presenter', {
+  title: 'Place a presenter and choose its moves',
+  description: 'For a talking head (a video item added with presenter true, or any picture or clip, which then becomes one): choose its corner and size, the moments it grows to fill the screen (and then shrinks back to its corner), and whether it slides to the other side while something is drawn under it. The reply lists when it will move aside. Check moments with get_preview at a time.',
+  inputSchema: {
+    project: z.string().describe('Project title, file name or path.'),
+    scene: z.string().optional().describe('Scene name, id or number (1 = first).'),
+    item: z.number().int().min(1).default(1).describe('Which item of the scene, in drawing order (1 = first).'),
+    element: z.string().optional().describe('Instead of scene and item: the element id or label, e.g. "Avatar" for an avatar (avatars belong to no scene).'),
+    corner: z.enum(['top-left', 'top-right', 'bottom-left', 'bottom-right']).optional().describe('Move it to this corner (default: where it is; bottom-right for a new presenter).'),
+    size: z.number().min(0.05).max(0.9).optional().describe('Its size in the corner as a share of the video height (default 0.3 for a new presenter).'),
+    full_screen: z.array(z.tuple([z.number().min(0), z.number().min(0)])).max(100).optional().describe('[start, end] times in seconds of the whole video when it fills the screen, e.g. [[0, 6], [40, 52]] for the intro and a later aside. It grows over 0.7 s from each start and goes back from each end. Empty list: never. Leave out to keep the current ones.'),
+    dodge: z.boolean().optional().describe('Slide to the other side while something is drawn where it would cover it, then come back.'),
+  },
+}, tool(async ({ project, scene, item, element, corner, size, full_screen, dodge }) => withProject(project, async (page) => {
+  if (!scene && !element) throw new Error('Say which item: scene (and item), or element.');
+  const r = await page.evaluate((o) => window.DrawFlow.setPresenter(o), { element, scene, item, corner, size, fullScreen: full_screen, dodge });
+  return text(r);
+})));
+
+server.registerTool('add_avatar', {
+  title: 'Add a talking avatar',
+  description: 'Add a cartoon presenter (head and shoulders, in a circle) pinned in a corner from the start of the video and through every scene. Its mouth moves with the loudness of the Voice lane (add a voiceover with add_voiceover) and it blinks by itself. It can fill the screen at chosen moments and slide aside while something is drawn under it, like set_presenter. Check a moment with get_preview at a time while the voice speaks.',
+  inputSchema: {
+    project: z.string().describe('Project title, file name or path.'),
+    hair: z.enum(['short', 'long', 'curly', 'bun', 'none']).default('short'),
+    skin: z.string().optional().describe('Skin colour, such as #f1c27d.'),
+    hair_color: z.string().optional().describe('Hair colour, such as #2b1d14.'),
+    shirt: z.string().optional().describe('Shirt colour, such as #3a7bd5.'),
+    backdrop: z.string().optional().describe('Colour of the circle behind it, or "none".'),
+    glasses: z.boolean().optional(),
+    lane: z.enum(['voice', 'sfx', 'music']).optional().describe('The lane whose loudness moves the mouth (default voice).'),
+    corner: z.enum(['top-left', 'top-right', 'bottom-left', 'bottom-right']).default('bottom-right'),
+    size: z.number().min(0.05).max(0.9).optional().describe('Its size as a share of the video height (default 0.3).'),
+    full_screen: z.array(z.tuple([z.number().min(0), z.number().min(0)])).max(100).optional().describe('[start, end] times in seconds when it grows to fill the screen.'),
+    dodge: z.boolean().optional().describe('Slide to the other side while something is drawn under it.'),
+  },
+}, tool(async ({ project, hair, skin, hair_color, shirt, backdrop, glasses, lane, corner, size, full_screen, dodge }) => withProject(project, async (page) => {
+  const o = { hair, skin, hairColor: hair_color, shirt, backdrop, glasses, lane, corner, size, fullScreen: full_screen, dodge };
+  for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
+  const r = await page.evaluate((o) => window.DrawFlow.addAvatar(o), o);
+  return text({ ...r, ...(r.hasVoice ? {} : { note: 'There is no voice yet: add one with add_voiceover and the mouth will move with it.' }) });
+})));
+
 server.registerTool('set_subtitles', {
   title: 'Set the subtitles',
   description: 'Turn subtitles on or off and choose how they look. They come from the voiceover text, timed to the voice, or from import_subtitles. They show in get_preview and in the rendered video; check one with get_preview.',
@@ -343,11 +466,29 @@ server.registerTool('set_subtitles', {
     position: z.enum(['top', 'middle', 'bottom']).optional().describe('Default bottom.'),
     color: z.string().optional().describe('Text colour, such as #ffffff.'),
     box: z.boolean().optional().describe('Dark band behind the words (default true); false uses an outline instead.'),
+    style: z.enum(['plain', 'highlight', 'pop', 'karaoke', 'typewriter']).optional().describe('plain: whole lines (default). Word by word: highlight puts the word being said on a band of the accent colour; pop fades words in and pops each as it is said; karaoke sweeps the accent across each word; typewriter shows each word as it is said.'),
+    accent: z.string().optional().describe('Accent colour for the word being said and key words (default #ffd60a).'),
+    words_at_a_time: z.number().int().min(0).max(12).optional().describe('Words on screen at once: 0 the whole line (default); 2 to 4 suits Shorts and TikTok. Word-by-word styles only.'),
+    safe_area: z.boolean().optional().describe('On a vertical video, keep the words above the buttons Shorts, TikTok and Reels lay over the bottom.'),
   },
-}, tool(async ({ project, ...change }) => withProject(project, async (page) => {
+}, tool(async ({ project, words_at_a_time, safe_area, ...rest }) => withProject(project, async (page) => {
+  const change = { ...rest, group: words_at_a_time, safeArea: safe_area };
   const look = await page.evaluate((c) => { const { cues: _, ...rest } = window.DrawFlow.setSubtitles(c); return rest; }, change);
   const lines = await page.evaluate(() => window.DrawFlow.describe().subtitles.lines);
   return text({ ...look, lines, ...(lines ? {} : { note: 'No subtitles yet: add a voiceover with text, or use import_subtitles.' }) });
+})));
+
+server.registerTool('mark_key_words', {
+  title: 'Mark key words in the subtitles',
+  description: 'Make words or short phrases key words: in a word-by-word caption style (set_subtitles style) they spring bigger in the accent colour as they are said. Matching ignores case and punctuation; a phrase matches its words in a row. Pass on false to make them plain again.',
+  inputSchema: {
+    project: z.string().describe('Project title, file name or path.'),
+    words: z.array(z.string().min(1)).min(1).max(100).describe('Words or phrases as they are spoken, e.g. ["10 minutes", "focus"].'),
+    on: z.boolean().default(true).describe('true to mark them, false to unmark.'),
+  },
+}, tool(async ({ project, words, on }) => withProject(project, async (page) => {
+  const found = await page.evaluate((o) => window.DrawFlow.emphasizeWords(o.words, o.on), { words, on });
+  return text({ marked: found, ...(found ? {} : { note: 'No subtitle words matched. Subtitles come from voiceover text or import_subtitles.' }) });
 })));
 
 server.registerTool('set_background', {

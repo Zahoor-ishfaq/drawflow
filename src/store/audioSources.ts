@@ -40,6 +40,14 @@ export function useAudioSource(id: string | null | undefined): AudioSource | und
   );
 }
 
+/** The loaded sources as a whole: a new value whenever one is added or removed. */
+export function useAudioSources(): ReadonlyMap<string, AudioSource> {
+  return useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => { listeners.delete(cb); }; },
+    () => sources,
+  );
+}
+
 let ctx: AudioContext | null = null;
 export function audioContext(): AudioContext {
   if (!ctx) ctx = new AudioContext();

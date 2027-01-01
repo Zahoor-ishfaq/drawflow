@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { redo, undo, useStore } from '../../store/useStore';
 import { useUiStore } from '../../store/uiStore';
 import { emitShortcut } from '../../hooks/useKeyboardShortcuts';
@@ -10,57 +12,58 @@ import type { DrawStyle, EmphasisKind, ExitKind } from '../../types';
 
 interface Command { id: string; label: string; group: string; keys?: string; run: () => void; when?: () => boolean }
 
-function commands(): Command[] {
+function commands(t: TFunction): Command[] {
   const s = useStore.getState();
   const ui = useUiStore.getState();
   const ids = s.selectedIds;
   const hasSel = () => useStore.getState().selectedIds.length > 0;
-  const styles: { v: DrawStyle; l: string }[] = [
-    { v: 'draw', l: 'Hand draws it' }, { v: 'slide', l: 'Slide in' }, { v: 'wipe', l: 'Wipe in' }, { v: 'fade', l: 'Fade in' },
-    { v: 'scale', l: 'Scale in' }, { v: 'pop', l: 'Pop' }, { v: 'bounce', l: 'Bounce in' }, { v: 'appear', l: 'Appear' },
-  ];
-  const emph: { v: EmphasisKind; l: string }[] = [{ v: 'pulse', l: 'Pulse' }, { v: 'shake', l: 'Shake' }, { v: 'bounce', l: 'Bounce' }, { v: 'spin', l: 'Spin' }, { v: 'grow', l: 'Grow' }, { v: 'highlight', l: 'Highlight' }];
-  const exits: { v: ExitKind; l: string }[] = [{ v: 'fade', l: 'Fade out' }, { v: 'slide', l: 'Slide out' }, { v: 'wipe', l: 'Wipe out' }, { v: 'shrink', l: 'Shrink away' }, { v: 'erase', l: 'Erase' }, { v: 'reverseDraw', l: 'Reverse draw' }];
+  const styles = (['draw', 'slide', 'wipe', 'fade', 'scale', 'pop', 'bounce', 'appear'] as const satisfies readonly DrawStyle[])
+    .map((v) => ({ v, l: t(`anim.entrances.${v}`) }));
+  const emph = (['pulse', 'shake', 'bounce', 'spin', 'grow', 'highlight'] as const satisfies readonly EmphasisKind[])
+    .map((v) => ({ v, l: t(`anim.emph.${v}`) }));
+  const exits = (['fade', 'slide', 'wipe', 'shrink', 'erase', 'reverseDraw'] as const satisfies readonly ExitKind[])
+    .map((v) => ({ v, l: t(`anim.exits.${v}`) }));
+  const G = (k: 'playback' | 'project' | 'edit' | 'entrance' | 'emphasis' | 'exit' | 'scenes' | 'view' | 'help' | 'paper' | 'hand') => t(`cmd.groups.${k}`);
   return [
-    { id: 'play', group: 'Playback', label: s.isPlaying ? 'Pause' : 'Play', keys: 'Space', run: () => (useStore.getState().isPlaying ? s.pause() : s.play()) },
-    { id: 'preview', group: 'Playback', label: 'Preview from the start', run: () => { s.setTime(0); s.play(); } },
-    { id: 'fullscreen', group: 'Playback', label: 'Full-screen preview', keys: 'Shift+F', run: () => ui.set({ fullscreenPreview: true }) },
-    { id: 'marker', group: 'Playback', label: 'Add marker at playhead', keys: 'M', run: () => s.addMarker(useStore.getState().currentTime) },
-    { id: 'export', group: 'Project', label: 'Export video…', keys: 'Ctrl+E', run: () => emitShortcut('open-export') },
-    { id: 'projects', group: 'Project', label: 'Projects, templates & history…', keys: 'Ctrl+O', run: () => emitShortcut('open-projects') },
-    { id: 'templates', group: 'Project', label: 'New from template…', run: () => emitShortcut('open-templates') },
-    { id: 'versions', group: 'Project', label: 'Version history…', keys: 'Ctrl+S', run: () => emitShortcut('open-versions') },
-    { id: 'save', group: 'Project', label: 'Save checkpoint now', run: () => void saveNow() },
-    { id: 'undo', group: 'Edit', label: 'Undo', keys: 'Ctrl+Z', run: undo },
-    { id: 'redo', group: 'Edit', label: 'Redo', keys: 'Ctrl+Shift+Z', run: redo },
-    { id: 'selectAll', group: 'Edit', label: 'Select all', keys: 'Ctrl+A', run: () => s.selectAll() },
-    { id: 'duplicate', group: 'Edit', label: 'Duplicate selection', keys: 'Ctrl+D', run: () => s.duplicateElements(useStore.getState().selectedIds), when: hasSel },
-    { id: 'delete', group: 'Edit', label: 'Delete selection', keys: 'Del', run: () => s.removeElements(useStore.getState().selectedIds), when: hasSel },
-    { id: 'group', group: 'Edit', label: 'Group selection', keys: 'Ctrl+G', run: () => s.group(useStore.getState().selectedIds), when: () => useStore.getState().selectedIds.length > 1 },
-    { id: 'lock', group: 'Edit', label: 'Lock / unlock selection', keys: 'Ctrl+L', run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ locked: !el.locked })), when: hasSel },
-    { id: 'hide', group: 'Edit', label: 'Hide / show selection', keys: 'Ctrl+Shift+H', run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ hidden: !el.hidden })), when: hasSel },
-    { id: 'together', group: 'Edit', label: 'Draw selection together with previous', run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ withPrevious: !el.withPrevious })), when: hasSel },
-    ...styles.map((st) => ({ id: `style-${st.v}`, group: 'Entrance (selection)', label: st.l, run: () => s.updateElements(useStore.getState().selectedIds, { style: st.v }), when: hasSel })),
-    ...emph.map((e) => ({ id: `emph-${e.v}`, group: 'Emphasis (selection)', label: e.l, run: () => s.updateElements(useStore.getState().selectedIds, { emphasis: { kind: e.v, duration: 0.8, delay: 0.2, repeat: 2 } }), when: hasSel })),
-    { id: 'emph-none', group: 'Emphasis (selection)', label: 'No emphasis', run: () => s.updateElements(useStore.getState().selectedIds, { emphasis: null }), when: hasSel },
-    ...exits.map((e) => ({ id: `exit-${e.v}`, group: 'Exit (selection)', label: e.l, run: () => s.updateElements(useStore.getState().selectedIds, { exit: { kind: e.v, duration: 0.8, delay: 0, direction: 'right' } }), when: hasSel })),
-    { id: 'exit-none', group: 'Exit (selection)', label: 'Stays on the board', run: () => s.updateElements(useStore.getState().selectedIds, { exit: null }), when: hasSel },
-    { id: 'scene-add', group: 'Scenes', label: 'Add scene', run: () => { s.addScene(); } },
-    { id: 'zoom-fit', group: 'View', label: 'Fit everything', keys: 'Ctrl+0', run: () => emitShortcut('zoom-fit') },
-    { id: 'zoom-sel', group: 'View', label: 'Frame the selection', keys: 'F', run: () => emitShortcut('zoom-selection') },
-    { id: 'camera', group: 'View', label: s.cameraView ? 'Edit view' : 'Camera view', run: () => s.setCameraView(!useStore.getState().cameraView) },
-    { id: 'rulers', group: 'View', label: `${ui.showRulers ? 'Hide' : 'Show'} rulers`, keys: 'Ctrl+R', run: () => ui.set({ showRulers: !useUiStore.getState().showRulers }) },
-    { id: 'snap', group: 'View', label: `${ui.snapToGrid ? 'Disable' : 'Enable'} snap to grid`, keys: "Ctrl+'", run: () => ui.set({ snapToGrid: !useUiStore.getState().snapToGrid }) },
-    { id: 'guides', group: 'View', label: `${ui.showGuides ? 'Disable' : 'Enable'} smart guides`, run: () => ui.set({ showGuides: !useUiStore.getState().showGuides }) },
-    { id: 'stats', group: 'View', label: `${ui.showStats ? 'Hide' : 'Show'} performance stats`, run: () => ui.set({ showStats: !useUiStore.getState().showStats }) },
-    { id: 'lowq', group: 'View', label: `${ui.lowQualityPreview ? 'Disable' : 'Enable'} low-quality preview`, run: () => ui.set({ lowQualityPreview: !useUiStore.getState().lowQualityPreview }) },
-    { id: 'theme-light', group: 'View', label: 'Theme: light', run: () => ui.set({ theme: 'light' }) },
-    { id: 'theme-dark', group: 'View', label: 'Theme: dark', run: () => ui.set({ theme: 'dark' }) },
-    { id: 'theme-system', group: 'View', label: 'Theme: follow system', run: () => ui.set({ theme: 'system' }) },
-    { id: 'shortcuts', group: 'Help', label: 'Keyboard shortcuts', keys: '?', run: () => emitShortcut('shortcuts-help') },
-    ...PAPERS.map((p) => ({ id: `paper-${p.id}`, group: 'Paper', label: `Paper: ${p.label}`, run: () => s.updateProject({ paper: p.id, background: p.color }) })),
-    ...allHands(s.project).map((h) => ({ id: `hand-${h.id}`, group: 'Hand', label: `Hand: ${h.label}`, run: () => s.updateProject({ hand: h.id }) })),
-    { id: 'hand-none', group: 'Hand', label: 'Hand: none', run: () => s.updateProject({ hand: 'none' }) },
+    { id: 'play', group: G('playback'), label: s.isPlaying ? t('transport.pause') : t('transport.play'), keys: 'Space', run: () => (useStore.getState().isPlaying ? s.pause() : s.play()) },
+    { id: 'preview', group: G('playback'), label: t('cmd.preview'), run: () => { s.setTime(0); s.play(); } },
+    { id: 'fullscreen', group: G('playback'), label: t('cmd.fullscreen'), keys: 'Shift+F', run: () => ui.set({ fullscreenPreview: true }) },
+    { id: 'marker', group: G('playback'), label: t('cmd.marker'), keys: 'M', run: () => s.addMarker(useStore.getState().currentTime) },
+    { id: 'export', group: G('project'), label: t('cmd.export'), keys: 'Ctrl+E', run: () => emitShortcut('open-export') },
+    { id: 'projects', group: G('project'), label: t('cmd.projects'), keys: 'Ctrl+O', run: () => emitShortcut('open-projects') },
+    { id: 'templates', group: G('project'), label: t('cmd.templates'), run: () => emitShortcut('open-templates') },
+    { id: 'versions', group: G('project'), label: t('cmd.versions'), keys: 'Ctrl+S', run: () => emitShortcut('open-versions') },
+    { id: 'save', group: G('project'), label: t('cmd.save'), run: () => void saveNow() },
+    { id: 'undo', group: G('edit'), label: t('cmd.undo'), keys: 'Ctrl+Z', run: undo },
+    { id: 'redo', group: G('edit'), label: t('cmd.redo'), keys: 'Ctrl+Shift+Z', run: redo },
+    { id: 'selectAll', group: G('edit'), label: t('cmd.selectAll'), keys: 'Ctrl+A', run: () => s.selectAll() },
+    { id: 'duplicate', group: G('edit'), label: t('cmd.duplicate'), keys: 'Ctrl+D', run: () => s.duplicateElements(useStore.getState().selectedIds), when: hasSel },
+    { id: 'delete', group: G('edit'), label: t('cmd.delete'), keys: 'Del', run: () => s.removeElements(useStore.getState().selectedIds), when: hasSel },
+    { id: 'group', group: G('edit'), label: t('cmd.group'), keys: 'Ctrl+G', run: () => s.group(useStore.getState().selectedIds), when: () => useStore.getState().selectedIds.length > 1 },
+    { id: 'lock', group: G('edit'), label: t('cmd.lock'), keys: 'Ctrl+L', run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ locked: !el.locked })), when: hasSel },
+    { id: 'hide', group: G('edit'), label: t('cmd.hide'), keys: 'Ctrl+Shift+H', run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ hidden: !el.hidden })), when: hasSel },
+    { id: 'together', group: G('edit'), label: t('cmd.together'), run: () => s.updateElements(useStore.getState().selectedIds, (el) => ({ withPrevious: !el.withPrevious })), when: hasSel },
+    ...styles.map((st) => ({ id: `style-${st.v}`, group: G('entrance'), label: st.l, run: () => s.updateElements(useStore.getState().selectedIds, { style: st.v }), when: hasSel })),
+    ...emph.map((e) => ({ id: `emph-${e.v}`, group: G('emphasis'), label: e.l, run: () => s.updateElements(useStore.getState().selectedIds, { emphasis: { kind: e.v, duration: 0.8, delay: 0.2, repeat: 2 } }), when: hasSel })),
+    { id: 'emph-none', group: G('emphasis'), label: t('anim.emph.none'), run: () => s.updateElements(useStore.getState().selectedIds, { emphasis: null }), when: hasSel },
+    ...exits.map((e) => ({ id: `exit-${e.v}`, group: G('exit'), label: e.l, run: () => s.updateElements(useStore.getState().selectedIds, { exit: { kind: e.v, duration: 0.8, delay: 0, direction: 'right' } }), when: hasSel })),
+    { id: 'exit-none', group: G('exit'), label: t('anim.exits.none'), run: () => s.updateElements(useStore.getState().selectedIds, { exit: null }), when: hasSel },
+    { id: 'scene-add', group: G('scenes'), label: t('cmd.addScene'), run: () => { s.addScene(); } },
+    { id: 'zoom-fit', group: G('view'), label: t('cmd.fit'), keys: 'Ctrl+0', run: () => emitShortcut('zoom-fit') },
+    { id: 'zoom-sel', group: G('view'), label: t('cmd.frameSel'), keys: 'F', run: () => emitShortcut('zoom-selection') },
+    { id: 'camera', group: G('view'), label: s.cameraView ? t('cmd.editView') : t('cmd.cameraView'), run: () => s.setCameraView(!useStore.getState().cameraView) },
+    { id: 'rulers', group: G('view'), label: ui.showRulers ? t('cmd.rulersHide') : t('cmd.rulersShow'), keys: 'Ctrl+R', run: () => ui.set({ showRulers: !useUiStore.getState().showRulers }) },
+    { id: 'snap', group: G('view'), label: ui.snapToGrid ? t('cmd.snapOff') : t('cmd.snapOn'), keys: "Ctrl+'", run: () => ui.set({ snapToGrid: !useUiStore.getState().snapToGrid }) },
+    { id: 'guides', group: G('view'), label: ui.showGuides ? t('cmd.guidesOff') : t('cmd.guidesOn'), run: () => ui.set({ showGuides: !useUiStore.getState().showGuides }) },
+    { id: 'stats', group: G('view'), label: ui.showStats ? t('cmd.statsHide') : t('cmd.statsShow'), run: () => ui.set({ showStats: !useUiStore.getState().showStats }) },
+    { id: 'lowq', group: G('view'), label: ui.lowQualityPreview ? t('cmd.lowqOff') : t('cmd.lowqOn'), run: () => ui.set({ lowQualityPreview: !useUiStore.getState().lowQualityPreview }) },
+    { id: 'theme-light', group: G('view'), label: t('cmd.themeLight'), run: () => ui.set({ theme: 'light' }) },
+    { id: 'theme-dark', group: G('view'), label: t('cmd.themeDark'), run: () => ui.set({ theme: 'dark' }) },
+    { id: 'theme-system', group: G('view'), label: t('cmd.themeSystem'), run: () => ui.set({ theme: 'system' }) },
+    { id: 'shortcuts', group: G('help'), label: t('cmd.shortcuts'), keys: '?', run: () => emitShortcut('shortcuts-help') },
+    ...PAPERS.map((p) => ({ id: `paper-${p.id}`, group: G('paper'), label: t('cmd.paper', { name: t(`lib.papers.${p.id}` as 'lib.papers.plain', { defaultValue: p.label }) }), run: () => s.updateProject({ paper: p.id, background: p.color }) })),
+    ...allHands(s.project).map((h) => ({ id: `hand-${h.id}`, group: G('hand'), label: t('cmd.hand', { name: h.label }), run: () => s.updateProject({ hand: h.id }) })),
+    { id: 'hand-none', group: G('hand'), label: t('cmd.handNone'), run: () => s.updateProject({ hand: 'none' }) },
   ].filter((c) => !c.when || c.when() || ids.length > 0);
 }
 
@@ -68,7 +71,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
-  const all = useMemo(() => commands(), []);
+  const { t } = useTranslation();
+  const all = useMemo(() => commands(t), [t]);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const results = all.filter((c) => words.every((w) => `${c.group} ${c.label} ${c.keys ?? ''}`.toLowerCase().includes(w))).slice(0, 40);
 
@@ -87,7 +91,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           <input
             autoFocus
             className="h-12 flex-1 bg-transparent text-[14px] text-t1 outline-none placeholder:text-t3"
-            placeholder="Type a command…"
+            placeholder={t('cmd.placeholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -99,7 +103,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-1.5">
-          {results.length === 0 && <div className="p-3 text-[12.5px] text-t3">No matching command.</div>}
+          {results.length === 0 && <div className="p-3 text-[12.5px] text-t3">{t('cmd.none')}</div>}
           {results.map((c, i) => (
             <button
               key={c.id}

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, Package, Pencil, Star, Trash2, Upload } from 'lucide-react';
 import { useGallery, type GalleryItem } from '../../lib/gallery';
 import { addGalleryItem } from '../../lib/addElements';
@@ -16,6 +17,7 @@ export function svgThumb(svgText: string): string {
 export function StarButton({ id, className = '' }: { id: string; className?: string }) {
   const prefs = useAssetPrefs();
   const on = prefs.favorites.includes(id);
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -23,8 +25,8 @@ export function StarButton({ id, className = '' }: { id: string; className?: str
         'absolute top-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-panel/90 shadow ' +
         (on ? 'text-[#f59e0b] opacity-100' : 'text-t3 opacity-0 group-hover:opacity-100 hover:text-[#f59e0b]') + ' ' + className
       }
-      title={on ? 'Remove from favourites' : 'Add to favourites'}
-      aria-label={on ? 'Remove from favourites' : 'Add to favourites'}
+      title={on ? t('lib.up.unfave') : t('lib.up.fave')}
+      aria-label={on ? t('lib.up.unfave') : t('lib.up.fave')}
       onClick={(e) => { e.stopPropagation(); toggleFavorite(id); }}
     >
       <Star size={11} fill={on ? 'currentColor' : 'none'} />
@@ -36,12 +38,13 @@ export function StarButton({ id, className = '' }: { id: string; className?: str
 function ItemEditor({ item, onSave, onClose }: { item: GalleryItem; onSave: (patch: Partial<GalleryItem>) => void; onClose: () => void }) {
   const [name, setName] = useState(item.name);
   const [tags, setTags] = useState((item.tags ?? []).join(', '));
+  const { t } = useTranslation();
   return (
     <div className="col-span-3 flex flex-col gap-1.5 rounded-xl border border-line bg-panel2 p-2">
-      <input className="df-input !h-7 text-[12px]" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoFocus />
-      <input className="df-input !h-7 text-[12px]" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags, comma separated" />
+      <input className="df-input !h-7 text-[12px]" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('lib.up.name')} autoFocus />
+      <input className="df-input !h-7 text-[12px]" value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t('lib.up.tags')} />
       <div className="flex justify-end gap-1">
-        <button type="button" className="h-6 rounded-full px-2.5 text-[11.5px] text-t2 hover:bg-hov" onClick={onClose}>Cancel</button>
+        <button type="button" className="h-6 rounded-full px-2.5 text-[11.5px] text-t2 hover:bg-hov" onClick={onClose}>{t('common.cancel')}</button>
         <button
           type="button"
           className="h-6 rounded-full bg-accent px-2.5 text-[11.5px] font-medium text-white"
@@ -57,11 +60,12 @@ function ItemEditor({ item, onSave, onClose }: { item: GalleryItem; onSave: (pat
 /** One upload tile (also used by search results). */
 export function UploadTile({ item, onUse, onEdit }: { item: GalleryItem; onUse: () => void; onEdit?: () => void }) {
   const gallery = useGallery();
+  const { t } = useTranslation();
   return (
     <div className="group relative">
       <button
         type="button"
-        title={`Add "${item.name}"${item.tags?.length ? ` · ${item.tags.join(', ')}` : ''}`}
+        title={`${t('lib.up.addItem', { name: item.name })}${item.tags?.length ? ` · ${item.tags.join(', ')}` : ''}`}
         className="df-ui-anim flex h-[72px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-panel2 transition-colors hover:border-accent"
         onClick={onUse}
       >
@@ -75,12 +79,12 @@ export function UploadTile({ item, onUse, onEdit }: { item: GalleryItem; onUse: 
       <StarButton id={item.id} />
       <span className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100">
         {onEdit && (
-          <IconButton label={`Rename or tag "${item.name}"`} className="!h-6 !w-6 rounded-full bg-panel/90 shadow" onClick={onEdit}>
+          <IconButton label={t('lib.up.edit', { name: item.name })} className="!h-6 !w-6 rounded-full bg-panel/90 shadow" onClick={onEdit}>
             <Pencil size={11} />
           </IconButton>
         )}
         <IconButton
-          label={`Delete "${item.name}" from uploads`}
+          label={t('lib.up.delete', { name: item.name })}
           className="!h-6 !w-6 rounded-full bg-panel/90 shadow hover:!bg-red-50 hover:!text-red-500"
           onClick={() => { forgetAsset(item.id); void gallery.remove(item.id); }}
         >
@@ -95,6 +99,7 @@ export function UploadTile({ item, onUse, onEdit }: { item: GalleryItem; onUse: 
 /** My uploads: pictures, PDFs and asset packs the user brought in. */
 export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
   const gallery = useGallery();
+  const { t } = useTranslation();
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -104,17 +109,17 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setError(null);
-    setBusy('Importing…');
+    setBusy(t('lib.up.importing'));
     try {
       for (const file of Array.from(files)) {
         if (isZipFile(file)) {
-          const items = await importAssetPack(file, (d, t) => setBusy(`Importing pack… ${d}/${t}`));
+          const items = await importAssetPack(file, (d, n) => setBusy(t('lib.up.importingPack', { done: d, total: n })));
           for (const it of items) await gallery.add(it);
-          if (items.length === 0) throw new Error(`No pictures found in "${file.name}".`);
+          if (items.length === 0) throw new Error(t('lib.up.noPictures', { file: file.name }));
           continue;
         }
         if (isPdfFile(file)) {
-          const items = await importPdf(file, (d, t) => setBusy(`Reading PDF… page ${d}/${t}`));
+          const items = await importPdf(file, (d, n) => setBusy(t('lib.up.readingPdf', { done: d, total: n })));
           for (const it of items) await gallery.add(it);
           if (items.length === 1) await addGalleryItem(items[0]);
           continue;
@@ -128,7 +133,7 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
           const img = await loadRasterImage(file);
           item = { id: crypto.randomUUID(), name: file.name.replace(/\.[^.]+$/, ''), kind: 'image', data: img.src, width: img.width, height: img.height, addedAt: Date.now() };
         } else if (isVideoFile(file)) {
-          setBusy(`Reading ${file.name}…`);
+          setBusy(t('lib.up.reading', { file: file.name }));
           const v = await loadVideoFile(file);
           item = {
             id: crypto.randomUUID(), name: file.name.replace(/\.[^.]+$/, ''), kind: 'video', data: v.src, poster: v.poster,
@@ -143,7 +148,7 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
       }
       onAdded?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not import this file.');
+      setError(e instanceof Error ? e.message : t('lib.up.importFailed'));
     } finally {
       setBusy(null);
     }
@@ -156,13 +161,13 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
       noteUsed(item.id);
       onAdded?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add this picture.');
+      setError(e instanceof Error ? e.message : t('lib.up.addFailed'));
     }
   };
 
   const exportPack = async () => {
     if (gallery.items.length === 0) return;
-    setBusy('Packing…');
+    setBusy(t('lib.up.packing'));
     try {
       const blob = await exportAssetPack(gallery.items, 'my-drawflow-assets');
       const url = URL.createObjectURL(blob);
@@ -188,18 +193,18 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
         onDrop={(e) => { e.preventDefault(); setDragOver(false); void handleFiles(e.dataTransfer.files); }}
       >
         <Upload size={16} />
-        {busy ?? 'Upload pictures or videos (PNG, JPG, SVG, MP4, PDF…)'}
+        {busy ?? t('lib.up.drop')}
         <input type="file" accept="image/*,video/*,.svg,.pdf,.zip,.mp4,.m4v,.mov,.webm" multiple className="hidden" onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }} />
       </label>
       <div className="flex items-center gap-1">
-        <button type="button" className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] text-t2 hover:bg-hov hover:text-t1" title="Import an asset pack (.zip of pictures, optional manifest.json)" onClick={() => packRef.current?.click()}>
-          <Package size={11} /> Import pack
+        <button type="button" className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] text-t2 hover:bg-hov hover:text-t1" title={t('lib.up.importPackHint')} onClick={() => packRef.current?.click()}>
+          <Package size={11} /> {t('lib.up.importPack')}
         </button>
-        <button type="button" className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] text-t2 hover:bg-hov hover:text-t1 disabled:opacity-40" disabled={gallery.items.length === 0} title="Download every upload as a shareable pack" onClick={() => void exportPack()}>
-          <Download size={11} /> Export pack
+        <button type="button" className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] text-t2 hover:bg-hov hover:text-t1 disabled:opacity-40" disabled={gallery.items.length === 0} title={t('lib.up.exportPackHint')} onClick={() => void exportPack()}>
+          <Download size={11} /> {t('lib.up.exportPack')}
         </button>
         <span className="flex-1" />
-        <span className="text-[11px] text-t3">{gallery.items.length ? `${gallery.items.length} saved` : ''}</span>
+        <span className="text-[11px] text-t3">{gallery.items.length ? t('lib.up.saved', { count: gallery.items.length }) : ''}</span>
         <input ref={packRef} type="file" accept=".zip,application/zip" className="hidden" onChange={(e) => { void handleFiles(e.target.files); e.target.value = ''; }} />
       </div>
       {error && <div className="text-[12px] text-red-500">{error}</div>}
@@ -215,7 +220,7 @@ export function UploadsPanel({ onAdded }: { onAdded?: () => void }) {
         </div>
       ) : (
         <p className="text-[11.5px] leading-relaxed text-t3">
-          Pictures and videos you upload are kept here until you delete them. Drop a PDF to import its pages, or a .zip pack of pictures.
+          {t('lib.up.note')}
         </p>
       )}
     </div>

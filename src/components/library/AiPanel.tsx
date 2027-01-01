@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, Circle, Image as ImageIcon, Loader2, Play, RotateCcw, Settings, Sparkles, Square, Upload, Wand2 } from 'lucide-react';
 import { useAiSettings, imageReady, textReady, PROVIDER_LABELS, type ImageProvider } from '../../lib/ai/settings';
 import { plan, type Proposal } from '../../lib/ai/planner';
@@ -52,6 +53,7 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [picture, setPicture] = useState<string | null>(null);
   const [picked, setPicked] = useState<Record<string, number>>({});
+  const { t } = useTranslation();
 
   const run = async () => {
     if (!prompt.trim() || busy) return;
@@ -89,29 +91,29 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
     <div className="flex flex-col gap-3">
       <textarea
         className="df-input min-h-[72px] resize-y"
-        placeholder={asPicture ? 'Describe the picture to generate…' : 'What should go on the board? e.g. "a lightbulb with a plant growing out of it", or "a 3-part scene about saving money"'}
+        placeholder={asPicture ? t('ai.create.describePicture') : t('ai.create.whatOnBoard')}
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void run(); }}
       />
       <label className="flex items-center gap-2 text-[12px] text-t2">
         <input type="checkbox" className="accent-[#0d9d97]" checked={asPicture} onChange={(e) => setAsPicture(e.target.checked)} />
-        Generate a picture instead
+        {t('ai.create.asPicture')}
       </label>
       {asPicture && (
         <p className="-mt-1.5 pl-6 text-[10.5px] text-t3">
-          {imageReady(s) ? `Pictures via ${IMAGE_NAMES[s.imageProvider]} · ${s.imageModel[s.imageProvider]} (set under “Pictures” in AI settings)` : 'Pictures need a Gemini or OpenAI key with an image model — see “Pictures” in AI settings'}
+          {imageReady(s) ? t('ai.create.picturesVia', { provider: IMAGE_NAMES[s.imageProvider], model: s.imageModel[s.imageProvider] }) : t('ai.create.picturesNeed')}
         </p>
       )}
       <Button variant="primary" className="justify-center" onClick={() => void run()} disabled={busy || !prompt.trim() || (asPicture ? !canImage : !ready)}>
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-        {busy ? 'Thinking…' : asPicture ? 'Generate picture' : 'Create elements'}
+        {busy ? t('ai.create.thinking') : asPicture ? t('ai.create.generatePicture') : t('ai.create.createElements')}
       </Button>
       {!ready && !asPicture && (
-        <p className="text-[11.5px] text-t3">Add an API key and pick a model in AI settings (gear above) — Groq and Gemini have free tiers.</p>
+        <p className="text-[11.5px] text-t3">{t('ai.create.needKey')}</p>
       )}
       {asPicture && !canImage && (
-        <p className="text-[11.5px] text-t3">Pictures need a Gemini or OpenAI key with an image model — set it in AI settings.</p>
+        <p className="text-[11.5px] text-t3">{t('ai.create.picturesNeedSet')}</p>
       )}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 p-2 text-[12px] text-red-600">{error}</div>}
 
@@ -122,11 +124,11 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
             <Button variant="secondary" className="justify-center" onClick={async () => {
               const img = await loadRasterImage(await (await fetch(picture)).blob());
               addImageElement(img, prompt.slice(0, 24)); onAdded?.();
-            }}>Add as picture</Button>
+            }}>{t('ai.create.addPicture')}</Button>
             <Button variant="secondary" className="justify-center" onClick={async () => {
               const sk = await sketchFromImage(picture, { detail: 1.0, lines: 0.45 });
               addSketchElement(sk, prompt.slice(0, 24)); onAdded?.();
-            }}>Make it drawable</Button>
+            }}>{t('ai.create.drawable')}</Button>
           </div>
         </div>
       )}
@@ -134,8 +136,8 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
       {proposals.length > 0 && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">Suggested elements</span>
-            <Button variant="secondary" onClick={() => void addAll()}>Add all</Button>
+            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">{t('ai.create.suggested')}</span>
+            <Button variant="secondary" onClick={() => void addAll()}>{t('ai.create.addAll')}</Button>
           </div>
           {proposals.map((p) => (
             <div key={p.id} className="flex items-center gap-2 rounded-xl border border-line bg-panel2 p-2">
@@ -147,9 +149,9 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
                 {p.kind === 'library' && <img src={p.options[picked[p.id] ?? 0].src} alt="" className="h-12 w-12 object-contain" />}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] font-medium">{p.kind === 'text' ? 'Text' : p.label}</div>
+                <div className="truncate text-[12.5px] font-medium">{p.kind === 'text' ? t('ai.create.text') : p.label}</div>
                 <div className="text-[10.5px] text-t3">
-                  {p.kind === 'text' ? `${p.size} text` : p.kind === 'svg' ? 'drawn by the model' : `from the library · ${p.options.length} match${p.options.length > 1 ? 'es' : ''}`}
+                  {p.kind === 'text' ? t(`ai.create.sizeText.${p.size}`) : p.kind === 'svg' ? t('ai.create.drawnByModel') : t('ai.create.fromLibrary', { count: p.options.length })}
                 </div>
                 {p.kind === 'library' && p.options.length > 1 && (
                   <div className="mt-1 flex gap-1">
@@ -163,7 +165,7 @@ function CreateTab({ onAdded }: { onAdded?: () => void }) {
                   </div>
                 )}
               </div>
-              <Button variant="secondary" onClick={() => void addProposal(p)}>Add</Button>
+              <Button variant="secondary" onClick={() => void addProposal(p)}>{t('ai.create.add')}</Button>
             </div>
           ))}
         </div>
@@ -178,7 +180,8 @@ function PhotoTab({ onAdded }: { onAdded?: () => void }) {
   const s = useAiSettings();
   const gallery = useGallery();
   const [src, setSrc] = useState<string | null>(null);
-  const [name, setName] = useState('Photo');
+  const { t } = useTranslation();
+  const [name, setName] = useState(() => t('ai.photo.name'));
   const [style, setStyle] = useState<PhotoStyle>('doodle');
   const [detail, setDetail] = useState(1.0);
   const [lines, setLines] = useState(0.4);
@@ -190,7 +193,7 @@ function PhotoTab({ onAdded }: { onAdded?: () => void }) {
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
-    if (!isRasterFile(file)) { setError('Choose a PNG, JPG or WebP photo.'); return; }
+    if (!isRasterFile(file)) { setError(t('ai.photo.chooseType')); return; }
     setError(null);
     const img = await loadRasterImage(file);
     setSrc(img.src);
@@ -205,7 +208,7 @@ function PhotoTab({ onAdded }: { onAdded?: () => void }) {
     timer.current = window.setTimeout(async () => {
       setBusy(true);
       try { setSketch(await sketchFromImage(src, { detail, lines })); }
-      catch (e) { setError(e instanceof Error ? e.message : 'Could not sketch this photo.'); }
+      catch (e) { setError(e instanceof Error ? e.message : t('ai.photo.cantSketch')); }
       finally { setBusy(false); }
     }, 150);
     return () => window.clearTimeout(timer.current);
@@ -234,7 +237,7 @@ function PhotoTab({ onAdded }: { onAdded?: () => void }) {
     <div className="flex flex-col gap-3">
       <label className="flex h-16 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line text-[12.5px] text-t3 hover:border-accent hover:text-accent">
         <Upload size={15} />
-        {src ? 'Choose a different photo' : 'Choose a photo (PNG, JPG, WebP)'}
+        {src ? t('ai.photo.chooseOther') : t('ai.photo.choose')}
         <input type="file" accept="image/*" className="hidden" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
       {gallery.items.filter((g) => g.kind === 'image').length > 0 && !src && (
@@ -253,47 +256,47 @@ function PhotoTab({ onAdded }: { onAdded?: () => void }) {
           <Segmented<PhotoStyle>
             value={style}
             onChange={setStyle}
-            options={[{ value: 'doodle', label: 'Doodle (offline)' }, { value: 'cartoon', label: 'Cartoon (AI)' }]}
+            options={[{ value: 'doodle', label: t('ai.photo.doodle') }, { value: 'cartoon', label: t('ai.photo.cartoon') }]}
           />
           <div className="grid grid-cols-2 gap-2">
             <img src={src} alt="" className="h-28 w-full rounded-lg border border-line bg-white object-contain" />
             <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-lg border border-line bg-white">
               {style === 'doodle' && previewSvg && <img src={svgDataUrl(previewSvg)} alt="" className="h-full w-full object-contain" />}
               {style === 'cartoon' && cartoon && <img src={cartoon} alt="" className="h-full w-full object-contain" />}
-              {style === 'cartoon' && !cartoon && !busy && <span className="px-2 text-center text-[11px] text-t3">Press "Make cartoon"</span>}
+              {style === 'cartoon' && !cartoon && !busy && <span className="px-2 text-center text-[11px] text-t3">{t('ai.photo.pressMake')}</span>}
               {busy && <Loader2 size={18} className="absolute animate-spin text-accent" />}
             </div>
           </div>
 
           {style === 'doodle' ? (
             <>
-              <Field label="Detail">
+              <Field label={t('ai.photo.detail')}>
                 <Slider value={detail} onChange={setDetail} min={0.5} max={2.5} step={0.05} precision={2} />
               </Field>
-              <Field label="Lines">
+              <Field label={t('ai.photo.lines')}>
                 <Slider value={lines} onChange={setLines} min={0} max={1} step={0.02} precision={2} />
               </Field>
-              {sketch && <p className="tabular text-[11px] text-t3">{sketch.strokeCount} strokes · runs in the app, no key needed</p>}
+              {sketch && <p className="tabular text-[11px] text-t3">{t('ai.photo.strokes', { count: sketch.strokeCount })}</p>}
               <Button variant="primary" className="justify-center" disabled={!sketch || busy} onClick={() => { if (sketch) { addSketchElement(sketch, name); onAdded?.(); } }}>
-                <Wand2 size={14} /> Add doodle to canvas
+                <Wand2 size={14} /> {t('ai.photo.addDoodle')}
               </Button>
             </>
           ) : (
             <>
-              {!imageReady(s) && <p className="text-[11.5px] text-t3">Cartoons need a Gemini or OpenAI key with an image model — set it in AI settings (gear above).</p>}
+              {!imageReady(s) && <p className="text-[11.5px] text-t3">{t('ai.photo.cartoonsNeed')}</p>}
               <Button variant="primary" className="justify-center" disabled={busy || !imageReady(s)} onClick={() => void makeCartoon()}>
-                {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {cartoon ? 'Make another' : 'Make cartoon'}
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {cartoon ? t('ai.photo.another') : t('ai.photo.make')}
               </Button>
               {cartoon && (
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="secondary" className="justify-center" onClick={async () => {
                     const img = await loadRasterImage(await (await fetch(cartoon)).blob());
-                    addImageElement(img, `${name} (cartoon)`); onAdded?.();
-                  }}><ImageIcon size={13} /> Add as picture</Button>
+                    addImageElement(img, t('ai.photo.cartoonName', { name })); onAdded?.();
+                  }}><ImageIcon size={13} /> {t('ai.create.addPicture')}</Button>
                   <Button variant="secondary" className="justify-center" onClick={async () => {
                     const sk = await sketchFromImage(cartoon, { detail: 1.0, lines: 0.45 });
-                    addSketchElement(sk, `${name} (cartoon)`); onAdded?.();
-                  }}><Wand2 size={13} /> Make it drawable</Button>
+                    addSketchElement(sk, t('ai.photo.cartoonName', { name })); onAdded?.();
+                  }}><Wand2 size={13} /> {t('ai.create.drawable')}</Button>
                 </div>
               )}
             </>
@@ -343,6 +346,7 @@ function Progress({ steps, active, detail, fraction }: { steps: string[]; active
 function TakePlayer({ take }: { take: NarrationTake }) {
   const [playing, setPlaying] = useState(false);
   const ref = useRef<HTMLAudioElement | null>(null);
+  const { t } = useTranslation();
   useEffect(() => () => { ref.current?.pause(); }, []);
   const toggle = () => {
     if (!ref.current) {
@@ -362,7 +366,7 @@ function TakePlayer({ take }: { take: NarrationTake }) {
       type="button"
       className={'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-[10.5px] tabular ' + (playing ? 'border-accent bg-accent-weak text-accent' : 'border-line bg-panel text-t2 hover:text-t1')}
       onClick={toggle}
-      title={playing ? 'Stop' : 'Listen to this scene\'s narration'}
+      title={playing ? t('ai.script.stop') : t('ai.script.listen')}
     >
       {playing ? <Square size={10} /> : <Play size={10} />}
       {take.duration.toFixed(1)} s
@@ -392,6 +396,7 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
   const willNarrate = narrate && speech.length > 0;
   const voiceDownload = useBuiltInVoice((st) => st.progress);
   const busy = stage === 'planning' || stage === 'narrating' || stage === 'adding';
+  const { t } = useTranslation();
 
   // object URLs die with the component
   useEffect(() => () => releaseTakes(takes), [takes]);
@@ -428,12 +433,12 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
           onProgress: (msg, i, n) => { setDetail(msg); setFraction(n ? i / n : undefined); },
         });
         setTakes(spoken);
-        if (failed.length) setWarning(`Narration could not be made for scene${failed.length > 1 ? 's' : ''} ${failed.map((f) => f.scene + 1).join(', ')} — those scenes will be timed without a voice.`);
+        if (failed.length) setWarning(t('ai.script.failedScenes', { count: failed.length, list: failed.map((f) => f.scene + 1).join(', ') }));
       } catch (e) {
         // the offline voice app isn't running: explain how to get it going rather than show an error
         if (provider === 'local' && isLocalNotSetUp(e)) { useLocalVoice.setState({ status: 'offline' }); useLocalVoice.getState().openGuide(); }
         else reportAiError(e, provider, 'voice');
-        setWarning('The narration could not be generated — you can still add the scenes without a voice, or try again.');
+        setWarning(t('ai.script.failed'));
       }
     }
     setDetail(undefined);
@@ -455,18 +460,18 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
     }
   };
 
-  const steps = willNarrate ? ['Planning the scenes', 'Generating the narration audio', 'Ready to add'] : ['Planning the scenes', 'Ready to add'];
+  const steps = willNarrate ? [t('ai.script.stepPlan'), t('ai.script.stepNarrate'), t('ai.script.stepReady')] : [t('ai.script.stepPlan'), t('ai.script.stepReady')];
   const activeStep = stage === 'planning' ? 0 : stage === 'narrating' ? 1 : steps.length - 1;
-  const totalSpoken = takes.reduce((sum, t) => sum + t.duration, 0);
+  const totalSpoken = takes.reduce((sum, tk) => sum + tk.duration, 0);
 
   return (
     <div className="flex flex-col gap-3">
       {stage === 'idle' ? (
         <>
-          <Field label="Your script, or just a topic">
+          <Field label={t('ai.script.field')}>
             <textarea
               className="df-input min-h-[110px] resize-y"
-              placeholder={'e.g. "Explain how a bill becomes law in 4 scenes" — or paste the narration you already wrote.'}
+              placeholder={t('ai.script.placeholder')}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
             />
@@ -475,7 +480,7 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
             <div className="flex flex-col gap-2 rounded-xl border border-line bg-panel2 p-2.5">
               <label className="flex items-center gap-2 text-[12px] text-t1">
                 <input type="checkbox" checked={narrate} onChange={(e) => setNarrate(e.target.checked)} />
-                Add narration — an AI voice speaks each scene and the drawing is timed to it
+                {t('ai.script.addNarration')}
               </label>
               {narrate && (
                 <div className="grid grid-cols-2 gap-2">
@@ -491,7 +496,7 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
           )}
           {!speech.includes('local') && !speech.includes('kokoro') && (
             <button type="button" className="self-start text-[11px] text-t3 hover:text-accent hover:underline" onClick={() => useLocalVoice.getState().openGuide()}>
-              Narrate with a free offline voice on this computer — set it up
+              {t('ai.script.offlineVoice')}
             </button>
           )}
         </>
@@ -500,23 +505,23 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
         <div className="rounded-xl border border-line bg-panel2 px-3 py-2">
           <div className="line-clamp-2 text-[12px] leading-snug text-t1">“{prompt.trim()}”</div>
           <div className="mt-1 text-[10.5px] text-t3">
-            {willNarrate ? `Narration: ${SPEECH_LABELS[provider]} · ${voices.find((v) => v.id === voice)?.label ?? voice}` : 'No narration'}
+            {willNarrate ? t('ai.script.narration', { provider: SPEECH_LABELS[provider], voice: voices.find((v) => v.id === voice)?.label ?? voice }) : t('ai.script.noNarration')}
           </div>
         </div>
       )}
 
       {(stage === 'idle') && (
         <Button variant="primary" className="justify-center" disabled={!ready || !prompt.trim()} onClick={() => void generate()}>
-          <Sparkles size={14} /> {willNarrate ? 'Generate scenes & narration' : 'Generate scenes'}
+          <Sparkles size={14} /> {willNarrate ? t('ai.script.generateBoth') : t('ai.script.generate')}
         </Button>
       )}
-      {!ready && stage === 'idle' && <p className="text-[11.5px] text-t3">Add an API key in the settings (gear) to use this.</p>}
+      {!ready && stage === 'idle' && <p className="text-[11.5px] text-t3">{t('ai.script.needKey')}</p>}
 
       {(stage === 'planning' || stage === 'narrating') && (
         <Progress
           steps={steps}
           active={activeStep}
-          detail={stage === 'narrating' && provider === 'kokoro' && voiceDownload !== null ? `Downloading the built-in voice (one time, about 92 MB)… ${voiceDownload}%` : detail}
+          detail={stage === 'narrating' && provider === 'kokoro' && voiceDownload !== null ? t('ai.script.downloadingVoice', { percent: voiceDownload }) : detail}
           fraction={stage === 'narrating' ? fraction : undefined}
         />
       )}
@@ -526,7 +531,7 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
           <div className="flex items-center justify-between">
             <div className="text-[12.5px] font-semibold text-t1">{plan.title}</div>
             <span className="text-[10.5px] text-t3">
-              {plan.scenes.length} scenes{takes.length ? ` · ${totalSpoken.toFixed(0)} s of narration` : ''}
+              {t('ai.script.scenes', { count: plan.scenes.length })}{takes.length ? t('ai.script.spoken', { s: totalSpoken.toFixed(0) }) : ''}
             </span>
           </div>
           {warning && (
@@ -535,19 +540,19 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
             </div>
           )}
           {stage === 'adding' ? (
-            <Progress steps={['Building the scenes on the canvas']} active={0} detail={detail} />
+            <Progress steps={[t('ai.script.stepBuild')]} active={0} detail={detail} />
           ) : (
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <Button variant="primary" className="justify-center" onClick={() => void add()}>
-                <Wand2 size={14} /> Add to canvas
+                <Wand2 size={14} /> {t('ai.script.addCanvas')}
               </Button>
-              <Button variant="secondary" onClick={reset} title="Discard this plan and start again">
-                <RotateCcw size={13} /> Start over
+              <Button variant="secondary" onClick={reset} title={t('ai.script.discard')}>
+                <RotateCcw size={13} /> {t('ai.script.startOver')}
               </Button>
             </div>
           )}
           {plan.scenes.map((sc, i) => {
-            const take = takes.find((t) => t.scene === i);
+            const take = takes.find((tk) => tk.scene === i);
             return (
               <div key={i} className="rounded-xl border border-line p-2.5">
                 <div className="flex items-center justify-between gap-2">
@@ -566,7 +571,7 @@ function ScriptTab({ onAdded }: { onAdded?: () => void }) {
             );
           })}
           <p className="text-[11px] leading-relaxed text-t3">
-            Scenes are appended to the current project with fade transitions{takes.length ? ', the narration goes on the Voice lane' : ''}; everything stays editable. Undo removes it all.
+            {takes.length ? t('ai.script.appendedVoice') : t('ai.script.appended')}
           </p>
         </div>
       )}
@@ -580,6 +585,7 @@ export function AiPanel({ onAdded }: { onAdded?: () => void }) {
   const s = useAiSettings();
   const [tab, setTab] = useState<Tab>('create');
   const [showSettings, setShowSettings] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <div className="flex flex-col gap-3 p-4">
@@ -589,16 +595,16 @@ export function AiPanel({ onAdded }: { onAdded?: () => void }) {
           data-tour="ai-tabs"
           value={tab}
           onChange={setTab}
-          options={[{ value: 'create', label: 'Create' }, { value: 'script', label: 'Script' }, { value: 'photo', label: 'Photo' }]}
+          options={[{ value: 'create', label: t('ai.tabs.create') }, { value: 'script', label: t('ai.tabs.script') }, { value: 'photo', label: t('ai.tabs.photo') }]}
         />
-        <IconButton label="AI settings (API keys, models)" onClick={() => setShowSettings(true)} data-tour="ai-settings">
+        <IconButton label={t('ai.settings')} onClick={() => setShowSettings(true)} data-tour="ai-settings">
           <Settings size={15} />
         </IconButton>
       </div>
       <div className="text-[10.5px] text-t3">
         {tab === 'photo'
-          ? (imageReady(s) ? `Cartoons via ${IMAGE_NAMES[s.imageProvider]} · ${s.imageModel[s.imageProvider]} — doodles need no key` : 'Doodles work offline — cartoons need a Gemini or OpenAI key')
-          : textReady(s) ? `Text via ${PROVIDER_LABELS[s.textProvider].split(' ')[0]} · ${s.textModel[s.textProvider]}` : 'No AI key set — photo → doodle still works offline'}
+          ? (imageReady(s) ? t('ai.status.cartoons', { provider: IMAGE_NAMES[s.imageProvider], model: s.imageModel[s.imageProvider] }) : t('ai.status.doodlesOffline'))
+          : textReady(s) ? t('ai.status.text', { provider: PROVIDER_LABELS[s.textProvider].split(' ')[0], model: s.textModel[s.textProvider] }) : t('ai.status.noKey')}
       </div>
       {tab === 'create' ? <CreateTab onAdded={onAdded} /> : tab === 'script' ? <ScriptTab onAdded={onAdded} /> : <PhotoTab onAdded={onAdded} />}
       {showSettings && <AiSettingsDialog onClose={() => setShowSettings(false)} />}

@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, FilePlus2, Film, Hand, Hourglass, Layers, Lock, LockOpen,
   Pencil, Play, Plus, Settings2, Trash2,
@@ -47,6 +48,7 @@ function Card({ el, index, count, onMenu, onRename, renaming, setRenaming }: {
   onMenu: (e: React.MouseEvent, t: Target) => void;
   onRename: (name: string) => void; renaming: boolean; setRenaming: (v: boolean) => void;
 }) {
+  const { t: tr } = useTranslation();
   const selected = useStore((s) => s.selectedIds.includes(el.id));
   const currentTime = useStore((s) => s.currentTime);
   const paperDark = useStore((s) => s.project.paper === 'chalkboard');
@@ -96,7 +98,7 @@ function Card({ el, index, count, onMenu, onRename, renaming, setRenaming }: {
       {index > 0 && (
         <div className="flex h-[62px] flex-col items-center justify-center" style={{ width: CONNECTOR_W }}>
           <div className="h-px w-full bg-line" />
-          <span className="tabular mt-1 text-[9.5px] text-t3" title="Transition: camera travel time into this element">
+          <span className="tabular mt-1 text-[9.5px] text-t3" title={tr('dlg.film.transition')}>
             {el.transitionIn > 0 && !el.withPrevious ? `${el.transitionIn.toFixed(1)}s` : el.withPrevious ? '∥' : ''}
           </span>
         </div>
@@ -126,7 +128,7 @@ function Card({ el, index, count, onMenu, onRename, renaming, setRenaming }: {
         >
           <ElementThumb el={el} />
           {el.camera !== 'auto' && (
-            <span className="absolute top-1 right-1 rounded-md bg-[#1d2430]/60 p-0.5 text-white" title="Custom camera framing"><Camera size={9} /></span>
+            <span className="absolute top-1 right-1 rounded-md bg-[#1d2430]/60 p-0.5 text-white" title={tr('dlg.film.customCam')}><Camera size={9} /></span>
           )}
           {el.style !== 'draw' && (
             <span className="absolute top-1 left-1 rounded-md bg-[#1d2430]/60 px-1 text-[8.5px] font-medium text-white">{el.style.replace('plugin:', '')}</span>
@@ -134,7 +136,7 @@ function Card({ el, index, count, onMenu, onRename, renaming, setRenaming }: {
           {active && <span className="absolute bottom-0 left-0 h-[3px] bg-accent" style={{ width: `${progress * 100}%` }} />}
           <button
             type="button"
-            title="Play from here"
+            title={tr('dlg.film.playHere')}
             aria-label={`Play from ${el.label}`}
             className="df-ui-anim absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white opacity-0 shadow transition-opacity group-hover:opacity-100 hover:brightness-110"
             onPointerDown={(e) => e.stopPropagation()}
@@ -158,10 +160,10 @@ function Card({ el, index, count, onMenu, onRename, renaming, setRenaming }: {
           </div>
         )}
         <div className="tabular mt-0.5 flex items-center justify-center gap-1.5 text-[9.5px] text-t3">
-          <span className="flex items-center gap-0.5" title="Animate (draw) time">
+          <span className="flex items-center gap-0.5" title={tr('dlg.film.animate')}>
             {el.style === 'draw' ? <Hand size={9} /> : <Pencil size={9} />}{el.drawDuration.toFixed(1)}
           </span>
-          <span className="flex items-center gap-0.5" title="Pause after"><Hourglass size={9} />{el.pauseAfter.toFixed(1)}</span>
+          <span className="flex items-center gap-0.5" title={tr('dlg.film.pause')}><Hourglass size={9} />{el.pauseAfter.toFixed(1)}</span>
         </div>
       </div>
     </div>
@@ -208,6 +210,7 @@ function SceneHeader({ scene, index, count, start, onMenu, renaming, setRenaming
 
 /** VideoScribe-style strip: elements as thumbnails in play order, grouped by scene. */
 export function FilmStrip() {
+  const { t: tr } = useTranslation();
   const ordered = useSequence();
   const scenes = useStore((s) => s.project.scenes ?? []);
   const { menu, open, close } = useContextMenu<Target>();
@@ -280,7 +283,7 @@ export function FilmStrip() {
   if (ordered.length === 0) {
     return (
       <div className="flex h-[104px] items-center justify-center text-[12.5px] text-t3" onContextMenu={(e) => open(e, { kind: 'empty' })}>
-        Elements you add will appear here in the order they are drawn
+        {tr('dlg.film.empty')}
         {menu && <ContextMenu x={menu.x} y={menu.y} entries={entries(menu.target)} onClose={close} />}
       </div>
     );
@@ -332,11 +335,11 @@ export function FilmStrip() {
       <button
         type="button"
         className="mt-6 ml-3 flex h-[62px] w-[62px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line text-[10px] text-t3 hover:border-accent hover:text-accent"
-        title="Add a scene (a new stretch of paper for the next part of the story)"
+        title={tr('timeline.sceneHint')}
         data-tour="add-scene"
         onClick={() => addSceneAfter((useStore.getState().project.scenes ?? []).length - 1)}
       >
-        <Plus size={14} /> Scene
+        <Plus size={14} /> {tr('timeline.scene')}
       </button>
       {menu && <ContextMenu x={menu.x} y={menu.y} entries={entries(menu.target)} onClose={close} />}
       {sceneSettings && (() => {

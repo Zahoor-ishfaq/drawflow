@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Eye, EyeOff, GripVertical, Lock, LockOpen } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useSequence } from '../../store/selectors';
@@ -20,6 +21,7 @@ export function LayersPanel() {
   const reorder = useStore((s) => s.reorder);
   const focusOn = useStore((s) => s.focusOn);
   const [editing, setEditing] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [lift, setLift] = useState<{ id: string; dy: number } | null>(null);
   const drag = useRef<{ id: string; startY: number; listIndex: number; moved: boolean } | null>(null);
   const rows = [...ordered].reverse();           // top-most first
@@ -27,7 +29,7 @@ export function LayersPanel() {
   const playIndex = (listIndex: number) => n - 1 - listIndex;
 
   if (n === 0) {
-    return <div className="p-4 text-[12.5px] text-t3">Nothing on the board yet.</div>;
+    return <div className="p-4 text-[12.5px] text-t3">{t('lib.layers.empty')}</div>;
   }
 
   const onGripDown = (e: React.PointerEvent, el: DrawElement, listIndex: number) => {
@@ -74,11 +76,11 @@ export function LayersPanel() {
           else { select(el.id); focusOn(el.id); }
         }}
         onDoubleClick={() => setEditing(el.id)}
-        title={`${el.label} — drawn ${el.zIndex + 1}${el.zIndex === n - 1 ? ' (on top)' : ''}`}
+        title={`${t('lib.layers.drawn', { label: el.label, n: el.zIndex + 1 })}${el.zIndex === n - 1 ? t('lib.layers.onTop') : ''}`}
       >
         <span
           className="flex h-6 w-5 shrink-0 cursor-grab items-center justify-center text-t3 hover:text-t1 active:cursor-grabbing"
-          title="Drag to change the order"
+          title={t('lib.layers.drag')}
           onPointerDown={(e) => onGripDown(e, el, i)}
           onPointerMove={onGripMove}
           onPointerUp={onGripUp}
@@ -103,16 +105,16 @@ export function LayersPanel() {
         ) : (
           <span className={'min-w-0 flex-1 truncate text-[12.5px] ' + (selected ? 'font-medium text-t1' : 'text-t1')}>
             {el.label}
-            {el.groupChildren?.length ? <span className="ml-1 text-[10px] text-t3">group</span> : null}
-            {(el.layer ?? 0) !== 0 ? <span className="ml-1 text-[10px] text-t3">layer {el.layer! > 0 ? '+' : ''}{el.layer}</span> : null}
+            {el.groupChildren?.length ? <span className="ml-1 text-[10px] text-t3">{t('lib.layers.group')}</span> : null}
+            {(el.layer ?? 0) !== 0 ? <span className="ml-1 text-[10px] text-t3">{t('lib.layers.layer', { layer: `${el.layer! > 0 ? '+' : ''}${el.layer}` })}</span> : null}
           </span>
         )}
         <span className="flex shrink-0 items-center opacity-0 group-hover:opacity-100">
-          <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-t2 hover:bg-panel hover:text-t1 disabled:opacity-30" title="Move up (drawn later, on top)" disabled={i === 0}
+          <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-t2 hover:bg-panel hover:text-t1 disabled:opacity-30" title={t('lib.layers.up')} disabled={i === 0}
             onClick={(e) => { e.stopPropagation(); reorder(el.id, playIndex(i - 1)); }}>
             <ChevronUp size={13} />
           </button>
-          <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-t2 hover:bg-panel hover:text-t1 disabled:opacity-30" title="Move down (drawn earlier, underneath)" disabled={i === n - 1}
+          <button type="button" className="flex h-6 w-6 items-center justify-center rounded text-t2 hover:bg-panel hover:text-t1 disabled:opacity-30" title={t('lib.layers.down')} disabled={i === n - 1}
             onClick={(e) => { e.stopPropagation(); reorder(el.id, playIndex(i + 1)); }}>
             <ChevronDown size={13} />
           </button>
@@ -120,7 +122,7 @@ export function LayersPanel() {
         <button
           type="button"
           className={'flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-panel ' + (el.locked ? 'text-accent' : 'text-t3 opacity-0 group-hover:opacity-100')}
-          title={el.locked ? 'Unlock' : 'Lock'}
+          title={el.locked ? t('lib.layers.unlock') : t('lib.layers.lock')}
           onClick={(e) => { e.stopPropagation(); updateElement(el.id, { locked: !el.locked }); }}
         >
           {el.locked ? <Lock size={13} /> : <LockOpen size={13} />}
@@ -128,7 +130,7 @@ export function LayersPanel() {
         <button
           type="button"
           className={'flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-panel ' + (el.hidden ? 'text-accent' : 'text-t3')}
-          title={el.hidden ? 'Show in the video' : 'Hide from the video'}
+          title={el.hidden ? t('lib.layers.show') : t('lib.layers.hide')}
           onClick={(e) => { e.stopPropagation(); updateElement(el.id, { hidden: !el.hidden }); }}
         >
           {el.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -140,7 +142,7 @@ export function LayersPanel() {
   return (
     <div className="flex flex-col p-2">
       <div className="px-1.5 pb-1.5 text-[11px] text-t3">
-        Top-most first — drag the grip or use the arrows to reorder. Numbers are the drawing order; double-click to rename.
+        {t('dlg.layersHint')}
       </div>
       {rows.map(row)}
     </div>

@@ -84,6 +84,18 @@ body {
   user-select: none;
 }
 
+/* Chinese and Japanese share characters but draw them differently, so each
+   language lists its own system fonts first (Windows, then macOS, then Linux).
+   Inter still draws the Latin letters and numbers. */
+:root:lang(zh-CN) {
+  --font-sans: 'Inter', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+}
+:root:lang(ja) {
+  --font-sans: 'Inter', 'Yu Gothic UI', 'Meiryo UI', 'Meiryo', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP', 'Source Han Sans JP', sans-serif;
+}
+/* uppercase and wide letter-spacing are for Latin labels; they spread CJK text apart */
+:root:lang(zh-CN) .uppercase, :root:lang(ja) .uppercase { letter-spacing: 0.02em; }
+
 input, textarea { user-select: text; }
 
 *:focus { outline: none; }

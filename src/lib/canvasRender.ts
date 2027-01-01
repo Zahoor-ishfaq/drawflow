@@ -6,11 +6,13 @@
 import type { BackgroundImage, DrawElement, PaperStyle, Project } from '../types';
 import { cuffPath, sleevePath, type HandDef } from '../assets/hands';
 import { localBounds } from './camera';
+import { framePaths } from './frameShape';
+import { counterPaths } from './counters';
 import { scribbleStrokeWidth } from './scribble';
 import { gifFrameAt } from './gif';
 import type { SubtitleSprite } from './subtitleSprite';
 import {
-  backgroundRect, elementFrameAt, elementTransform, pathColors, type ElementFrame, type Rect,
+  backgroundRect, elementFrameAt, elementTransform, pathColors, pathStrokeWidth, type ElementFrame, type Rect,
 } from './renderFrame';
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -102,11 +104,13 @@ function setDash(ctx: Ctx2D, dash: { strokeDasharray: string; strokeDashoffset: 
 function drawPaths(ctx: Ctx2D, el: DrawElement, frame: ElementFrame, alpha: number): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = el.strokeWidth / el.scale;
-  el.paths.forEach((d, i) => {
+  el.paths.forEach((own, i) => {
     if (frame.visibleCount !== null && i >= frame.visibleCount) return;
+    const d = frame.pathOverrides?.[i] ?? own;
+    if (!d) return;
     const p = path2d(d);
     const { fill, stroke } = pathColors(el, i);
+    ctx.lineWidth = pathStrokeWidth(el, i);
     if (fill !== 'none' && frame.fillOpacity > 0) {
       ctx.globalAlpha = alpha * frame.fillOpacity;
       ctx.fillStyle = fill;
@@ -120,6 +124,14 @@ function drawPaths(ctx: Ctx2D, el: DrawElement, frame: ElementFrame, alpha: numb
     }
   });
   ctx.setLineDash([]);
+  // a chart's counting numbers (new outlines each frame: not worth caching)
+  if (el.counters) {
+    ctx.globalAlpha = alpha;
+    for (const c of counterPaths(el, frame.counters)) {
+      ctx.fillStyle = c.color;
+      ctx.fill(new Path2D(c.d));
+    }
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -142,16 +154,44 @@ function drawImage(
   if (!el.image) return;
   const w = el.image.width, h = el.image.height;
   const masked = !!(frame.dashes || frame.revealMask);
-  const c = el.crop;
+  const c = frame.crop ?? el.crop;
   const cropRect = c && (c.left || c.top || c.right || c.bottom)
     ? { x: w * c.left, y: h * c.top, width: w * (1 - c.left - c.right), height: h * (1 - c.top - c.bottom) }
     : null;
 
+  // a frame (a presenter's circle) clips the picture to its shape, in place of the crop
+  const fr = el.frame ? framePaths(el, el.frame, frame) : null;
+  const shape = fr ? path2d(fr.clip) : null;
+  const borders = () => {
+    if (!fr?.borders.length) return;
+    ctx.save();
+    ctx.strokeStyle = el.frame!.border;
+    ctx.lineWidth = fr.borderWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const b of fr.borders) ctx.stroke(path2d(b));
+    ctx.restore();
+  };
+  if (fr?.shadow && shape && !masked) {
+    // the shadow of a filled copy of the shape; canvas shadows are sized in output pixels
+    const m = ctx.getTransform();
+    const k = Math.hypot(m.a, m.b);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = fr.shadow.blur * 2 * k;
+    ctx.shadowOffsetY = fr.shadow.drop * k;
+    ctx.fillStyle = '#ffffff';
+    ctx.fill(shape);
+    ctx.restore();
+  }
+
   if (!masked) {
     ctx.save();
-    if (cropRect) { ctx.beginPath(); ctx.rect(cropRect.x, cropRect.y, cropRect.width, cropRect.height); ctx.clip(); }
+    if (shape) ctx.clip(shape);
+    else if (cropRect) { ctx.beginPath(); ctx.rect(cropRect.x, cropRect.y, cropRect.width, cropRect.height); ctx.clip(); }
     ctx.drawImage(bitmap, 0, 0, w, h);
     ctx.restore();
+    borders();
     return;
   }
 
@@ -186,7 +226,11 @@ function drawImage(
     s.setLineDash([]);
   }
   s.globalCompositeOperation = 'source-over';
+  ctx.save();
+  if (shape) ctx.clip(shape);
   ctx.drawImage(scratch, 0, 0);
+  ctx.restore();
+  borders();
 }
 
 function drawHand(ctx: Ctx2D, pose: HandPose, assets: CanvasAssets): void {
@@ -244,7 +288,7 @@ export interface CanvasPainter {
  */
 export function createCanvasPainter(
   canvas: OffscreenCanvas | HTMLCanvasElement,
-  _project: Project,
+  project: Project,
   elements: Map<string, DrawElement>,
   assets: CanvasAssets,
   options: { willReadFrequently?: boolean } = {},
@@ -305,7 +349,7 @@ export function createCanvasPainter(
       for (const id of spec.elementIds) {
         const el = elements.get(id);
         if (!el) continue;
-        const frame = elementFrameAt(el, spec.t, vb);
+        const frame = elementFrameAt(el, spec.t, vb, project.width);
         if (!frame) continue;
         if (frame.erase) {
           // paint the element on its own layer, rub the scribble out of it, composite

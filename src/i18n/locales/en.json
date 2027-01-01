@@ -1,0 +1,1868 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "ok": "OK",
+    "font": "Font",
+    "size": "Size",
+    "look": "Look",
+    "position": "Position",
+    "top": "Top",
+    "middle": "Middle",
+    "bottom": "Bottom",
+    "textColour": "Text colour",
+    "width": "Width",
+    "height": "Height",
+    "reset": "reset",
+    "stop": "Stop",
+    "record": "Record",
+    "tryAgain": "Try again",
+    "resize": "Drag to resize",
+    "duplicate": "Duplicate (Ctrl+D)",
+    "delete": "Delete (Del)"
+  },
+  "language": {
+    "title": "Language",
+    "hint": "Missing words show in English until they are translated."
+  },
+  "topBar": {
+    "projectName": "Project name",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "preview": "Preview",
+    "download": "Download video",
+    "connectAi": "Connect AI (MCP)",
+    "connectAiHint": "Let Claude Desktop, Cursor, Windsurf or another AI app make videos with DrawFlow"
+  },
+  "canvas": {
+    "empty": "Your canvas is empty",
+    "emptyHint": "Everything inside this dashed boundary is what the video captures. Add text, shapes or images from the toolbar; drag the paper to move to a new shot.",
+    "fromTemplate": "Start from a template",
+    "editView": "Edit view",
+    "cameraView": "Camera view",
+    "editHint": "Edit the infinite canvas",
+    "cameraHint": "See what the camera sees at the current time",
+    "zoomOut": "Zoom out",
+    "zoom100": "Zoom to 100%",
+    "zoomIn": "Zoom in",
+    "fit": "Fit everything",
+    "boundary": "camera boundary — what the video captures"
+  },
+  "view": {
+    "menu": "View",
+    "snap": "Snap to grid",
+    "gridSize": "Grid size",
+    "rulers": "Rulers",
+    "guides": "Smart guides while dragging",
+    "stats": "Performance stats",
+    "lowQuality": "Low-quality preview (faster)",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "fullscreen": "Full-screen preview",
+    "plugins": "Plugins…",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "rail": {
+    "library": "Library",
+    "text": "Text",
+    "charts": "Charts",
+    "voice": "Voice",
+    "subtitles": "Subtitles",
+    "ai": "AI",
+    "layers": "Layers",
+    "hand": "Hand",
+    "paper": "Paper",
+    "closePanel": "Close panel",
+    "plugin": "Plugin",
+    "titles": {
+      "library": "Library",
+      "text": "Add text",
+      "charts": "Add a chart",
+      "voice": "Voice & sound",
+      "subtitles": "Subtitles",
+      "ai": "AI assistant",
+      "layers": "Layers",
+      "hand": "Set hand",
+      "paper": "Set paper"
+    }
+  },
+  "help": {
+    "button": "Help",
+    "buttonHint": "Guided tours, shortcuts and contact",
+    "showMe": "Show me how — pick a feature",
+    "tips_one": "{{count}} tip",
+    "tips_other": "{{count}} tips",
+    "shortcuts": "All keyboard shortcuts",
+    "docs": "Documentation",
+    "contact": "Contact & help",
+    "report": "Report a problem or ask on GitHub",
+    "madeBy": "{{name}} is free and open source, made by {{author}}.",
+    "openSource": "Open Source",
+    "sourceCode": "Source code on GitHub"
+  },
+  "transport": {
+    "toStart": "Skip to start",
+    "toEnd": "Skip to end",
+    "play": "Play",
+    "pause": "Pause",
+    "playKey": "Play (Space)",
+    "pauseKey": "Pause (Space)"
+  },
+  "timeline": {
+    "resize": "Drag to resize the timeline",
+    "zoomOut": "Zoom out timeline",
+    "zoomIn": "Zoom in timeline (Ctrl+wheel)",
+    "fit": "Fit the whole timeline",
+    "fitShort": "fit",
+    "record": "Record",
+    "stop": "Stop",
+    "recordHint": "Record a voiceover while the scribe plays from the playhead",
+    "stopHint": "Stop recording",
+    "lanes": "Lanes",
+    "laneForced": "Has clips — always shown",
+    "laneShow": "Show the {{lane}} lane",
+    "lane": {
+      "music": "music",
+      "voice": "voice",
+      "sfx": "sfx"
+    },
+    "laneHint": {
+      "music": "Music — drop a file here or use the Music tool",
+      "voice": "Voiceover — press Record, or add a voice from the Voice tool",
+      "sfx": "Sound effects — drop short clips here"
+    },
+    "scene": "Scene",
+    "sceneHint": "Add a scene (a new stretch of paper for the next part of the story)"
+  },
+  "inspector": {
+    "elements_one": "{{count}} element",
+    "elements_other": "{{count}} elements",
+    "projectSettings": "Project settings",
+    "playEarlier": "Play earlier",
+    "playLater": "Play later",
+    "copyAnimation": "Copy animation settings (Ctrl+Shift+C)",
+    "pasteAnimation": "Paste animation settings (Ctrl+Shift+V)",
+    "tab": {
+      "chart": "Chart",
+      "animation": "Animation",
+      "style": "Style"
+    },
+    "arrange": "Arrange",
+    "group": "Group",
+    "groupHint": "Merge into one element (Ctrl+G)",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "show": "Show",
+    "hide": "Hide",
+    "toFront": "To front",
+    "toBack": "To back",
+    "animation": "Animation",
+    "pasteToAll": "Paste animation to all",
+    "pasteToAllHint": "Apply the copied animation settings to every selected element (Ctrl+Shift+V)",
+    "drawTogether": "Draw together",
+    "drawTogetherHint": "Draw all of these at the same time",
+    "moveToScene": "Move to scene",
+    "chooseScene": "Choose a scene…",
+    "selectionTip": "Shift-click adds to the selection; Shift-drag on the paper draws a selection box. Arrow keys nudge."
+  },
+  "project": {
+    "buttonHint": "Project: checkpoints are saved automatically in this browser",
+    "saving": "Saving…",
+    "dirty": "Unsaved changes",
+    "saved": "Saved {{when}}",
+    "failed": "Save failed",
+    "notSaved": "Not saved yet",
+    "justNow": "just now",
+    "secondsAgo": "{{count}}s ago",
+    "minutesAgo": "{{count}} min ago",
+    "projects": "Projects, templates & history…",
+    "projectsHint": "everything saved in this browser",
+    "new": "New project",
+    "newHint": "the current one stays in your projects",
+    "fromTemplate": "New from template…",
+    "checkpoint": "Save checkpoint now",
+    "checkpointHint": "auto-saved after every change",
+    "version": "Save version…",
+    "versionHint": "a named point in the history you can go back to",
+    "asTemplate": "Save project as template…",
+    "sceneTemplate": "Save scene as template…",
+    "sceneTemplateHint": "the selected element's scene (or the last one)",
+    "selectionTemplate": "Save selection as scene template…",
+    "selectionTemplateHint": "reusable in any project",
+    "toFile": "Save to file…",
+    "toFileHint": "a .drawflow.json you can back up or share",
+    "openFile": "Open file…",
+    "openFileHint": "opens as a new project",
+    "cantOpen": "Could not open this file.",
+    "confirmNewTitle": "Start a new project?",
+    "confirmNewMessage": "The current project is kept in your projects list; a blank one opens.",
+    "keepWorking": "Keep working",
+    "versionTitle": "Save a version",
+    "templateTitle": "Save as template",
+    "sceneTemplateTitle": "Save scene as template",
+    "versionPlaceholder": "e.g. Before the redesign",
+    "templatePlaceholder": "Template name",
+    "fixedTitle": "Opened with fixes",
+    "fixedMessage": "Some parts of the file were adjusted:",
+    "andMore": "… and {{count}} more"
+  },
+  "subtitles": {
+    "show": "Show subtitles in the video",
+    "linesFromFile_one": "{{count}} line from your .srt file.",
+    "linesFromFile_other": "{{count}} lines from your .srt file.",
+    "linesFromVoice_one": "{{count}} line, timed to the voice.",
+    "linesFromVoice_other": "{{count}} lines, timed to the voice.",
+    "none": "No subtitles yet. AI voices add them by themselves. For a recording or an audio file, select its clip on the timeline and fill in the words spoken. Or import an .srt file.",
+    "wordByWord": "Word by word",
+    "styleGroup": "Caption style",
+    "style": {
+      "plain": "Whole line",
+      "highlight": "Word highlight",
+      "pop": "Pop",
+      "karaoke": "Karaoke",
+      "typewriter": "Typewriter"
+    },
+    "styleHint": {
+      "plain": "The line shows all at once, as ordinary subtitles do.",
+      "highlight": "The word being said sits on a band of the highlight colour.",
+      "pop": "Words wait faded, then pop in as they are said. The word being said takes the highlight colour.",
+      "karaoke": "The highlight colour sweeps across each word as it is said.",
+      "typewriter": "Each word appears as it is said."
+    },
+    "accent": "Highlight colour (the word being said, and key words)",
+    "group": "Words on screen at a time",
+    "wholeLine": "The whole line",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "band": "Dark band behind the words",
+    "safeArea": "Keep clear of phone app buttons",
+    "safeAreaSub": "Vertical videos for Shorts, TikTok and Reels",
+    "safeAreaHint": "On a vertical video, the words stay above the buttons and captions that Shorts, TikTok and Reels lay over the bottom",
+    "import": "Import .srt",
+    "importHint": "Use a subtitle file for the whole video, in place of the voice's own words",
+    "save": "Save .srt",
+    "saveHint": "Save the subtitles as a file, for YouTube or to edit in Notepad and import again",
+    "removeImported": "Remove the imported file",
+    "removeImportedHint": "Go back to the subtitles made from the voice",
+    "keyWords": "Key words",
+    "lineBefore": "Line before",
+    "nextLine": "Next line",
+    "lineOf": "Line {{line}} of {{count}}",
+    "wordTip": "{{from}} – {{to}}. Click to pick, double-click to make it a key word.",
+    "wordTipKey": "{{from}} – {{to}} · key word. Click to pick, double-click to make it a key word.",
+    "isKey": "Key word: pops bigger, in the highlight colour",
+    "ownColour": "Its own colour",
+    "saidFrom": "Said from (s)",
+    "until": "Until (s)",
+    "pillsTip": "Double-click a word to make it a key word. Times come from the voice; fine-tune them here."
+  },
+  "charts": {
+    "intro": "The hand draws the axes, then the bars, lines or slices, then the numbers. Add one, then type your own data in the inspector on the right.",
+    "type": {
+      "bar": "Bar",
+      "line": "Line",
+      "pie": "Pie",
+      "donut": "Donut",
+      "gauge": "Gauge"
+    },
+    "typeHint": {
+      "bar": "Compare amounts side by side",
+      "line": "Show how something changes over time",
+      "pie": "Show the parts of a whole",
+      "donut": "Parts of a whole, with room in the middle",
+      "gauge": "One number against a target"
+    },
+    "chart": "Chart",
+    "typeGroup": "Chart type",
+    "title": "Title",
+    "noTitle": "No title",
+    "data": "Data",
+    "dataGauge": "Data (label, value)",
+    "dataHelp": "One line each: <b>label, value</b>. More values on a line make more series; a first line of names labels them. Paste from a spreadsheet, or import a CSV file.",
+    "needData": "Type at least one line, such as: 2024, 55",
+    "importCsv": "Import CSV",
+    "fullAt": "Full at",
+    "numbers": "Numbers",
+    "showPercent": "Show percentages",
+    "showValues": "Write the values on the chart",
+    "countUp": "Count the numbers up",
+    "countUpSub": "Each number counts up from 0 as the hand reaches it",
+    "countUpHint": "The numbers count up from 0 to their value while the chart is drawn",
+    "prefix": "Before (e.g. $)",
+    "suffix": "After (e.g. %)",
+    "lineLook": "Line",
+    "barLook": "Bars and slices",
+    "fill": {
+      "solid": "Filled",
+      "hachure": "Shaded",
+      "none": "Outline"
+    },
+    "wobble": "Wobble: {{how}}",
+    "rough": {
+      "clean": "clean lines",
+      "little": "a little wobbly",
+      "hand": "hand-drawn",
+      "very": "very rough"
+    },
+    "reseed": "Draw it differently",
+    "reseedHint": "Draw the same chart with a different wobble",
+    "colours": "Colours",
+    "textAxes": "Text and axes",
+    "missingFont": "This font has no {{chars}}. For Chinese or Japanese words, add a font that has them (Text panel → Font… button) and pick it here.",
+    "textSize": "Text size"
+  },
+  "frame": {
+    "frame": "Frame",
+    "shape": {
+      "circle": "Circle",
+      "squircle": "Squircle",
+      "rounded": "Rounded",
+      "ring": "Drawn ring"
+    },
+    "add": "Put it in a frame",
+    "addHint": "Show the picture in a circle with a border (it is cropped square first)",
+    "border": "Border",
+    "borderWidth": "Border width",
+    "sketchy": "Hand-drawn border",
+    "shadow": "Soft shadow",
+    "square": "Crop to a square",
+    "squareHint": "Crop to a square from the middle, so a circle is round",
+    "remove": "Remove the frame",
+    "onScreen": "On screen",
+    "pin": "Stay in place when the camera moves",
+    "pinSub": "It also floats: the drawing goes on while it plays.",
+    "pinHint": "Like a presenter in the corner: when the camera zooms or moves, this stays where it is in the video",
+    "corner": "Move to a corner",
+    "corners": {
+      "top-left": "Top left",
+      "top-right": "Top right",
+      "bottom-left": "Bottom left",
+      "bottom-right": "Bottom right"
+    }
+  },
+  "presenter": {
+    "title": "Record yourself",
+    "starting": "Starting the camera…",
+    "playAlong": "Play the board while I talk",
+    "playAlongSub": "from the element at {{time}} s; stops at the end",
+    "adding": "Adding the clip…",
+    "note": "The clip goes in a circle in the corner and stays there when the camera moves. Your voice goes on the Voice lane, so subtitles can follow it."
+  },
+  "presenterMoves": {
+    "title": "Full screen and moving aside",
+    "dodge": "Move aside when something is drawn under it",
+    "dodgeSub": "It slides to the other side while that is drawn, then comes back.",
+    "fullScreen": "Full screen",
+    "fullScreenNote": "It grows to fill the screen at the start of each span, and goes back to its corner at the end.",
+    "none": "Never full screen yet.",
+    "from": "From",
+    "to": "to",
+    "goTo": "Move the playhead here",
+    "remove": "Remove this span",
+    "addHere": "Full screen from the playhead ({{time}} s)"
+  },
+  "avatar": {
+    "title": "Talking avatar",
+    "add": "Add a talking avatar",
+    "addHint": "A cartoon presenter in the corner whose mouth moves with the Voice lane, and who blinks",
+    "note": "Its mouth moves with how loud the lane below is, and it blinks by itself. It stays in its corner when the camera moves.",
+    "noVoice": "There is no sound on that lane yet: record or add a voiceover, and the mouth will move with it.",
+    "hair": "Hair",
+    "hairs": {
+      "short": "Short",
+      "long": "Long",
+      "curly": "Curly",
+      "bun": "Bun",
+      "none": "None"
+    },
+    "skin": "Skin",
+    "hairColor": "Hair colour",
+    "shirt": "Shirt",
+    "backdrop": "Circle behind",
+    "noBackdrop": "No circle",
+    "glasses": "Glasses",
+    "lane": "Mouth moves with",
+    "lanes": {
+      "voice": "Voice",
+      "sfx": "Sfx",
+      "music": "Music"
+    }
+  },
+  "words": {
+    "language": "Language",
+    "offlineHint": "Hear the words on this computer, with no key and no internet (a 76 MB download the first time)",
+    "downloading": "Getting the listening model… {{percent}}%"
+  },
+  "anim": {
+    "dir": {
+      "left": "Left",
+      "right": "Right",
+      "top": "Top",
+      "bottom": "Bottom",
+      "up": "Up",
+      "down": "Down"
+    },
+    "ease": {
+      "easeOut": "Ease out",
+      "easeIn": "Ease in",
+      "easeInOut": "Smooth",
+      "linear": "Linear"
+    },
+    "order": {
+      "file": "As drawn in the file",
+      "reverse": "Reverse",
+      "leftToRight": "Left → right",
+      "rightToLeft": "Right → left",
+      "topToBottom": "Top → bottom",
+      "bottomToTop": "Bottom → top",
+      "centerOut": "Centre outwards"
+    },
+    "reveal": {
+      "scribble": "Scribble",
+      "wipe": "Wipe",
+      "radial": "Radial",
+      "center": "From centre"
+    },
+    "emph": {
+      "none": "None",
+      "pulse": "Pulse",
+      "shake": "Shake",
+      "bounce": "Bounce",
+      "spin": "Spin",
+      "grow": "Grow",
+      "highlight": "Highlight"
+    },
+    "exits": {
+      "none": "Stays on the board",
+      "fade": "Fade out",
+      "slide": "Slide out",
+      "wipe": "Wipe out",
+      "shrink": "Shrink away",
+      "erase": "Erase (hand rubs it out)",
+      "reverseDraw": "Reverse draw"
+    },
+    "routes": {
+      "none": "Stays where it is",
+      "draw": "Draw my own path on the board…",
+      "arcLeft": "Fly up and to the left",
+      "arcRight": "Fly up and to the right",
+      "wave": "Wave to the right",
+      "left": "Straight to the left",
+      "right": "Straight to the right",
+      "up": "Straight up",
+      "along_one": "Along its path ({{count}} point)",
+      "along_other": "Along its path ({{count}} points)"
+    },
+    "entrances": {
+      "reveal": "Hand reveals it",
+      "draw": "Hand draws it",
+      "slide": "Slide in",
+      "wipe": "Wipe in",
+      "fade": "Fade in",
+      "scale": "Scale in",
+      "pop": "Pop",
+      "bounce": "Bounce in",
+      "typewriter": "Typewriter",
+      "appear": "Appear"
+    },
+    "plugin": "{{label}} (plugin)",
+    "motionPath": "Motion path",
+    "travel": "Travel after it appears",
+    "done": "Done",
+    "editPath": "Edit path on the board",
+    "editPathHint": "Click the board to add points; drag a point to move it. Backspace removes the last point, Enter finishes.",
+    "takes": "Takes",
+    "setsOffAfter": "Sets off after",
+    "speed": "Speed",
+    "orient": "Turn to face the direction of travel",
+    "facing": "The picture faces",
+    "smoothCurve": "Smooth curve through the points",
+    "motionWindow": "Sets off at {{start}}s, arrives at {{end}}s and stays there; later elements keep drawing meanwhile.",
+    "needPoint": "Add at least one more point on the board to give it somewhere to go.",
+    "timing": "Timing",
+    "animateDraw": "Animate — seconds to draw",
+    "animateAppear": "Animate — seconds to appear",
+    "pause": "Pause — hold after drawing",
+    "transitionFirst": "Transition — camera move (first element: none)",
+    "transition": "Transition — camera move into this",
+    "withPrevious": "Start together with the previous element",
+    "startsAt": "Starts at {{start}}s · finishes at {{end}}s",
+    "leavesAt": " · leaves at {{time}}s",
+    "entrance": "Entrance",
+    "effect": "Effect",
+    "slideFrom": "Slide in from",
+    "wipeFrom": "Wipe from",
+    "easing": "Easing",
+    "strokeOrder": "Stroke order",
+    "revealLabel": "Reveal",
+    "hand": "Drawing hand",
+    "emphasis": "Emphasis",
+    "afterDrawn": "After it is drawn",
+    "each": "Each",
+    "times": "Times",
+    "delay": "Delay",
+    "emphasisNote": "{{kind}} {{repeat}}× {{duration}}s, {{delay}}s after drawing — the next element waits for it",
+    "exit": "Exit",
+    "leavesBoard": "Leaves the board",
+    "afterPause": "After its pause",
+    "towards": "Towards",
+    "exitNote": "Leaves {{delay}}s after its pause, over {{duration}}s — later elements keep drawing meanwhile.",
+    "camera": "Camera",
+    "framing": "Framing while this draws",
+    "cam": {
+      "previous": "Stay",
+      "custom": "This shot",
+      "auto": "Zoom to it",
+      "scene": "Scene",
+      "whole": "All"
+    },
+    "zoomTightness": "Zoom tightness",
+    "goToShot": "Go to shot",
+    "goToShotHint": "Bring the canvas to where the camera will be while this element draws",
+    "setFromBoundary": "Set from boundary",
+    "setFromBoundaryHint": "Record the dashed boundary on the canvas as the camera shot for this element",
+    "camHelp": {
+      "previous": "Stays: the camera keeps the previous shot for this element. To start a new shot here, pan or zoom the canvas until the dashed boundary frames what you want, then press Set from boundary.",
+      "custom": "This element starts a new shot (the teal outline on the canvas when it differs from the boundary). To change it: Go to shot, pan or zoom the canvas, then Set from boundary.",
+      "whole": "The camera pulls back to show every element.",
+      "scene": "The camera frames everything in this scene.",
+      "auto": "The camera zooms in on this element by itself."
+    }
+  },
+  "xform": {
+    "align": {
+      "left": "Align left",
+      "hcenter": "Align centre",
+      "right": "Align right",
+      "top": "Align top",
+      "vcenter": "Align middle",
+      "bottom": "Align bottom"
+    },
+    "spreadH": "Spread ↔",
+    "spreadHHint": "Even horizontal spacing",
+    "spreadV": "Spread ↕",
+    "spreadVHint": "Even vertical spacing",
+    "transform": "Transform",
+    "flipH": "Flip horizontally",
+    "flipV": "Flip vertically",
+    "unlock": "Unlock (Ctrl+L)",
+    "lock": "Lock position (Ctrl+L)",
+    "show": "Show (Ctrl+Shift+H)",
+    "hide": "Hide from the video (Ctrl+Shift+H)",
+    "ungroup": "Ungroup",
+    "ungroupHint": "Ungroup (Ctrl+Shift+G)",
+    "opacity": "Opacity",
+    "arrange": "Arrange",
+    "alignFrame": "Align to the video frame",
+    "stacking": "Stacking",
+    "toBack": "Send to back (Ctrl+[)",
+    "backward": "Send backward ([)",
+    "forward": "Bring forward (])",
+    "toFront": "Bring to front (Ctrl+])",
+    "layer": "layer {{layer}}",
+    "image": "Image",
+    "crop": {
+      "left": "Crop left",
+      "right": "Crop right",
+      "top": "Crop top",
+      "bottom": "Crop bottom"
+    },
+    "replaceImage": "Replace image…",
+    "resetCrop": "Reset crop",
+    "picture": "Picture",
+    "pictureSize": "{{width}} × {{height}} px. ",
+    "pictureHint": "Resize it with the corner handles on the canvas, or the scale value above.",
+    "style": "Style",
+    "ownColours": "Artwork keeps its own colours",
+    "oneColour": "Use one colour",
+    "stroke": "Stroke color",
+    "fill": "Fill color",
+    "strokeWidth": "Stroke width",
+    "fillAfter": "Fill after drawing"
+  },
+  "panels": {
+    "project": {
+      "title": "Project",
+      "name": "Name",
+      "size": "Video size",
+      "sizes": {
+        "wide": "16:9 · 1920 × 1080 (YouTube)",
+        "tall": "9:16 · 1080 × 1920 (Stories)",
+        "square": "1:1 · 1080 × 1080 (Square)"
+      },
+      "fps": "Frame rate",
+      "camera": "Camera",
+      "movement": "Camera movement",
+      "easeOut": "Ease out",
+      "linear": "Linear",
+      "cut": "Cut",
+      "fill": "Auto-framing — how much of the frame an element fills",
+      "zoomAtEnd": "Pull back to show everything at the end (otherwise it ends on the last shot)",
+      "endHold": "Hold final frame (seconds)",
+      "note": "Paper and the drawing hand are set from the toolbar on the left. Click an element on the canvas or in the strip below to edit it."
+    },
+    "video": {
+      "title": "Video",
+      "note": "{{duration}} s clip. It stays still while you edit, and plays in Camera view, Preview and the video.",
+      "startFrom": "Start from (seconds into the clip)",
+      "loop": "Loop (otherwise it stops on the last frame)",
+      "wait": "Wait for the clip to finish ({{duration}} s)",
+      "waitHint": "Set the pause so the board waits until the clip has played to the end",
+      "reading": "Reading the sound…",
+      "addSound": "Add its sound to the timeline",
+      "addSoundHint": "The board itself is silent: this puts the clip's sound on the timeline, where you can trim it or change its volume",
+      "presenter": "Make it a presenter in the corner",
+      "presenterHint": "A talking head: the clip goes in a circle in the bottom-right corner, stays there when the camera moves, and its sound goes on the Voice lane",
+      "added": "Added to the {{lane}} lane, starting with the clip. If you move the clip, move its sound too.",
+      "voiceLane": "Voice",
+      "sfxLane": "Sfx",
+      "noSound": "Could not read the sound of this video."
+    },
+    "text": {
+      "title": "Text",
+      "content": "Content",
+      "updating": "Updating…",
+      "update": "Update text",
+      "failed": "Could not regenerate text.",
+      "bold": "Bold",
+      "italic": "Italic",
+      "alignLeft": "Align left",
+      "alignCenter": "Align centre",
+      "alignRight": "Align right",
+      "rtlHint": "Right-to-left text (Hebrew and similar; Arabic letters are not joined)",
+      "addFont": "Font…",
+      "addFontHint": "Add a TTF/OTF font of your own (for other languages or styles); it is saved with the project",
+      "fontFailed": "Could not read that font ({{error}}). TTF and OTF files work; WOFF2 does not.",
+      "fontFailedPlain": "Could not read that font.",
+      "rtlNote": "The bundled fonts only cover Latin letters — characters they lack show as boxes. Add a font that has them (e.g. a Noto font for your script) with “Font…”.",
+      "lineSpacing": "Line spacing",
+      "letterSpacing": "Letter spacing",
+      "yours": "{{name}} (yours)",
+      "fonts": {
+        "caveat": "Caveat (handwritten)",
+        "shadows": "Shadows Into Light (marker)",
+        "inter": "Inter (clean sans)"
+      },
+      "noCjkFont": "This text has Chinese, Japanese or Korean letters, and no font with them was found on this computer. Add one with “Font…” (a TTF or OTF file)."
+    }
+  },
+  "export": {
+    "title": "Export",
+    "custom": "Custom",
+    "phase": {
+      "loading": "Preparing…",
+      "capturing": "Rendering frames…",
+      "encoding": "Mixing audio…",
+      "finishing": "Writing file…"
+    },
+    "formats": {
+      "pngSequence": "PNG frames",
+      "png": "Snapshot"
+    },
+    "unavailable": "Video export unavailable.",
+    "unavailableNote": "This browser has no built-in video encoder and the page is not cross-origin isolated, so the fallback encoder can't run either. GIF, PNG frames and snapshots still work.",
+    "format": "Format",
+    "size": "Size",
+    "render": "Render",
+    "whole": "Whole project",
+    "sceneOnly": "{{name}} only ({{start}}s – {{end}}s)",
+    "subtitles": "Subtitles",
+    "showSubtitles": "Show in the video",
+    "saveSrt": "Save .srt",
+    "height": "Height",
+    "gifFps": " (GIF plays at {{fps}} fps)",
+    "gpu": "Use the graphics card (GPU) to encode",
+    "gpuHint": "Encode on the graphics card's video encoder when it has one; DrawFlow falls back to the processor by itself if the card refuses.",
+    "note": {
+      "png": "Saves the frame at the current playhead position as a PNG.",
+      "pngSequence": "Every frame as a numbered PNG inside a ZIP — for compositing elsewhere.",
+      "gif": "Animated GIF, no audio. Keep it short and small; 480p or less is best.",
+      "native": "Rendered with the built-in video encoder (on the graphics card when it has one) — a 30 s clip usually takes under a minute.",
+      "software": "This browser has no built-in encoder; the slower software encoder will be used."
+    },
+    "retry": "Retry export",
+    "start": "Start export",
+    "keepOpen": "Keep this tab open while exporting.",
+    "done": "Done — {{size}} MB in {{seconds}}s",
+    "software": " (software encoder)",
+    "onGpu": " · encoded on the graphics card",
+    "onCpu": " · encoded on the processor",
+    "download": "Download {{file}}",
+    "another": "Export another",
+    "showDetails": "Show export details",
+    "hideDetails": "Hide export details",
+    "copyDetails": "Copy export details",
+    "copied": "Copied"
+  },
+  "tours": {
+    "start": {
+      "title": "Getting started",
+      "blurb": "From an empty board to a downloaded video in seven tips.",
+      "s1": {
+        "title": "Add pictures",
+        "body": "Everything begins on the left. The Library holds 5,000 pictures, shapes and people — search for what you mean (\"idea\", \"rocket\", \"teacher\") and click one to put it on the board."
+      },
+      "s2": {
+        "title": "Write on the board",
+        "body": "Text is drawn letter by letter with the hand, in real handwriting fonts. Type it, pick a size and font, and it lands next to what you already have."
+      },
+      "s3": {
+        "title": "Arrange things on the paper",
+        "body": "Drag an element to move it; pull a corner to resize; drag empty paper to pan; wheel to zoom. The dashed rectangle is the camera — what the video will show from here."
+      },
+      "s4": {
+        "title": "This is the order they are drawn",
+        "body": "The strip is your storyboard: one card per element, grouped by scene. Drag cards to reorder, double-click a name to rename, right-click for everything else."
+      },
+      "s5": {
+        "title": "Timing and animation",
+        "body": "Select an element and this panel shows how long it takes to draw, how long it holds, how it enters and leaves, and where the camera goes while it is drawn."
+      },
+      "s6": {
+        "title": "Watch it",
+        "body": "Preview plays the whole thing from the start, with the hand, the camera moves and the sound. Space pauses and resumes; the timeline at the bottom shows where you are."
+      },
+      "s7": {
+        "title": "Download the video",
+        "body": "MP4, WebM or GIF, up to 4K, rendered entirely on your machine — nothing is uploaded. Projects also save themselves in the browser as you work."
+      }
+    },
+    "library": {
+      "title": "Library & pictures",
+      "blurb": "Search, categories, colour, people and your own uploads.",
+      "s1": {
+        "title": "One search for everything",
+        "body": "Type what you mean. Plurals, synonyms and typos are understood (\"bulb\" finds light bulbs, \"rocet\" finds rockets). Results are grouped: your uploads, illustrations, shapes and icons."
+      },
+      "s2": {
+        "title": "Pictures, Shapes, People, Uploads",
+        "body": "Pictures are the big library; Shapes are basic geometry and icons; People collects poses, expressions, gestures and roles; Uploads is your own SVG, PNG and JPG artwork."
+      },
+      "s3": {
+        "title": "Browse by category",
+        "body": "Illustrations are detailed flat scenes; Cartoons are hand-drawn characters; the rest are clean line icons that the hand draws stroke by stroke. Star anything to keep it under Favourites."
+      },
+      "s4": {
+        "title": "Black or colour",
+        "body": "Most glyphs exist in a colour version too. Tick this and they are shown and added in colour; leave it off for a classic black whiteboard look."
+      },
+      "s5": {
+        "title": "Your own artwork",
+        "body": "Drop any SVG, PNG or JPG onto the board, or use the Uploads tab. SVGs are drawn as vector strokes; photos are revealed with a scribble, wipe or radial reveal — or turned into a doodle by the AI tab, offline."
+      }
+    },
+    "timeline": {
+      "title": "Timeline & timing",
+      "blurb": "Retime, reorder, markers, audio lanes and zoom.",
+      "s1": {
+        "title": "Play, pause, jump",
+        "body": "Play from the playhead, or jump to the start and end. The time readout on the right shows position and total length."
+      },
+      "s2": {
+        "title": "The ruler",
+        "body": "Click to move the playhead. Double-click (or press M) to drop a marker — a named point everything snaps to. Drag markers to move them; right-click to rename or delete."
+      },
+      "s3": {
+        "title": "Elements on a real time axis",
+        "body": "Each block is an element: a light lead-in (camera travel), the drawing, then the hold. Drag the edges to retime, drag the block to reorder. Elements always play one after another — tick \"start together with the previous\" in the Inspector to draw two at once."
+      },
+      "s4": {
+        "title": "Audio lanes",
+        "body": "Music, voice and sound effects sit on their own lanes. Drag clips to move them (they never overlap), drag the ends to trim, S splits at the playhead. Clips stay on the lane they belong to."
+      },
+      "s5": {
+        "title": "Show a lane before it has clips",
+        "body": "Lanes appear when they have something on them; tick one here to show it early so you can drop files straight onto it."
+      },
+      "s6": {
+        "title": "Zoom the timeline",
+        "body": "Ctrl+wheel over the timeline zooms around the cursor; the buttons step in and out; \"fit\" shows the whole project. Drag the bar above the timeline to make it taller."
+      }
+    },
+    "scenes": {
+      "title": "Scenes",
+      "blurb": "Group the story into scenes with transitions.",
+      "s1": {
+        "title": "Scenes group the strip",
+        "body": "Cards are grouped under a coloured scene header. Click the header to jump to the scene, double-click to rename it, right-click for transition, paper, duplicate, reorder or delete."
+      },
+      "s2": {
+        "title": "Add a scene",
+        "body": "A new scene starts on fresh paper to the right of everything so far — the camera glides there, and the elements you add next belong to it. Right-click a card to move it into another scene."
+      },
+      "s3": {
+        "title": "Transitions",
+        "body": "Right-click a scene header and choose \"Scene settings\": cut, fade or wipe into the scene, its length, whether the board is cleared first, and a paper style just for that scene. Elements set to \"Scene\" camera frame the whole scene while they draw."
+      }
+    },
+    "camera": {
+      "title": "Camera",
+      "blurb": "What the video shows, and when it moves.",
+      "s1": {
+        "title": "Edit view and Camera view",
+        "body": "Edit view is the infinite paper. Camera view shows exactly what the video shows at the current time — use it to check framing before you export."
+      },
+      "s2": {
+        "title": "The dashed boundary",
+        "body": "In Edit view the dashed rectangle is the camera. Pan or zoom the canvas and the boundary moves with you; elements you add share that shot until you pan away, so you build the video one shot at a time."
+      },
+      "s3": {
+        "title": "Per-element framing",
+        "body": "Select an element: under Camera choose Stay (keep the previous shot), This shot, Zoom to it, Scene or All. \"Go to shot\" brings the canvas to that framing; aim the boundary and \"Set from boundary\" records it."
+      },
+      "s4": {
+        "title": "How the camera moves",
+        "body": "Project settings (nothing selected) has the camera movement style — ease out, linear or a hard cut — and how much of the frame an element fills when zooming to it. The \"Transition\" seconds on an element is the travel time."
+      }
+    },
+    "voice": {
+      "title": "Voice, music & sound",
+      "blurb": "Record, import, AI voices, sound effects and fit-to-narration.",
+      "s1": {
+        "title": "The Voice tool",
+        "body": "Record a voiceover while the scribe plays, upload a recording, or type text for an AI voice. Music and sound effects are here too."
+      },
+      "s2": {
+        "title": "Record while it plays",
+        "body": "Press Record: playback starts from the playhead and your microphone is recorded onto the Voice lane. Anything already on the lane underneath is trimmed or split — like a real editor."
+      },
+      "s3": {
+        "title": "Edit clips on the lanes",
+        "body": "Drag to move, drag the ends to trim, S to split, and the Inspector gives volume, fades, mute, solo, normalise and background-noise clean-up."
+      },
+      "s4": {
+        "title": "Fit the drawing to the narration",
+        "body": "In the Voice tool, \"Fit to narration\" retimes every element to the phrases of your voiceover — from the pauses it hears (offline) or from a transcript (Whisper with a Groq or OpenAI key)."
+      }
+    },
+    "ai": {
+      "title": "AI assistant",
+      "blurb": "Create elements, whole scripts with narration, and photo doodles.",
+      "s1": {
+        "title": "Bring your own key",
+        "body": "The AI tab works with Anthropic, OpenAI, Groq or Gemini — keys stay in this browser and go only to that provider. Groq and Gemini have free tiers. Set them under the gear."
+      },
+      "s2": {
+        "title": "Create · Script · Photo",
+        "body": "Create: describe what should be on the board and get pictures, text and drawings to add. Script: paste a script or a topic and get whole scenes, optionally narrated and timed to the voice. Photo: turn a photo into a doodle (offline) or a cartoon (with an image model)."
+      },
+      "s3": {
+        "title": "Who does what",
+        "body": "Text and scripts use the provider with the radio button; pictures use the provider under \"Pictures\"; voices are picked per request. If something fails, the dialog says which setting was involved."
+      }
+    },
+    "hand-paper": {
+      "title": "Hands & paper",
+      "blurb": "Choose the drawing hand and the board it draws on.",
+      "s1": {
+        "title": "The drawing hand",
+        "body": "Marker, pen or chalk, each as a right or a left hand — or upload a photo of your own hand and click where the pen tip is. An element can have its own hand under Animation."
+      },
+      "s2": {
+        "title": "The paper",
+        "body": "Plain, grid, dots, lined, cream, chalkboard or kraft, in any colour. Scenes can override it. Chalkboard turns the default ink white."
+      }
+    },
+    "layers": {
+      "title": "Layers & selection",
+      "blurb": "Stacking, lock, hide, group and multi-select.",
+      "s1": {
+        "title": "The Layers panel",
+        "body": "Every element, top-most first. Drag the grip to change the order (that is also the draw order), lock things you keep grabbing by accident, hide things you are not sure about — hidden elements take no time and stay out of the video."
+      },
+      "s2": {
+        "title": "Selecting several",
+        "body": "Shift-click adds to the selection, Shift-drag on empty paper draws a marquee, Ctrl+A selects all. With several selected you can align, distribute, group and draw them together."
+      }
+    },
+    "export": {
+      "title": "Download video",
+      "blurb": "Formats, sizes, single scenes and speed.",
+      "s1": {
+        "title": "Export",
+        "body": "MP4 (H.264) and WebM (VP9) use the browser's own encoders, several in parallel; GIF and PNG sequences are there too. Pick 720p to 4K or any height, the whole project or one scene, and cancel any time."
+      },
+      "s2": {
+        "title": "Check before you render",
+        "body": "Preview and Camera view show exactly what will be rendered. Shift+F opens a full-screen preview."
+      }
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "blurb": "Every shortcut, shown where it applies.",
+      "s1": {
+        "title": "Playback",
+        "body": "Space is the one to remember; the rest step through time and drop markers."
+      },
+      "s2": {
+        "title": "Editing",
+        "body": "Standard editing keys work on the selection; the brackets change stacking."
+      },
+      "s3": {
+        "title": "Canvas",
+        "body": "Moving around the paper and framing things."
+      },
+      "s4": {
+        "title": "Audio",
+        "body": "With a clip selected."
+      },
+      "s5": {
+        "title": "App",
+        "body": "Dialogs and the command palette, which can do anything in the app by name."
+      }
+    },
+    "ui": {
+      "tipOf": "Tip {{n}} of {{total}} · {{tour}}",
+      "aria": "{{tour}}: tip {{n}} of {{total}}",
+      "end": "End the tour (Esc)",
+      "endShort": "End the tour",
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "done": "Done"
+    }
+  },
+  "shortcuts": {
+    "groups": {
+      "Playback": "Playback",
+      "Editing": "Editing",
+      "Canvas": "Canvas",
+      "Audio": "Audio",
+      "App": "App"
+    },
+    "actions": {
+      "playPause": "Play / pause",
+      "startEnd": "Go to start / end",
+      "stepFrame": "Step one frame back / forward",
+      "fullscreen": "Full-screen preview",
+      "marker": "Add a marker at the playhead",
+      "undoRedo": "Undo / redo",
+      "copyCutPaste": "Copy / cut / paste",
+      "duplicate": "Duplicate",
+      "selectAll": "Select all",
+      "delete": "Delete selection",
+      "nudge": "Nudge 1 px / 10 px",
+      "group": "Group / ungroup",
+      "lock": "Lock / unlock",
+      "hide": "Hide / show",
+      "backForward": "Send backward / bring forward",
+      "backFront": "Send to back / bring to front",
+      "animation": "Copy / paste animation settings",
+      "deselect": "Deselect",
+      "motionPath": "While drawing a motion path: remove the last point / finish",
+      "pan": "Pan",
+      "marquee": "Marquee select",
+      "zoom": "Zoom",
+      "fit": "Fit everything / 100%",
+      "frameSelection": "Frame the selection",
+      "snap": "Toggle snap to grid",
+      "rulers": "Toggle rulers",
+      "split": "Split the selected clip at the playhead",
+      "palette": "Command palette",
+      "projects": "Projects & templates",
+      "export": "Export",
+      "versions": "Version history (projects save themselves)",
+      "help": "Keyboard shortcuts"
+    },
+    "keyLabels": {
+      "playPause": "Space",
+      "nudge": "Arrows / Shift+Arrows",
+      "pan": "Drag paper / Middle-drag",
+      "marquee": "Shift+drag paper",
+      "zoom": "Wheel / Ctrl+= / Ctrl+-"
+    }
+  },
+  "lib": {
+    "shapes": {
+      "rect": "Rectangle",
+      "rounded-rect": "Rounded",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "arrow": "Arrow",
+      "star": "Star",
+      "check": "Check",
+      "speech-bubble": "Bubble"
+    },
+    "addShape": "Add {{name}}",
+    "add": "Add {{name}}",
+    "shapesTitle": "Shapes",
+    "icons": "Icons",
+    "iconGroups": {
+      "Business": "Business",
+      "Education": "Education",
+      "Tech": "Tech",
+      "General": "General"
+    },
+    "faves": "★ Favourites",
+    "recent": "Recent",
+    "categories": {
+      "Illustrations": "Illustrations",
+      "Objects": "Objects",
+      "Business & Finance": "Business & Finance",
+      "Technology": "Technology",
+      "Education & Science": "Education & Science",
+      "Animals & Nature": "Animals & Nature",
+      "Food & Drink": "Food & Drink",
+      "Travel & Places": "Travel & Places",
+      "Activities": "Activities",
+      "Health & Safety": "Health & Safety",
+      "Symbols & Arrows": "Symbols & Arrows",
+      "Cartoons": "Cartoons"
+    },
+    "colourHint": "Glyphs that exist in colour are shown and added in colour",
+    "colour": "Colour versions where available",
+    "emptyFaves": "Star pictures to collect them here.",
+    "emptyRecent": "Pictures you use will show up here.",
+    "empty": "Nothing here.",
+    "loading": "Loading library…",
+    "credits": "Artwork: OpenMoji & Mega Doodles (CC BY-SA 4.0), Open Doodles & Open Peeps (CC0), Tabler Icons, Health Icons, Flowbite & illlustrations.co (MIT) — see CREDITS.",
+    "yourUploads": "Your uploads",
+    "illustrations": "Illustrations",
+    "shapesIcons": "Shapes & icons",
+    "search": "Search {{total}} pictures, shapes, people, uploads…",
+    "searchHint": "Search words are English for now (rocket, idea, teacher).",
+    "clear": "Clear search",
+    "fromPlugins": "From plugins",
+    "noMatch": "Nothing matches “{{query}}”. Try a simpler word — the search understands synonyms (idea → light bulb), plurals and small typos.",
+    "tabs": {
+      "pictures": "Pictures",
+      "shapes": "Shapes",
+      "people": "People",
+      "uploads": "Uploads"
+    },
+    "up": {
+      "unfave": "Remove from favourites",
+      "fave": "Add to favourites",
+      "name": "Name",
+      "tags": "Tags, comma separated",
+      "addItem": "Add \"{{name}}\"",
+      "edit": "Rename or tag \"{{name}}\"",
+      "delete": "Delete \"{{name}}\" from uploads",
+      "importing": "Importing…",
+      "importingPack": "Importing pack… {{done}}/{{total}}",
+      "noPictures": "No pictures found in \"{{file}}\".",
+      "readingPdf": "Reading PDF… page {{done}}/{{total}}",
+      "reading": "Reading {{file}}…",
+      "importFailed": "Could not import this file.",
+      "addFailed": "Could not add this picture.",
+      "packing": "Packing…",
+      "drop": "Upload pictures or videos (PNG, JPG, SVG, MP4, PDF…)",
+      "importPack": "Import pack",
+      "importPackHint": "Import an asset pack (.zip of pictures, optional manifest.json)",
+      "exportPack": "Export pack",
+      "exportPackHint": "Download every upload as a shareable pack",
+      "saved": "{{count}} saved",
+      "note": "Pictures and videos you upload are kept here until you delete them. Drop a PDF to import its pages, or a .zip pack of pictures."
+    },
+    "layers": {
+      "empty": "Nothing on the board yet.",
+      "drawn": "{{label}} — drawn {{n}}",
+      "onTop": " (on top)",
+      "drag": "Drag to change the order",
+      "group": "group",
+      "layer": "layer {{layer}}",
+      "up": "Move up (drawn later, on top)",
+      "down": "Move down (drawn earlier, underneath)",
+      "unlock": "Unlock",
+      "lock": "Lock",
+      "show": "Show in the video",
+      "hide": "Hide from the video"
+    },
+    "hand": {
+      "default": "Project default",
+      "none": "No hand",
+      "noneSub": "Lines draw themselves",
+      "auto": "auto",
+      "names": {
+        "marker": "Marker",
+        "pen": "Pen",
+        "chalk": "Chalk"
+      },
+      "descriptions": {
+        "marker": "Black felt-tip — classic whiteboard look",
+        "pen": "Ballpoint pen — notebook feel",
+        "chalk": "White paint marker — for chalkboards"
+      },
+      "right": "{{name}} · right hand",
+      "left": "{{name}} · left hand",
+      "rightSub": "{{description}} — right-handed, arm from the right",
+      "leftSub": "{{description}} — left-handed, arm from the left",
+      "myHand": "My hand",
+      "clickTip": "Click exactly where the pen touches the paper.",
+      "name": "Name",
+      "size": "Size on screen (fraction of the frame height)",
+      "use": "Use this hand",
+      "remove": "Remove \"{{name}}\"",
+      "addOwn": "Add your own hand…",
+      "note": "This hand draws every element unless you pick a different one for a specific element in its Animation settings.",
+      "movement": "Movement",
+      "smoothing": "Smoothing — 0 sits exactly on the stroke, higher glides",
+      "offsetX": "Offset →",
+      "offsetY": "Offset ↓",
+      "offsetNote": "Offset nudges the hand picture relative to the pen tip (as a fraction of its height) when a custom photo's tip is slightly off.",
+      "choosePhoto": "Choose a hand photo (PNG or WebP with a transparent background)"
+    },
+    "scene": {
+      "name": "Scene name",
+      "starts": "When this scene starts",
+      "cut": "Cut",
+      "fade": "Fade",
+      "wipe": "Wipe",
+      "length": "Transition length",
+      "clear": "Clear the board when this scene starts",
+      "paper": "Paper for this scene",
+      "sameAsProject": "Same as project",
+      "paperColour": "Paper colour for this scene",
+      "bgWhole": "The whole video's background picture shows in this scene. Choose one to give this scene its own.",
+      "bgNote": "A photo or illustration that fills the video frame behind this scene.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "duplicate": "Duplicate",
+      "select": "Select elements",
+      "camera": "Camera: whole scene",
+      "cameraHint": "Frame the camera on this whole scene for every element in it",
+      "delete": "Delete",
+      "count_one": "{{count}} element in this scene.",
+      "count_other": "{{count}} elements in this scene.",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteAlso_one": "Also delete its {{count}} element? Keep moves it to the previous scene.",
+      "deleteAlso_other": "Also delete its {{count}} elements? Keep moves them to the previous scene.",
+      "empty": "This scene is empty.",
+      "deleteToo": "Delete elements too",
+      "keep": "Keep elements"
+    },
+    "papers": {
+      "plain": "Plain",
+      "cream": "Cream",
+      "grid": "Grid",
+      "dots": "Dots",
+      "lined": "Lined",
+      "kraft": "Kraft",
+      "chalkboard": "Chalkboard"
+    },
+    "paperColour": "Paper colour",
+    "text": {
+      "failed": "Could not generate text paths.",
+      "yours": "Your text",
+      "placeholder": "Type something…",
+      "adding": "Adding…",
+      "add": "Add to canvas",
+      "note": "The handwritten font looks most convincing when drawn. Text is written letter by letter by the animated hand; \"Typewriter\" in the Animation tab types it out instead."
+    },
+    "people": {
+      "poses": "Poses",
+      "posesHint": "Sketchy full-body people: sitting, reading, running, dancing, meditating…",
+      "faces": "Expressions",
+      "facesHint": "Faces for reactions and moods",
+      "gestures": "Gestures & hands",
+      "gesturesHint": "Pointing, waving, thumbs up, handshakes…",
+      "roles": "People & roles",
+      "rolesHint": "Students, workers, professionals…",
+      "search": "Search characters…",
+      "loading": "Loading…"
+    },
+    "bg": {
+      "failed": "Could not read this picture.",
+      "title": "Background picture",
+      "reading": "Reading…",
+      "change": "Change picture…",
+      "cover": "Fill the frame",
+      "contain": "Whole picture",
+      "strength": "Strength (lower it so drawings stand out)",
+      "choose": "Choose a picture…",
+      "remove": "Remove picture",
+      "notPicture": "Choose a picture (PNG, JPG, WebP).",
+      "fills": "It fills the video frame behind your drawings. Camera view shows it as the video will.",
+      "defaultNote": "A photo or illustration that fills the video frame behind your drawings.",
+      "projectNote": "A photo or illustration behind the whole video. Each scene can have its own: right-click a scene, then Scene settings."
+    }
+  },
+  "dlg": {
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "noFill": "No fill — click to enable",
+    "ruler": {
+      "seek": "Seek",
+      "hint": "Drag to seek · double-click to add a marker (M)",
+      "marker": "{{name}} — {{time}}s · drag to move, click to edit",
+      "colour": "Colour {{c}}",
+      "deleteMarker": "Delete marker"
+    },
+    "track": {
+      "transition": "Transition (camera move) before this element",
+      "drawing": "Drawing time",
+      "pause": "Pause after"
+    },
+    "full": {
+      "exit": "Exit full screen"
+    },
+    "problem": {
+      "whatToDo": "What you can do",
+      "hideMsg": "Hide the provider's message",
+      "showMsg": "Show the provider's message",
+      "copy": "Copy",
+      "aiSettings": "AI settings"
+    },
+    "projects": {
+      "title": "Projects",
+      "mine": "My projects",
+      "templates": "Templates",
+      "versions": "Version history",
+      "newBlank": "New blank project",
+      "fromTemplate": "Start from a template",
+      "liveHere": "Projects live in this browser; use “Save to file…” to back one up.",
+      "none": "No saved projects yet.",
+      "open": "Open",
+      "noPreview": "no preview yet",
+      "empty": "empty",
+      "isOpen": " (open)",
+      "elements_one": "{{count}} element",
+      "elements_other": "{{count}} elements",
+      "seconds": "{{s}} s",
+      "today": "today {{time}}",
+      "duplicate": "Duplicate",
+      "builtIn": "Built in",
+      "building": "Building…",
+      "scenes_one": "~{{s}} s · {{count}} scene",
+      "scenes_other": "~{{s}} s · {{count}} scenes",
+      "yours": "Yours",
+      "noYours": "Save any project or scene as a template from the project menu and it will appear here. Share templates by saving them to a file.",
+      "addScene": "Add this scene to the current project",
+      "startFrom": "Start a new project from this template",
+      "template": "template",
+      "sceneKind": "scene · adds to the current project",
+      "projectKind": "project",
+      "deleteTemplate": "Delete template",
+      "versionsHint": "A version is kept every few minutes while you work (and whenever you choose “Save version”). Restoring replaces the current state; undo brings it back.",
+      "noVersions": "No versions yet — they appear after a few minutes of editing.",
+      "nothing": "Nothing to version yet.",
+      "restore": "Restore",
+      "deleteVersion": "Delete version",
+      "files": "Files: use the project menu to save to / open a .drawflow.json.",
+      "deleteName": "Delete “{{name}}”?",
+      "deleteProject": "The project and its version history are removed from this browser. This cannot be undone.",
+      "cannotUndo": "This cannot be undone."
+    },
+    "plugins": {
+      "title": "Plugins",
+      "installed": "Installed",
+      "none": "No plugins yet.",
+      "enabled": "Enabled",
+      "inline": "inline code",
+      "reload": "Reload",
+      "remove": "Remove",
+      "registered": "Registered",
+      "effects_one": "{{count}} effect",
+      "effects_other": "{{count}} effects",
+      "providers_one": "{{count}} asset provider",
+      "providers_other": "{{count}} asset providers",
+      "exporters_one": "{{count}} exporter",
+      "exporters_other": "{{count}} exporters",
+      "panels_one": "{{count}} panel",
+      "panels_other": "{{count}} panels",
+      "effectList": "Effects: {{list}}",
+      "trust": "Plugins run with full access to this page. Only install code you trust. Removing a plugin takes full effect after a reload.",
+      "fromUrl": "Add from a URL (ES module)",
+      "add": "Add",
+      "paste": "Or paste plugin code",
+      "installPasted": "Install pasted code",
+      "example": "Use the example",
+      "apiHint": "A plugin default-exports <c>{ id, name, setup(api) }</c>. In <c>setup</c>, call <c>api.plugins.registerEffect</c>, <c>registerAssetProvider</c>, <c>registerExporter</c> or <c>registerPanel</c>. The full API is documented in docs/plugins.md."
+    },
+    "tpl": {
+      "explainer": {
+        "name": "Explainer",
+        "desc": "Problem → idea → how it works → result. The classic whiteboard explainer arc."
+      },
+      "youtube-intro": {
+        "name": "YouTube intro",
+        "desc": "A 10-second channel opener: name, tagline, subscribe."
+      },
+      "educational": {
+        "name": "Educational lesson",
+        "desc": "Title, three key points with pictures, and a recap."
+      },
+      "product-demo": {
+        "name": "Product demo",
+        "desc": "Introduce a product, show three features, end with a call to action."
+      },
+      "business": {
+        "name": "Business presentation",
+        "desc": "Agenda, numbers, a plan and next steps — clean sans-serif text."
+      },
+      "social": {
+        "name": "Social media (vertical)",
+        "desc": "A 9:16 clip with a hook, a punchline and a follow prompt."
+      },
+      "training": {
+        "name": "Training video",
+        "desc": "Step-by-step instructions with numbered steps and a safety note."
+      },
+      "marketing": {
+        "name": "Marketing promo",
+        "desc": "Offer, benefits, urgency: a punchy 20-second promo."
+      }
+    },
+    "layersHint": "Top-most first — drag the grip or use the arrows to reorder. Numbers are the drawing order; double-click to rename.",
+    "trimStart": "Trim start",
+    "trimEnd": "Trim end",
+    "trackEmpty": "Elements — drag edges to retime, drag blocks to reorder",
+    "film": {
+      "transition": "Transition: camera travel time into this element",
+      "customCam": "Custom camera framing",
+      "playHere": "Play from here",
+      "animate": "Animate (draw) time",
+      "pause": "Pause after",
+      "empty": "Elements you add will appear here in the order they are drawn"
+    },
+    "restored": "Restored your last session"
+  },
+  "cmd": {
+    "placeholder": "Type a command…",
+    "none": "No matching command.",
+    "groups": {
+      "playback": "Playback",
+      "project": "Project",
+      "edit": "Edit",
+      "entrance": "Entrance (selection)",
+      "emphasis": "Emphasis (selection)",
+      "exit": "Exit (selection)",
+      "scenes": "Scenes",
+      "view": "View",
+      "help": "Help",
+      "paper": "Paper",
+      "hand": "Hand"
+    },
+    "preview": "Preview from the start",
+    "fullscreen": "Full-screen preview",
+    "marker": "Add marker at playhead",
+    "export": "Export video…",
+    "projects": "Projects, templates & history…",
+    "templates": "New from template…",
+    "versions": "Version history…",
+    "save": "Save checkpoint now",
+    "undo": "Undo",
+    "redo": "Redo",
+    "selectAll": "Select all",
+    "duplicate": "Duplicate selection",
+    "delete": "Delete selection",
+    "group": "Group selection",
+    "lock": "Lock / unlock selection",
+    "hide": "Hide / show selection",
+    "together": "Draw selection together with previous",
+    "addScene": "Add scene",
+    "fit": "Fit everything",
+    "frameSel": "Frame the selection",
+    "editView": "Edit view",
+    "cameraView": "Camera view",
+    "rulersShow": "Show rulers",
+    "rulersHide": "Hide rulers",
+    "snapOn": "Enable snap to grid",
+    "snapOff": "Disable snap to grid",
+    "guidesOn": "Enable smart guides",
+    "guidesOff": "Disable smart guides",
+    "statsShow": "Show performance stats",
+    "statsHide": "Hide performance stats",
+    "lowqOn": "Enable low-quality preview",
+    "lowqOff": "Disable low-quality preview",
+    "themeLight": "Theme: light",
+    "themeDark": "Theme: dark",
+    "themeSystem": "Theme: follow system",
+    "shortcuts": "Keyboard shortcuts",
+    "paper": "Paper: {{name}}",
+    "hand": "Hand: {{name}}",
+    "handNone": "Hand: none"
+  },
+  "lv": {
+    "apps": {
+      "voicestudio": {
+        "badge": "Recommended",
+        "what": "An easy installer with a window of its own. Clones a voice from a few seconds of audio, designs new voices from a description, many languages.",
+        "need1": "Windows 10 / 11 (also macOS, Linux)",
+        "need2": "About 10 GB free disk — the app plus its voice models",
+        "need3": "An NVIDIA graphics card makes it fast; without one it runs on the processor, slower",
+        "file": "On Windows, download the file ending in “-win-x64.exe” and run it."
+      },
+      "qwentts": {
+        "badge": "Lightweight",
+        "what": "A small speech server for Qwen3-TTS voices with cloning. Fits graphics cards with 2–4 GB of memory.",
+        "need1": "Windows with an NVIDIA graphics card",
+        "need2": "About 0.5–0.7 GB download plus a voice-model file",
+        "need3": "You start its speech server (tts-server) yourself — see its page",
+        "file": "Download the .zip, unpack it and follow the steps on its page to start tts-server."
+      }
+    },
+    "title": "Offline voice — set up once",
+    "intro": "Realistic and cloned voices made on your own computer. A free voice app does the speaking and DrawFlow sends it the text: nothing goes to the internet, no API key, no cost per word.",
+    "yourApp": "your voice app",
+    "connected": "Connected to {{name}}. You can generate offline voice now.",
+    "connectedVoices_one": "Connected to {{name}} — {{count}} voice ready. You can generate offline voice now.",
+    "connectedVoices_other": "Connected to {{name}} — {{count}} voices ready. You can generate offline voice now.",
+    "looking": "Looking for a voice app on this computer…",
+    "answeredBut": "The voice app answered, but: {{message}}. Check that a voice model is installed and loaded in it.",
+    "noneYet": "No voice app is running on this computer yet. Follow the three steps below — it takes a few minutes, once.",
+    "step1": "1 · Download one voice app (free)",
+    "download": "Download {{name}}",
+    "iUse": "I use this one",
+    "step2": "2 · Install it and open it",
+    "step2Body": "The first start downloads its voice model, which can take a few minutes. Wait until the app says it is ready. To use your own voice, clone it there — it then shows up in DrawFlow's voice list.",
+    "step3": "3 · Keep it open and press “Check again”",
+    "step3Body": "DrawFlow finds it on this computer, loads its voices and adds <b>Offline</b> voice to the Voice panel and to script narration. The app must be running whenever you generate a voice.",
+    "browser": "You are using DrawFlow in a web browser. Browsers only let a page talk to an app on your computer if that app allows it (CORS). The DrawFlow desktop app needs no such setup.",
+    "hideAddress": "Hide address",
+    "otherAddress": "The app uses a different address?",
+    "address": "Address",
+    "help": "{{name}} help page",
+    "start": "Start using it",
+    "checking": "Checking…",
+    "checkAgain": "Check again"
+  },
+  "audio": {
+    "ai": {
+      "title": "AI voice",
+      "online": "Online",
+      "offlineFree": "Offline (free)",
+      "say": "What should the voice say?",
+      "needKey": "Online voices need an OpenAI, Groq or Gemini key — add one under AI → gear. Or use the <b>Offline</b> tab: free, private, runs on this computer.",
+      "service": "Service",
+      "voice": "Voice",
+      "builtIn": "Built-in voice",
+      "app": "Voice app (cloning)",
+      "webOnly": "The ready-to-use built-in voice comes with the DrawFlow desktop app. Here you can use a voice app on this computer.",
+      "downloading": "Downloading the voice model… {{percent}}%",
+      "ready": "Ready — works without internet, nothing to install",
+      "firstUse": "Downloads once on first use (about 92 MB), then works offline",
+      "yourApp": "your voice app",
+      "connected": "Connected to {{name}} on this computer",
+      "looking": "Looking for a voice app on this computer…",
+      "problem": "{{name}} answered with a problem",
+      "noApp": "No voice app found on this computer",
+      "reload": "Check again and reload the voices",
+      "setUp": "Set up",
+      "englishOnly": "English voices, made on this computer. For your own cloned voice, use a <a>voice app</a>.",
+      "help": "What is this? Download & setup help",
+      "preparing": "Preparing the built-in voice…",
+      "generating": "Generating…",
+      "generate": "Generate voice at {{at}} s",
+      "generateOffline": "Generate offline voice at {{at}} s",
+      "clipName": "AI voice — {{text}}"
+    },
+    "cantDecode": "Could not decode this audio file.",
+    "noSpeech": "No speech found on the voice lane.",
+    "matched": "Matched {{elements}} elements to {{phrases}} phrases.",
+    "needTranscriber": "Add a Groq or OpenAI key for transcription.",
+    "transcribed": "Transcribed {{sentences}} sentences; matched {{elements}} elements.",
+    "voiceover": "Voiceover",
+    "recordHint": "The scribe plays from the playhead while you narrate; the take lands on the Voice lane",
+    "recordFrom": "Record from {{at}} s",
+    "cameraHint": "Camera and microphone: you appear in a circle in the corner while the board plays, and your voice goes on the Voice lane",
+    "camera": "Record yourself on camera",
+    "upload": "Upload a recording (MP3, WAV, M4A…) at {{at}} s",
+    "music": "Music",
+    "addMusic": "Add music (MP3, WAV, M4A…) — starts at 0 s",
+    "sfx": "Sound effects",
+    "preview": "Preview",
+    "addAt": "Add at {{at}} s",
+    "ownSfx": "Add your own effect at {{at}} s",
+    "sfxNames": {
+      "pop": "Pop",
+      "click": "Click",
+      "whoosh": "Whoosh",
+      "swish": "Swish (short)",
+      "ding": "Ding",
+      "chime": "Chime (two notes)",
+      "scribble": "Pen scribble",
+      "erase": "Eraser rub",
+      "drum": "Drum hit",
+      "rise": "Rising tone",
+      "success": "Success",
+      "error": "Wrong buzz"
+    },
+    "sync": "Sync with narration",
+    "pausesHint": "Detect the pauses in the voiceover and give each element one phrase (offline)",
+    "fitPauses": "Fit to pauses",
+    "sentencesHint": "Transcribe the voiceover (Groq or OpenAI Whisper) and align elements to its sentences",
+    "transcribing": "Transcribing…",
+    "fitSentences": "Fit to sentences (AI)",
+    "fitNote": "Each element's drawing time and pause are retimed so element 1 goes with phrase 1, and so on. Undo (Ctrl+Z) puts the old timing back.",
+    "onTimeline": "On the timeline",
+    "clip": {
+      "words": "Words spoken (for subtitles)",
+      "wordsPlaceholder": "Type or paste what is said in this clip.",
+      "sendHint": "Send the audio to your transcription service and fill in the words",
+      "listening": "Listening…",
+      "writeWords": "Write the words from the audio",
+      "lanes": {
+        "voice": "Voiceover clip",
+        "music": "Music clip",
+        "sfx": "Sound effect"
+      },
+      "name": "Name",
+      "span": "{{from}} s → {{to}} s on the timeline · {{length}} s",
+      "ofFile": " of a {{file}} s file (from {{offset}} s)",
+      "splitHint": "Cut this clip in two at the playhead (S)",
+      "split": "Split",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "soloHint": "Hear only soloed clips",
+      "solo": "Solo",
+      "soloOn": "Solo on",
+      "normaliseHint": "Set the volume so the loudest moment peaks at 90%",
+      "normalise": "Normalise",
+      "moveInside": "Move the playhead inside the clip to split it.",
+      "cleanHint": "High-pass filter plus a noise gate: removes room noise between sentences",
+      "cleaning": "Cleaning…",
+      "clean": "Clean up background noise",
+      "cleanSuffix": " (clean)",
+      "volume": "Volume",
+      "fadeIn": "Fade in (s)",
+      "fadeOut": "Fade out (s)",
+      "startsAt": "Starts at (seconds on the timeline)",
+      "skip": "Skip from file start (s)",
+      "length": "Length (s)",
+      "scene": "Belongs to scene (moves with it)",
+      "noScene": "— none —",
+      "duplicate": "Duplicate",
+      "delete": "Delete"
+    }
+  },
+  "ai": {
+    "tabs": {
+      "create": "Create",
+      "script": "Script",
+      "photo": "Photo"
+    },
+    "settings": "AI settings (API keys, models)",
+    "status": {
+      "cartoons": "Cartoons via {{provider}} · {{model}} — doodles need no key",
+      "doodlesOffline": "Doodles work offline — cartoons need a Gemini or OpenAI key",
+      "text": "Text via {{provider}} · {{model}}",
+      "noKey": "No AI key set — photo → doodle still works offline"
+    },
+    "create": {
+      "describePicture": "Describe the picture to generate…",
+      "whatOnBoard": "What should go on the board? e.g. \"a lightbulb with a plant growing out of it\", or \"a 3-part scene about saving money\"",
+      "asPicture": "Generate a picture instead",
+      "picturesVia": "Pictures via {{provider}} · {{model}} (set under “Pictures” in AI settings)",
+      "picturesNeed": "Pictures need a Gemini or OpenAI key with an image model — see “Pictures” in AI settings",
+      "thinking": "Thinking…",
+      "generatePicture": "Generate picture",
+      "createElements": "Create elements",
+      "needKey": "Add an API key and pick a model in AI settings (gear above) — Groq and Gemini have free tiers.",
+      "picturesNeedSet": "Pictures need a Gemini or OpenAI key with an image model — set it in AI settings.",
+      "addPicture": "Add as picture",
+      "drawable": "Make it drawable",
+      "suggested": "Suggested elements",
+      "addAll": "Add all",
+      "text": "Text",
+      "sizeText": {
+        "title": "title text",
+        "normal": "body text",
+        "small": "small text"
+      },
+      "drawnByModel": "drawn by the model",
+      "fromLibrary_one": "from the library · {{count}} match",
+      "fromLibrary_other": "from the library · {{count}} matches",
+      "add": "Add"
+    },
+    "progress": {
+      "scene": "Scene {{n}} of {{total}}: “{{text}}”",
+      "building": "Building scene {{n}} of {{total}}: {{name}}",
+      "narrating": "Narrating {{what}}",
+      "placing": "Placing narration for scene {{n}} of {{total}}",
+      "done": "Done"
+    },
+    "photo": {
+      "name": "Photo",
+      "chooseType": "Choose a PNG, JPG or WebP photo.",
+      "cantSketch": "Could not sketch this photo.",
+      "chooseOther": "Choose a different photo",
+      "choose": "Choose a photo (PNG, JPG, WebP)",
+      "doodle": "Doodle (offline)",
+      "cartoon": "Cartoon (AI)",
+      "pressMake": "Press \"Make cartoon\"",
+      "detail": "Detail",
+      "lines": "Lines",
+      "strokes": "{{count}} strokes · runs in the app, no key needed",
+      "addDoodle": "Add doodle to canvas",
+      "cartoonsNeed": "Cartoons need a Gemini or OpenAI key with an image model — set it in AI settings (gear above).",
+      "another": "Make another",
+      "make": "Make cartoon",
+      "cartoonName": "{{name}} (cartoon)"
+    },
+    "script": {
+      "stop": "Stop",
+      "listen": "Listen to this scene's narration",
+      "failedScenes_one": "Narration could not be made for scene {{list}} — those scenes will be timed without a voice.",
+      "failedScenes_other": "Narration could not be made for scenes {{list}} — those scenes will be timed without a voice.",
+      "failed": "The narration could not be generated — you can still add the scenes without a voice, or try again.",
+      "stepPlan": "Planning the scenes",
+      "stepNarrate": "Generating the narration audio",
+      "stepReady": "Ready to add",
+      "stepBuild": "Building the scenes on the canvas",
+      "field": "Your script, or just a topic",
+      "placeholder": "e.g. \"Explain how a bill becomes law in 4 scenes\" — or paste the narration you already wrote.",
+      "addNarration": "Add narration — an AI voice speaks each scene and the drawing is timed to it",
+      "offlineVoice": "Narrate with a free offline voice on this computer — set it up",
+      "narration": "Narration: {{provider}} · {{voice}}",
+      "noNarration": "No narration",
+      "generateBoth": "Generate scenes & narration",
+      "generate": "Generate scenes",
+      "needKey": "Add an API key in the settings (gear) to use this.",
+      "downloadingVoice": "Downloading the built-in voice (one time, about 92 MB)… {{percent}}%",
+      "scenes_one": "{{count}} scene",
+      "scenes_other": "{{count}} scenes",
+      "spoken": " · {{s}} s of narration",
+      "addCanvas": "Add to canvas",
+      "discard": "Discard this plan and start again",
+      "startOver": "Start over",
+      "appended": "Scenes are appended to the current project with fade transitions; everything stays editable. Undo removes it all.",
+      "appendedVoice": "Scenes are appended to the current project with fade transitions, the narration goes on the Voice lane; everything stays editable. Undo removes it all."
+    },
+    "set": {
+      "title": "AI settings",
+      "intro": "Keys are stored only in this browser and sent directly to the provider you pick. The radio button chooses who handles text; pictures have their own choice at the bottom. Press <b>Models</b> after pasting a key: the best model for your plan is chosen and checked with a one-word request.",
+      "plan": "Plan",
+      "free": "Free tier",
+      "paid": "Paid",
+      "freeHint": "only models with free quota are offered",
+      "paidHint": "every model the key can reach",
+      "apiKey": "API key",
+      "hideKey": "Hide key",
+      "showKey": "Show key",
+      "modelsHint": "Fetch the model list, pick the best one for your plan and check that it answers",
+      "checking": "Checking…",
+      "models": "Models",
+      "model": "Model",
+      "choose": "— choose —",
+      "notOnPlan": "{{model}} (not on this plan)",
+      "typeModel": "press Models, or type a model id",
+      "answers": "✓ {{model}} answers with this key",
+      "hidden_one": " · {{count}} paid-only model hidden",
+      "hidden_other": " · {{count}} paid-only models hidden",
+      "images": "Images",
+      "chooseImage": "— choose an image model —",
+      "example": "e.g. {{model}}",
+      "noneFree": "None of the listed models is on the free tier — switch Plan to Paid.",
+      "noChat": "The provider listed no chat models for this key.",
+      "local": {
+        "connectedVoices_one": "✓ Connected — {{count}} voice loaded. Pick one in the voice card.",
+        "connectedVoices_other": "✓ Connected — {{count}} voices loaded. Pick one in the voice card.",
+        "connectedNoList": "✓ Connected. This app doesn't list its voices — type the voice names below.",
+        "noAnswer": "No voice app answered at this address — is it installed and running? See “Download & setup help”.",
+        "title": "Local voice app (offline, free)",
+        "narrationOnly": "for narration only",
+        "intro": "Realistic and cloned voices generated on your own computer by a free app such as VoiceStudio or qwentts.cpp — nothing goes to the internet. Install and start the app, then press Test.",
+        "help": "Download & setup help",
+        "address": "Address",
+        "testHint": "Connect to the app and load its voices",
+        "testing": "Testing…",
+        "test": "Test",
+        "voices": "Voices",
+        "moreVoices": "{{count}} from the app · add more names, comma-separated",
+        "typeVoices": "press Test, or type voice names, comma-separated",
+        "model": "Model",
+        "modelHint": "optional — the app's active engine",
+        "key": "Key",
+        "keyHint": "optional — only if the app asks for one"
+      },
+      "who": {
+        "title": "Who does what",
+        "text": "Text, scripts, suggestions",
+        "pictures": "Pictures & cartoons",
+        "voice": "AI voice & transcription",
+        "addKey": "{{provider}} — add a key and pick a model",
+        "needsImage": "{{provider}} — needs a key and an image model",
+        "addVoiceKey": "add an OpenAI, Groq or Gemini key",
+        "localApp": "Local app (voice)"
+      },
+      "pictures": "Pictures (cartoons, generated images)",
+      "geminiFree": "Gemini (free tier)",
+      "openaiPaid": "OpenAI (paid)",
+      "doodleNoKey": "Photo → doodle needs no key at all — it runs inside the app."
+    }
+  },
+  "aiErr": {
+    "theProvider": "the AI provider",
+    "unknown": "Unknown error",
+    "role": {
+      "image": "This request went to your picture provider ({{name}}), chosen under “Pictures” in AI settings. The text provider — used for scripts and suggestions — is not involved, so changing it won't help here.",
+      "voice": "This request went to {{name}}, the provider picked in the voice card — not the text provider.",
+      "transcribe": "Transcription uses Groq or OpenAI Whisper ({{name}} here), whichever key you have — not the text provider.",
+      "text": "This request went to your text provider ({{name}}), the one with the radio button in AI settings."
+    },
+    "local": {
+      "note": "This request went to the local voice app set up in AI settings — nothing was sent to the internet.",
+      "unreachTitle": "Couldn't reach your local voice app",
+      "unreachMsg": "Nothing answered at the address in AI settings, so the voice app is probably not running (or is still loading its model).",
+      "unreach1": "Start the voice app (VoiceStudio, qwentts.cpp…) and wait until it has finished loading, then try again.",
+      "unreach2": "Check the address in AI settings → Local voice app and press Test — VoiceStudio uses http://127.0.0.1:3900/v1.",
+      "firewall": "A firewall can block local connections — allow the voice app.",
+      "cors": "In a web browser the app must allow this page in its CORS settings; the DrawFlow desktop app needs no setup.",
+      "addressTitle": "That address can't be used for a local voice app",
+      "address1": "Enter an address on this computer (127.0.0.1 or localhost) or your home network in AI settings.",
+      "keyTitle": "Your local voice app wants a key",
+      "keyMsg": "The app answered but refused the request without a valid key.",
+      "key1": "Copy the API key from the voice app's settings into AI settings → Local voice app → Key.",
+      "ttsTitle": "The local app doesn't offer text-to-speech at this address",
+      "ttsMsg": "Something answered, but not with an OpenAI-style /audio/speech endpoint.",
+      "tts1": "The address usually ends in /v1 — e.g. http://127.0.0.1:3900/v1 for VoiceStudio.",
+      "tts2": "Make sure the app's speech server is switched on (qwentts.cpp: run tts-server).",
+      "otherTitle": "Your local voice app couldn't make the voice",
+      "otherMsg": "The app answered with an error of its own — its message is below.",
+      "other1": "Check that the chosen voice still exists in the app (press Load voices in AI settings).",
+      "other2": "Make sure a speech model is installed and loaded in the app, then try again.",
+      "other3": "Very long scenes can run out of memory on small graphics cards — try shorter narration."
+    },
+    "builtin": {
+      "dlTitle": "Couldn't download the built-in voice",
+      "dlMsg": "The built-in voice needs the internet once, to download its voice model (about 92 MB). After that it works offline.",
+      "dl1": "Check that you are online and press Generate again — the download continues from the start.",
+      "dl2": "A firewall or proxy can block huggingface.co, where the model is downloaded from.",
+      "speakTitle": "The built-in voice couldn't speak this text",
+      "speakMsg": "The voice model ran but stopped with an error of its own — its message is below.",
+      "speak1": "Press Generate again.",
+      "speak2": "Try shorter text or another voice.",
+      "speak3": "If it keeps happening, restart DrawFlow."
+    },
+    "modelStepImage": "Pick a different image model (the “Images” field under {{name}} in AI settings), or switch Pictures to the other provider.",
+    "modelStep": "Pick a different model in AI settings — the free ones work straight away.",
+    "net": {
+      "title": "Couldn't reach {{name}}",
+      "msg": "The request never got an answer, so this is about the connection rather than your key or plan.",
+      "s1": "Check that you are online and try again.",
+      "s2": "A firewall, VPN or ad blocker can block API calls — allow the provider's domain or turn it off for this page.",
+      "s3": "If it keeps happening, the provider may be down.",
+      "status": "{{name}} status"
+    },
+    "json": {
+      "title": "The model sent a broken answer",
+      "msg": "It replied with text that is not valid JSON even after a repair attempt. This is random — the same request usually works on the next try — but some models do it more than others.",
+      "s1": "Press Generate again.",
+      "s2": "Use a stronger model in AI settings: Gemini 2.5 Flash, Llama 3.3 70B or GPT-OSS 120B are reliable; small or \"instant\" models are not.",
+      "s3": "Ask for fewer scenes or a shorter script."
+    },
+    "own": {
+      "setupTitle": "AI is not set up yet",
+      "failTitle": "That didn't work",
+      "setup1": "Open AI settings, choose a provider and paste a key — keys stay in this browser.",
+      "fail1": "Try again, or rephrase the request."
+    },
+    "key": {
+      "title": "{{name}} rejected your API key",
+      "msg": "The key was sent but the provider does not accept it, so nothing was generated.",
+      "s1": "Open AI settings and check the {{name}} key for typos or missing characters.",
+      "s2": "Make sure the key belongs to this provider — each provider needs its own key.",
+      "s3": "A key made a moment ago can take a minute to become active; a revoked key never will.",
+      "link": "Manage {{name}} keys"
+    },
+    "credit": {
+      "title": "Your {{name}} account has run out of credit",
+      "msg": "The key works, but the account behind it has no balance left, so the provider declined the request.",
+      "s1": "Add credit or a payment method on the {{name}} billing page.",
+      "s2": "Or switch to another provider in AI settings (Groq and Gemini have free tiers).",
+      "link": "{{name}} billing"
+    },
+    "quota": {
+      "zeroTitle": "{{model}} isn't included in your {{name}} plan",
+      "thisModel": "This model",
+      "zeroMsg": "The provider reports a quota of zero for this model — your account has no allowance for it (it is usually a paid-only or preview model).",
+      "zero2": "Or enable billing on your {{name}} account to unlock it.",
+      "zeroLink": "{{name}} plans & limits",
+      "slowTitle": "{{name}} is asking you to slow down",
+      "slowMsg": "You have hit the request or token limit for this key. Nothing is wrong with the project — the provider just needs a pause.",
+      "slow1": "Wait a minute and try again (free tiers reset per minute and per day).",
+      "slow2": "Ask for less at once, e.g. a shorter script or fewer scenes.",
+      "slow3": "Or switch provider or model in AI settings.",
+      "slowLink": "{{name}} rate limits"
+    },
+    "model": {
+      "title": "{{name}} doesn't know the model {{model}}",
+      "quoted": "“{{model}}”",
+      "youChose": "you chose",
+      "msg": "The model id is not available to this key — it may have been renamed, retired, or not enabled for your account.",
+      "s1": "Open AI settings and press Models: the working model is picked and checked for you.",
+      "sFree": "On a free key only the free-tier models answer — keep Plan on \"Free\" so only those are offered, or switch it to \"Paid\" if you have billing.",
+      "sSpell": "If you typed the id by hand, check the spelling."
+    },
+    "content": {
+      "title": "The model declined this request",
+      "msg": "Its safety filter stopped the response before anything came back.",
+      "s1": "Rephrase the prompt — avoid names of real people, violence and medical or legal claims.",
+      "s2": "For photos, try a different picture or the offline doodle style."
+    },
+    "big": {
+      "title": "The request is too big for this model",
+      "msg": "The text or picture is over what the model accepts in one go.",
+      "s1": "Shorten the script or split it into parts.",
+      "s2": "Use a smaller photo (under about 4 MB).",
+      "s3": "Or pick a model with a larger limit in AI settings."
+    },
+    "busy": {
+      "title": "{{name}} is having trouble right now",
+      "overloaded": "The model is overloaded on the provider's side — a busy moment on the free tier, not anything in your project or key. The request was already retried and tried on a sibling model.",
+      "server": "The provider's servers answered with an error of their own (retried three times, and on a sibling model). It is not caused by your project or key.",
+      "s1": "Wait a minute and press Generate again — free-tier models free up quickly.",
+      "sGemini": "Or switch Plan to Paid in AI settings if you have billing (paid keys are not throttled the same way), or use Groq for the text.",
+      "sOther": "If it keeps failing, check the provider's status page or switch provider in AI settings."
+    },
+    "terms": {
+      "title": "{{name}} needs you to accept the terms for {{model}} once",
+      "thisModel": "this model",
+      "msg": "{{name}}'s reply says the model is only served after the account owner accepts its terms in the {{name}} console. It takes a minute and is only needed once — the provider's own message is shown below.",
+      "s1": "Open the link below (it is the page named in the provider message), select the model, and accept the terms shown.",
+      "s2": "Come back and press Generate again.",
+      "s3": "Or pick another voice provider in the narration card (Gemini also works with a free key).",
+      "link": "Accept the terms on {{name}}"
+    },
+    "retired": {
+      "title": "{{name}} has retired this model",
+      "msg": "The provider reports that the model is no longer served, so nothing can come back from it.",
+      "voice": "Pick another voice provider in the narration card.",
+      "other": "Press Models in AI settings to pick a current model."
+    },
+    "voice": {
+      "title": "{{name}} could not make the voice",
+      "msg": "The text-to-speech request was refused. Common causes: the voice model needs a one-time terms acceptance in the provider console, the text is too long for one take, or the voice name is not available on this plan.",
+      "s1": "Read the provider message below — it names the exact reason.",
+      "s2": "Try another voice, or another voice provider in the narration card (Gemini also has a free tier).",
+      "s3": "Split a very long narration into shorter scenes.",
+      "link": "Groq playground — voice model"
+    },
+    "rejected": {
+      "title": "{{name}} rejected the request",
+      "msg": "The provider could not process what was sent. This is usually a model that does not support this kind of request.",
+      "s1": "Try a different model in AI settings.",
+      "s2": "Try again with a shorter or simpler prompt.",
+      "s3": "The details below say exactly what the provider objected to."
+    },
+    "other": {
+      "title": "{{name}} returned an error",
+      "msg": "The request failed for a reason we could not classify. The details below are the provider's own words.",
+      "s1": "Try again in a moment.",
+      "s2": "If it persists, try another model or provider in AI settings."
+    }
+  },
+  "err": {
+    "wordsDesktop": "Hearing words offline is part of the DrawFlow desktop app.",
+    "noDrawing": "The model did not return a usable drawing — try again or rephrase.",
+    "nothingUsable": "Nothing usable came back — try rephrasing.",
+    "enterKey": "Enter an API key first.",
+    "noKey": "No API key for this provider — add one in AI settings.",
+    "pickModel": "Pick a model in AI settings.",
+    "noImageKey": "No API key for the image provider — add one in AI settings.",
+    "pickImageModel": "Pick an image model in AI settings.",
+    "noImage": "The model returned no image (try a different image model).",
+    "nothingToSay": "There is nothing to say.",
+    "voiceDesktop": "The built-in voice is part of the DrawFlow desktop app.",
+    "noAudio": "Gemini returned no audio.",
+    "nothingRecorded": "Nothing was recorded.",
+    "notVideo": "This is not a video clip.",
+    "noSound": "This video has no sound to add.",
+    "badImage": "Could not decode this image.",
+    "notProject": "Not a DrawFlow project file."
+  }
+}

@@ -136,6 +136,9 @@ function laneCount(opts: ParallelOptions): number {
   return Math.max(1, Math.min(override ?? auto, 6, Math.ceil(opts.totalFrames / opts.fps)));
 }
 
+/** Milliseconds without any encoder output before the export gives up on this renderer. */
+const STALL_MS = 30_000;
+
 /**
  * Paint and encode every frame, several segments at a time. Resolves with
  * timing stats once the last segment has been delivered in order.
@@ -149,6 +152,9 @@ export async function renderAndEncodeParallel(opts: ParallelOptions): Promise<Pa
 
   const tInit = performance.now();
   const assets = await loadCanvasAssets(ctx);
+  // when an encoder last moved: it can stop answering for good (a crashed graphics
+  // driver, say), and then waiting on it would hang the export
+  let lastMoved = performance.now();
   const elements = new Map(ctx.stacked.map((e) => [e.id, e]));
   const hasVideo = ctx.stacked.some((e) => e.video);
   let failure: Error | null = null;
@@ -169,6 +175,7 @@ export async function renderAndEncodeParallel(opts: ParallelOptions): Promise<Pa
     };
     lane.encoder = new VideoEncoder({
       output: (chunk, meta) => {
+        lastMoved = performance.now();
         const data = new ArrayBuffer(chunk.byteLength);
         chunk.copyTo(data);
         lane.chunks.push({ type: chunk.type, timestamp: chunk.timestamp, duration: chunk.duration ?? 0, data });
@@ -189,8 +196,14 @@ export async function renderAndEncodeParallel(opts: ParallelOptions): Promise<Pa
   const check = () => {
     if (signal?.aborted) throw Object.assign(new Error('Export cancelled.'), { name: 'AbortError' });
     if (failure) throw failure;
+    if (performance.now() - lastMoved > STALL_MS) throw new Error(`The video encoder stopped responding for ${STALL_MS / 1000} s (the graphics driver may have crashed).`);
   };
   const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  /** An encoder's flush, given up on when the encoders stop moving. */
+  const flushed = (encoder: VideoEncoder) => new Promise<void>((resolve, reject) => {
+    const watch = setInterval(() => { try { check(); } catch (e) { clearInterval(watch); reject(e); } }, 1000);
+    encoder.flush().then(() => { clearInterval(watch); resolve(); }, (e) => { clearInterval(watch); reject(e); });
+  });
 
   try {
     let submitted = 0;
@@ -215,6 +228,8 @@ export async function renderAndEncodeParallel(opts: ParallelOptions): Promise<Pa
         stats.paintMs += performance.now() - t0; t0 = performance.now();
         const frame = new VideoFrame(lane.canvas, { timestamp: Math.round(i * frameMicros), duration: Math.round(frameMicros) });
         try {
+          // an empty queue counts as moving: the encoder has taken everything so far
+          if (lane.encoder.encodeQueueSize === 0) lastMoved = performance.now();
           lane.encoder.encode(frame, { keyFrame: i === lane.from || i % keyEvery === 0 });
         } finally {
           frame.close();
@@ -229,7 +244,8 @@ export async function renderAndEncodeParallel(opts: ParallelOptions): Promise<Pa
     // drain and deliver in order
     for (const lane of pool) {
       check();
-      await lane.encoder.flush();
+      lastMoved = performance.now();
+      await flushed(lane.encoder);
       check();
       lane.encoder.close();
       lane.done = true;

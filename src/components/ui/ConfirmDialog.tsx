@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from './Button';
 
@@ -13,8 +14,9 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
-  title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel,
+  title, message, confirmLabel, cancelLabel, danger = false, onConfirm, onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
@@ -43,14 +45,14 @@ export function ConfirmDialog({
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
+          <Button variant="secondary" onClick={onCancel}>{cancelLabel ?? t('common.cancel')}</Button>
           <Button
             variant="primary"
             className={danger ? '!bg-red-500 !shadow-[0_2px_8px_rgba(239,68,68,0.35)]' : ''}
             onClick={onConfirm}
             autoFocus
           >
-            {confirmLabel}
+            {confirmLabel ?? t('dlg.confirm')}
           </Button>
         </div>
       </div>

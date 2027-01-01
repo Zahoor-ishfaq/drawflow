@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { TOURS } from '../../lib/tours';
+import { TOURS, shortcutText, tourText } from '../../lib/tours';
+import { useTranslation } from 'react-i18next';
 import { useTourStore } from '../../store/tourStore';
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -31,6 +32,7 @@ function useTargetRect(target: string | undefined, step: number): Rect | null {
 /** Spotlight + tip card for the running tour. Esc, the ✕ or "Skip" cancel it. */
 export function TourOverlay() {
   const { tourId, step, next, back, stop } = useTourStore();
+  const { t } = useTranslation();
   const tour = TOURS.find((t) => t.id === tourId);
   const current = tour?.steps[step];
   const rect = useTargetRect(current?.target, step);
@@ -97,22 +99,22 @@ export function TourOverlay() {
 
       <div
         role="dialog"
-        aria-label={`${tour.title}: tip ${step + 1} of ${tour.steps.length}`}
+        aria-label={t('tours.ui.aria', { tour: tourText(t, tour, 'title'), n: step + 1, total: tour.steps.length })}
         className="absolute rounded-2xl bg-[#1c1c21] p-4 text-white shadow-[0_18px_50px_rgba(0,0,0,0.35)]"
         style={{ left, top, width: CARD_W, pointerEvents: 'auto' }}
       >
-        <button type="button" className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white" onClick={stop} title="End the tour (Esc)" aria-label="End the tour">
+        <button type="button" className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white" onClick={stop} title={t('tours.ui.end')} aria-label={t('tours.ui.endShort')}>
           <X size={14} />
         </button>
-        <div className="text-[10.5px] font-semibold tracking-[0.12em] text-white/50 uppercase">Tip {step + 1} of {tour.steps.length} · {tour.title}</div>
-        <div className="mt-1 pr-6 text-[15px] font-bold leading-snug">{current.title}</div>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">{current.body}</p>
+        <div className="text-[10.5px] font-semibold tracking-[0.12em] text-white/50 uppercase">{t('tours.ui.tipOf', { n: step + 1, total: tour.steps.length, tour: tourText(t, tour, 'title') })}</div>
+        <div className="mt-1 pr-6 text-[15px] font-bold leading-snug">{tourText(t, tour, 'title', step)}</div>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">{tourText(t, tour, 'body', step)}</p>
         {current.keys && current.keys.length > 0 && (
           <div className="mt-2.5 flex flex-col gap-1">
             {current.keys.map((k) => (
               <div key={k.keys} className="flex items-center justify-between gap-3 text-[12px]">
-                <span className="text-white/75">{k.action}</span>
-                <kbd className="shrink-0 rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 font-sans text-[11px] whitespace-nowrap text-white">{k.keys}</kbd>
+                <span className="text-white/75">{shortcutText(t, k).action}</span>
+                <kbd className="shrink-0 rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 font-sans text-[11px] whitespace-nowrap text-white">{shortcutText(t, k).keys}</kbd>
               </div>
             ))}
           </div>
@@ -120,12 +122,12 @@ export function TourOverlay() {
         <div className="mt-4 flex items-center gap-1.5">
           {tour.steps.map((_, i) => <span key={i} className={'h-1.5 w-1.5 rounded-full ' + (i === step ? 'bg-white' : 'bg-white/30')} />)}
           <div className="flex-1" />
-          <button type="button" className="mr-1 text-[12px] text-white/50 hover:text-white" onClick={stop}>Skip</button>
+          <button type="button" className="mr-1 text-[12px] text-white/50 hover:text-white" onClick={stop}>{t('tours.ui.skip')}</button>
           <button type="button" disabled={step === 0} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[12.5px] font-semibold text-white/80 hover:bg-white/10 disabled:opacity-30" onClick={back}>
-            <ArrowLeft size={13} /> Back
+            <ArrowLeft size={13} /> {t('tours.ui.back')}
           </button>
           <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg bg-white px-3 text-[12.5px] font-semibold text-[#1c1c21] hover:bg-white/90" onClick={next} autoFocus>
-            {step + 1 === tour.steps.length ? 'Done' : 'Next'} {step + 1 < tour.steps.length && <ArrowRight size={13} />}
+            {step + 1 === tour.steps.length ? t('tours.ui.done') : t('tours.ui.next')} {step + 1 < tour.steps.length && <ArrowRight size={13} />}
           </button>
         </div>
       </div>

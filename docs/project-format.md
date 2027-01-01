@@ -33,7 +33,7 @@ draft-07); this page explains the ideas behind it.
 | `markers[]` | `{ id, time, name, color }` on the timeline ruler. |
 | `handOffset`, `handSmoothing` | Hand picture nudge and motion smoothing. |
 | `customHands[]`, `fonts[]` | Uploaded hand photos (with pen tip) and TTF/OTF fonts, embedded. |
-| `subtitles` | Optional: `{ show, font, size, position: top\|middle\|bottom, color, box, cues? }`. `size` is in pixels on a 1080p frame. `cues[]` come from an imported `.srt` (`{ start, end, text }` in timeline seconds) and replace the voice clips' own subtitles. |
+| `subtitles` | Optional: `{ show, font, size, position: top\|middle\|bottom, color, box, style?, accent?, group?, safeArea?, cues? }`. `size` is in pixels on a 1080p frame. `cues[]` come from an imported `.srt` (`{ start, end, text, words? }` in timeline seconds) and replace the voice clips' own subtitles. `style` is `plain` (whole lines, the default) or a word-by-word style: `highlight`, `pop`, `karaoke`, `typewriter`; `accent` colours the word being said and key words (default `#ffd60a`); `group` shows that many words at a time (0 keeps whole lines); `safeArea` keeps a vertical video's words clear of the phone apps' buttons. A cue's `words[]` are `{ text, start, end, emphasis?, color? }` on the same clock as the cue (estimated from the text when missing); `emphasis` makes a key word, drawn in the accent colour and popping bigger. |
 
 ## Elements
 
@@ -62,6 +62,13 @@ elements take no time and are not rendered.
 | `text`, `fontSize`, `fontFamily`, `fontWeight`, `italic`, `align`, `lineHeight`, `letterSpacing`, `rtl` | Text metadata used to regenerate the glyph paths. |
 | `image` | `{ src: data URL, width, height }` for `kind: image`. |
 | `video` | A video clip: `{ src: data:video/… URL, duration, loop?, start?, hasAudio? }`. The element is an `image` whose `image` is the clip's poster frame; at time t it shows the frame `start + (t - startTime)` seconds into the file (looped, or held on the last frame). |
+| `pathWidths[]` | Optional line width per path, in local units so it grows with the element (`null` uses `strokeWidth`). Charts use it for their thick arcs and thin text. |
+| `chart` | Optional chart data `{ type: bar\|line\|pie\|donut\|gauge, title?, labels[], series[{ name, values[], color? }], colors?, width, height, font?, fontSize?, textColor?, roughness, fill: solid\|hachure\|none, showValues, countUp?, prefix?, suffix?, max?, seed? }`. The element's paths are drawn from it and rebuilt when it changes; pie, donut and gauge use the first series. With `countUp` (and `showValues`) each number counts up from 0 as the hand reaches it. |
+| `counters` | A chart whose numbers count up keeps them out of its paths: `{ glyphs: { char: { d, w } }, items: [{ x, y, size, align, color, value, decimals, prefix, suffix, after }] }`. The glyphs are drawn at size 100 and placed at each number's baseline; `after` is how many paths the hand draws before it reaches the number. Rebuilt from `chart`. |
+| `frame` | Optional frame around a picture or video clip: `{ shape: circle\|squircle\|rounded\|ring, border, borderWidth, sketchy?, shadow? }`. `borderWidth` is in screen pixels; `sketchy` draws a hand-drawn border. |
+| `pinned` | Stays in the same place on screen while the camera moves, and takes no turn in the play order: it starts with the element before it (a presenter in the corner). |
+| `presenter` | For a pinned element: `{ fullScreen?: [{ start, end }], dodge? }`. In each `fullScreen` span (seconds into the video) it grows over 0.7 s to fill the screen, its frame opening to a rectangle, and goes back to its corner after `end`. With `dodge` it slides to the other side while an element is drawn where it would cover it (worked out from the camera when the video is drawn). |
+| `avatar` | A talking avatar (`kind: svg`): `{ hair: short\|long\|curly\|bun\|none, skin, hairColor, shirt, backdrop, glasses?, lane? }`. Its paths are drawn from it (and drawn again when the file is opened); while the video plays, its mouth opens with the loudness of `lane` (default `voice`) and it blinks every few seconds. It is normally `pinned`, with no `sceneId`, so it stays through every scene. |
 
 ## Audio
 

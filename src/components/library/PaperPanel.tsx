@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { PAPERS, paperDef } from '../../assets/paper';
 import { reinkForPaper } from '../../lib/addElements';
@@ -23,6 +24,7 @@ export function PaperPanel() {
   const project = useStore((s) => s.project);
   const updateProject = useStore((s) => s.updateProject);
   const current = paperDef(project.paper);
+  const { t } = useTranslation();
 
   const choose = (id: (typeof PAPERS)[number]['id']) => {
     const next = paperDef(id);
@@ -53,7 +55,7 @@ export function PaperPanel() {
               <div className="h-16 w-full">
                 <Swatch id={p.id} color={color} />
               </div>
-              <div className={`px-2 py-1.5 text-[11.5px] ${active ? 'font-semibold text-t1' : 'text-t2'}`}>{p.label}</div>
+              <div className={`px-2 py-1.5 text-[11.5px] ${active ? 'font-semibold text-t1' : 'text-t2'}`}>{t(`lib.papers.${p.id}`, { defaultValue: p.label })}</div>
               {active && (
                 <span className="absolute top-1.5 right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-accent text-white">
                   <Check size={11} strokeWidth={3} />
@@ -64,14 +66,14 @@ export function PaperPanel() {
         })}
       </div>
       {current.customColor && (
-        <Field label="Paper colour">
+        <Field label={t('lib.paperColour')}>
           <ColorInput value={project.background} onChange={(v) => updateProject({ background: v })} />
         </Field>
       )}
       <BackgroundPicture
         value={project.backgroundImage}
         onChange={(img) => updateProject({ backgroundImage: img })}
-        note="A photo or illustration behind the whole video. Each scene can have its own: right-click a scene, then Scene settings."
+        note={t('lib.bg.projectNote')}
       />
     </div>
   );

@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { loadLibraryIndex, searchLibrary, type LibraryEntry } from '../../assets/illustrations';
 import { addLibraryIllustration } from '../../lib/addElements';
 import { noteUsed } from '../../lib/assetPrefs';
 
-const SECTIONS: { title: string; hint: string; category: string; filter?: (e: LibraryEntry) => boolean }[] = [
-  { title: 'Poses', hint: 'Sketchy full-body people: sitting, reading, running, dancing, meditating…', category: 'Sketch people' },
-  { title: 'Expressions', hint: 'Faces for reactions and moods', category: 'Faces' },
-  { title: 'Gestures & hands', hint: 'Pointing, waving, thumbs up, handshakes…', category: 'People', filter: (e) => /hand|point|wave|thumb|clap|fist|ok|pray|shake|finger|palm/i.test(`${e.name} ${e.tags.join(' ')}`) },
-  { title: 'People & roles', hint: 'Students, workers, professionals…', category: 'People', filter: (e) => !/hand|point|wave|thumb|clap|fist|ok|pray|shake|finger|palm/i.test(`${e.name} ${e.tags.join(' ')}`) },
+const SECTIONS: { title: 'poses' | 'faces' | 'gestures' | 'roles'; category: string; filter?: (e: LibraryEntry) => boolean }[] = [
+  { title: 'poses', category: 'Sketch people' },
+  { title: 'faces', category: 'Faces' },
+  { title: 'gestures', category: 'People', filter: (e) => /hand|point|wave|thumb|clap|fist|ok|pray|shake|finger|palm/i.test(`${e.name} ${e.tags.join(' ')}`) },
+  { title: 'roles', category: 'People', filter: (e) => !/hand|point|wave|thumb|clap|fist|ok|pray|shake|finger|palm/i.test(`${e.name} ${e.tags.join(' ')}`) },
 ];
 
 /** Curated view of the library's people: poses, expressions, gestures, roles. */
 export function CharactersPanel({ onAdded, embedded = false }: { onAdded?: () => void; embedded?: boolean }) {
   const [index, setIndex] = useState<LibraryEntry[] | null>(null);
   const [query, setQuery] = useState('');
+  const { t } = useTranslation();
   useEffect(() => { loadLibraryIndex().then(setIndex).catch(() => setIndex([])); }, []);
 
   const sections = useMemo(() => {
@@ -37,21 +39,21 @@ export function CharactersPanel({ onAdded, embedded = false }: { onAdded?: () =>
       {!embedded && (
         <div className="relative">
           <Search size={13} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-t3" />
-          <input type="search" className="df-input" style={{ paddingLeft: 32 }} placeholder="Search characters…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" className="df-input" style={{ paddingLeft: 32 }} placeholder={t('lib.people.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       )}
-      {!index && <div className="text-[12px] text-t3">Loading…</div>}
+      {!index && <div className="text-[12px] text-t3">{t('lib.people.loading')}</div>}
       {sections.map((sec) => (
         <div key={sec.title}>
-          <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">{sec.title}</div>
-          <div className="mb-1.5 text-[10.5px] text-t3">{sec.hint}</div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-t2">{t(`lib.people.${sec.title}`)}</div>
+          <div className="mb-1.5 text-[10.5px] text-t3">{t(`lib.people.${sec.title}Hint`)}</div>
           <div className={'grid gap-1.5 ' + (sec.category === 'Sketch people' ? 'grid-cols-3' : 'grid-cols-4')}>
             {sec.entries.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 title={entry.name}
-                aria-label={`Add ${entry.name}`}
+                aria-label={t('lib.add', { name: entry.name })}
                 className={'df-ui-anim flex items-center justify-center overflow-hidden rounded-xl border border-line bg-panel2 transition-colors hover:border-accent hover:bg-accent-weak ' + (sec.category === 'Sketch people' ? 'h-24' : 'h-14')}
                 onClick={() => void use(entry)}
               >

@@ -59,7 +59,9 @@ export async function launchBrowser({ headed = false, executable } = {}) {
   } catch {
     throw new Error('playwright-core is not installed. Run `npm install` in the DrawFlow folder.');
   }
-  const opts = { headless: !headed, args: ['--autoplay-policy=no-user-gesture-required'] };
+  // DRAWFLOW_BROWSER_ARGS adds browser switches, e.g. "--disable-gpu" where a graphics driver crashes
+  const extra = (process.env.DRAWFLOW_BROWSER_ARGS ?? '').split(/\s+/).filter(Boolean);
+  const opts = { headless: !headed, args: ['--autoplay-policy=no-user-gesture-required', ...extra] };
   const tries = executable ? [{ executablePath: executable }] : [{ channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }, {}];
   let lastErr;
   for (const t of tries) {

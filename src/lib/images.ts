@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // Raster image intake: decode, downscale large pictures, and produce a
 // data: URL (embedded so the export serializer can rasterize it).
 
@@ -41,7 +42,7 @@ export async function loadRasterImage(file: Blob, mime = file.type, maxSide = MA
   const img = await loadImageEl(raw);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (w === 0 || h === 0) throw new Error('Could not decode this image.');
+  if (w === 0 || h === 0) throw new Error(i18n.t('err.badImage'));
 
   // shrinking would re-encode it as a still: an animated GIF keeps its own bytes
   if (gif && (await gifFrameCount(raw)) > 1) return { src: raw, width: w, height: h };

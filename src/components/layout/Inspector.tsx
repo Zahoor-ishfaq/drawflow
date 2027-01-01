@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../../store/uiStore';
 import { ArrowLeft, ArrowRight, ClipboardCopy, ClipboardPaste, Copy, Eye, EyeOff, Group, Lock, LockOpen, Trash2 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
@@ -11,14 +12,19 @@ import { TransformSection, AlignRow } from '../inspector/TransformSection';
 import { StyleSection } from '../inspector/StyleSection';
 import { AnimationSection } from '../inspector/AnimationSection';
 import { VideoSection } from '../inspector/VideoSection';
+import { ChartSection } from '../inspector/ChartSection';
+import { FrameSection } from '../inspector/FrameSection';
+import { PresenterSection } from '../inspector/PresenterSection';
+import { AvatarSection } from '../inspector/AvatarSection';
 import { TextSection } from '../inspector/TextSection';
 import { ProjectSection } from '../inspector/ProjectSection';
 import { AudioSection } from '../inspector/AudioSection';
 import { selectedClipId } from '../timeline/AudioLane';
 
-type Tab = 'style' | 'animation';
+type Tab = 'chart' | 'style' | 'animation';
 
 function MultiSelection({ ids }: { ids: string[] }) {
+  const { t } = useTranslation();
   const s = useStore.getState();
   const elements = useStore((st) => st.elements);
   const project = useStore((st) => st.project);
@@ -31,47 +37,48 @@ function MultiSelection({ ids }: { ids: string[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <SectionHeader>Arrange</SectionHeader>
+      <SectionHeader>{t('inspector.arrange')}</SectionHeader>
       <AlignRow ids={ids} withDistribute={ids.length >= 3} />
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" disabled={vectors < 2} onClick={() => s.group(ids)} title="Merge into one element (Ctrl+G)">
-          <Group size={13} /> Group
+        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" disabled={vectors < 2} onClick={() => s.group(ids)} title={t('inspector.groupHint')}>
+          <Group size={13} /> {t('inspector.group')}
         </Button>
         <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.updateElements(ids, { locked: !anyLocked })}>
-          {anyLocked ? <LockOpen size={13} /> : <Lock size={13} />} {anyLocked ? 'Unlock' : 'Lock'}
+          {anyLocked ? <LockOpen size={13} /> : <Lock size={13} />} {anyLocked ? t('inspector.unlock') : t('inspector.lock')}
         </Button>
         <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.updateElements(ids, { hidden: !anyHidden })}>
-          {anyHidden ? <Eye size={13} /> : <EyeOff size={13} />} {anyHidden ? 'Show' : 'Hide'}
+          {anyHidden ? <Eye size={13} /> : <EyeOff size={13} />} {anyHidden ? t('inspector.show') : t('inspector.hide')}
         </Button>
-        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.setLayer(ids, 'front')}>To front</Button>
-        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.setLayer(ids, 'back')}>To back</Button>
+        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.setLayer(ids, 'front')}>{t('inspector.toFront')}</Button>
+        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.setLayer(ids, 'back')}>{t('inspector.toBack')}</Button>
       </div>
 
-      <SectionHeader>Animation</SectionHeader>
+      <SectionHeader>{t('inspector.animation')}</SectionHeader>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" disabled={!canPasteAnimation} onClick={() => s.pasteAnimation(ids)} title="Apply the copied animation settings to every selected element (Ctrl+Shift+V)">
-          <ClipboardPaste size={13} /> Paste animation to all
+        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" disabled={!canPasteAnimation} onClick={() => s.pasteAnimation(ids)} title={t('inspector.pasteToAllHint')}>
+          <ClipboardPaste size={13} /> {t('inspector.pasteToAll')}
         </Button>
-        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.updateElements(ids, (el) => ({ withPrevious: !el.withPrevious }))} title="Draw all of these at the same time">
-          Draw together
+        <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => s.updateElements(ids, (el) => ({ withPrevious: !el.withPrevious }))} title={t('inspector.drawTogetherHint')}>
+          {t('inspector.drawTogether')}
         </Button>
       </div>
       {scenes.length > 0 && (
-        <Field label="Move to scene">
+        <Field label={t('inspector.moveToScene')}>
           <select className="df-input" value="" onChange={(e) => { if (e.target.value) s.assignScene(ids, e.target.value); }}>
-            <option value="">Choose a scene…</option>
+            <option value="">{t('inspector.chooseScene')}</option>
             {scenes.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
           </select>
         </Field>
       )}
       <p className="text-[11px] leading-relaxed text-t3">
-        Shift-click adds to the selection; Shift-drag on the paper draws a selection box. Arrow keys nudge.
+        {t('inspector.selectionTip')}
       </p>
     </div>
   );
 }
 
 export function Inspector() {
+  const { t } = useTranslation();
   const selected = useSelectedElement();
   const selectedIds = useStore((s) => s.selectedIds);
   const canPasteAnimation = useStore((s) => s.canPasteAnimation);
@@ -82,6 +89,12 @@ export function Inspector() {
   });
   const { duplicateElement, removeElement, removeElements, reorder, copyAnimation, pasteAnimation } = useStore.getState();
   const [tab, setTab] = useState<Tab>('animation');
+  const isChart = !!selected?.chart;
+  // a chart opens on its data; anything else never shows the chart tab
+  useEffect(() => {
+    if (isChart) setTab('chart');
+    else setTab((t) => (t === 'chart' ? 'animation' : t));
+  }, [selected?.id, isChart]);
   const width = useUiStore((s) => s.inspectorWidth);
   const setUi = useUiStore((s) => s.set);
   const resize = useRef<{ x: number; w: number } | null>(null);
@@ -93,7 +106,7 @@ export function Inspector() {
     <aside className="relative flex shrink-0 flex-col border-l border-line bg-panel" style={{ width }} data-tour="inspector">
       <div
         className="absolute top-0 bottom-0 -left-1 z-10 w-2 cursor-ew-resize hover:bg-accent/30"
-        title="Drag to resize"
+        title={t('common.resize')}
         onPointerDown={(e) => { resize.current = { x: e.clientX, w: width }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const r = resize.current; if (r) setUi({ inspectorWidth: Math.max(240, Math.min(520, r.w - (e.clientX - r.x))) }); }}
         onPointerUp={() => { resize.current = null; }}
@@ -101,44 +114,44 @@ export function Inspector() {
       />
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-line px-3.5">
         <span className="truncate text-[14px] font-semibold">
-          {multi ? `${selectedIds.length} elements` : selected ? `${index + 1}. ${selected.label}` : selectedClip ? selectedClip.name : 'Project settings'}
+          {multi ? t('inspector.elements', { count: selectedIds.length }) : selected ? `${index + 1}. ${selected.label}` : selectedClip ? selectedClip.name : t('inspector.projectSettings')}
         </span>
         {multi ? (
           <div className="flex shrink-0 items-center gap-0.5">
-            <IconButton label="Duplicate (Ctrl+D)" onClick={() => useStore.getState().duplicateElements(selectedIds)}>
+            <IconButton label={t('common.duplicate')} onClick={() => useStore.getState().duplicateElements(selectedIds)}>
               <Copy size={14} />
             </IconButton>
-            <IconButton label="Delete (Del)" className="hover:!bg-red-50 hover:!text-red-500" onClick={() => removeElements(selectedIds)}>
+            <IconButton label={t('common.delete')} className="hover:!bg-red-50 hover:!text-red-500" onClick={() => removeElements(selectedIds)}>
               <Trash2 size={14} />
             </IconButton>
           </div>
         ) : selected && (
           <div className="flex shrink-0 items-center gap-0.5">
             <IconButton
-              label="Play earlier"
+              label={t('inspector.playEarlier')}
               disabled={index <= 0}
               onClick={() => reorder(selected.id, index - 1)}
             >
               <ArrowLeft size={14} />
             </IconButton>
             <IconButton
-              label="Play later"
+              label={t('inspector.playLater')}
               disabled={index >= sequence.length - 1}
               onClick={() => reorder(selected.id, index + 1)}
             >
               <ArrowRight size={14} />
             </IconButton>
-            <IconButton label="Copy animation settings (Ctrl+Shift+C)" onClick={() => copyAnimation(selected.id)}>
+            <IconButton label={t('inspector.copyAnimation')} onClick={() => copyAnimation(selected.id)}>
               <ClipboardCopy size={14} />
             </IconButton>
-            <IconButton label="Paste animation settings (Ctrl+Shift+V)" disabled={!canPasteAnimation} onClick={() => pasteAnimation([selected.id])}>
+            <IconButton label={t('inspector.pasteAnimation')} disabled={!canPasteAnimation} onClick={() => pasteAnimation([selected.id])}>
               <ClipboardPaste size={14} />
             </IconButton>
-            <IconButton label="Duplicate (Ctrl+D)" onClick={() => duplicateElement(selected.id)}>
+            <IconButton label={t('common.duplicate')} onClick={() => duplicateElement(selected.id)}>
               <Copy size={14} />
             </IconButton>
             <IconButton
-              label="Delete (Del)"
+              label={t('common.delete')}
               className="hover:!bg-red-50 hover:!text-red-500"
               onClick={() => removeElement(selected.id)}
             >
@@ -154,8 +167,9 @@ export function Inspector() {
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'animation', label: 'Animation' },
-              { value: 'style', label: 'Style' },
+              ...(isChart ? [{ value: 'chart' as Tab, label: t('inspector.tab.chart') }] : []),
+              { value: 'animation', label: t('inspector.tab.animation') },
+              { value: 'style', label: t('inspector.tab.style') },
             ]}
           />
         </div>
@@ -165,20 +179,21 @@ export function Inspector() {
         {multi ? (
           <MultiSelection ids={selectedIds} />
         ) : selected ? (
-          tab === 'animation' ? (
-            selected.video ? (
-              <div className="flex flex-col">
-                <VideoSection element={selected} />
-                <AnimationSection element={selected} />
-              </div>
-            ) : (
+          tab === 'chart' && selected.chart ? (
+            <ChartSection element={selected} />
+          ) : tab === 'animation' ? (
+            <div className="flex flex-col">
+              {selected.video && <VideoSection element={selected} />}
+              {selected.pinned && <PresenterSection element={selected} />}
               <AnimationSection element={selected} />
-            )
+            </div>
           ) : (
             <div className="flex flex-col">
               <TransformSection element={selected} />
               <StyleSection element={selected} />
               {selected.kind === 'text' && <TextSection element={selected} />}
+              {selected.kind === 'image' && selected.image && <FrameSection element={selected} />}
+              {selected.avatar && <AvatarSection element={selected} />}
             </div>
           )
         ) : selectedClip ? (

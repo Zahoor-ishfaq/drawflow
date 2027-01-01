@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Mic, Minus, Plus, Square } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useUiStore } from '../../store/uiStore';
@@ -18,6 +19,7 @@ const MIN_HEIGHT = 230;
 const MIN_WORKSPACE = 300;
 
 export function TimelineBar() {
+  const { t } = useTranslation();
   const currentTime = useStore((s) => s.currentTime);
   const isPlaying = useStore((s) => s.isPlaying);
   const duration = useStore((s) => s.project.duration);
@@ -109,7 +111,7 @@ export function TimelineBar() {
     >
       <div
         className="absolute -top-1 right-0 left-0 z-20 h-2 cursor-ns-resize"
-        title="Drag to resize the timeline"
+        title={t('timeline.resize')}
         onPointerDown={onResizeDown}
         onPointerMove={onResizeMove}
         onPointerUp={onResizeUp}
@@ -143,13 +145,13 @@ export function TimelineBar() {
             {formatTimecode(duration, fps)}
           </span>
           <div className="flex h-9 items-center gap-0.5 rounded-full border border-line px-1" data-tour="timeline-zoom">
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1" onClick={() => zoomTo(zoom / 1.5)} title="Zoom out timeline" aria-label="Zoom out timeline">
+            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1" onClick={() => zoomTo(zoom / 1.5)} title={t('timeline.zoomOut')} aria-label={t('timeline.zoomOut')}>
               <Minus size={12} />
             </button>
-            <button type="button" className="tabular min-w-9 text-center text-[11px] text-t2 hover:text-t1" onClick={() => zoomTo(1)} title="Fit the whole timeline">
-              {zoom <= 1.01 ? 'fit' : `${zoom.toFixed(1)}×`}
+            <button type="button" className="tabular min-w-9 text-center text-[11px] text-t2 hover:text-t1" onClick={() => zoomTo(1)} title={t('timeline.fit')}>
+              {zoom <= 1.01 ? t('timeline.fitShort') : `${zoom.toFixed(1)}×`}
             </button>
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1" onClick={() => zoomTo(zoom * 1.5)} title="Zoom in timeline (Ctrl+wheel)" aria-label="Zoom in timeline">
+            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1" onClick={() => zoomTo(zoom * 1.5)} title={t('timeline.zoomIn')} aria-label={t('timeline.zoomIn')}>
               <Plus size={12} />
             </button>
           </div>
@@ -163,26 +165,26 @@ export function TimelineBar() {
                     'df-ui-anim flex h-7 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium text-white transition-all ' +
                     (rec.active ? 'bg-[#d9414f] hover:brightness-105' : 'bg-[#e05a6d] hover:brightness-105')
                   }
-                  title={rec.active ? 'Stop recording' : 'Record a voiceover while the scribe plays from the playhead'}
+                  title={rec.active ? t('timeline.stopHint') : t('timeline.recordHint')}
                   data-tour="record"
                   onClick={() => (rec.active ? stopRecording() : void startRecording())}
                 >
                   {rec.active ? <Square size={11} /> : <Mic size={12} />}
-                  {rec.active ? 'Stop' : 'Record'}
+                  {rec.active ? t('timeline.stop') : t('timeline.record')}
                 </button>
               ) : (
-                <span className="text-[10.5px] text-t3">{l.label}</span>
+                <span className="text-[10.5px] text-t3 capitalize">{t(`timeline.lane.${l.kind}`)}</span>
               )}
             </div>
           ))}
           {/* lane switches */}
           <div className="mt-1 flex flex-col items-end gap-0.5 text-[10.5px] text-t3" data-tour="lane-switches">
-            <span className="text-[9.5px] uppercase tracking-wide">Lanes</span>
+            <span className="text-[9.5px] uppercase tracking-wide">{t('timeline.lanes')}</span>
             {LANES.map((l) => {
               const forced = clips.some((c) => c.lane === l.kind);
               return (
-                <label key={l.kind} className={'flex cursor-pointer items-center gap-1.5 ' + (forced ? 'opacity-70' : '')} title={forced ? 'Has clips — always shown' : `Show the ${l.label} lane`}>
-                  <span className="capitalize">{l.label}</span>
+                <label key={l.kind} className={'flex cursor-pointer items-center gap-1.5 ' + (forced ? 'opacity-70' : '')} title={forced ? t('timeline.laneForced') : t('timeline.laneShow', { lane: t(`timeline.lane.${l.kind}`) })}>
+                  <span className="capitalize">{t(`timeline.lane.${l.kind}`)}</span>
                   <input type="checkbox" className="h-3 w-3" checked={laneFlags[l.kind] || forced} disabled={forced} onChange={() => toggleLane(l.kind)} />
                 </label>
               );

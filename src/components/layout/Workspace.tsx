@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize, Minus, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { sequenceOrder, useStore } from '../../store/useStore';
 import { useUiStore } from '../../store/uiStore';
 import { cameraForElement, unionBounds, viewBoxFor } from '../../lib/camera';
@@ -20,6 +21,7 @@ const MIN_ZOOM = 0.03;
 const MAX_ZOOM = 8;
 
 export function Workspace() {
+  const { t } = useTranslation();
   const project = useStore((s) => s.project);
   const elements = useStore((s) => s.elements);
   const cameraView = useStore((s) => s.cameraView);
@@ -279,17 +281,16 @@ export function Workspace() {
           style={{ left: boundaryPx.left, top: boundaryPx.top, width: boundaryPx.width, height: boundaryPx.height }}
         >
           <div className="max-w-[420px] px-6 text-center">
-            <div className="text-[15px] font-medium text-t2">Your canvas is empty</div>
+            <div className="text-[15px] font-medium text-t2">{t('canvas.empty')}</div>
             <div className="mt-1.5 text-[12.5px] leading-relaxed text-t3">
-              Everything inside this dashed boundary is what the video captures. Add text,
-              shapes or images from the toolbar; drag the paper to move to a new shot.
+              {t('canvas.emptyHint')}
             </div>
             <button
               type="button"
               className="pointer-events-auto mt-3 h-8 rounded-full border border-line bg-panel px-3.5 text-[12.5px] font-medium text-t1 hover:bg-hov"
               onClick={() => emitShortcut('open-templates')}
             >
-              Start from a template
+              {t('canvas.fromTemplate')}
             </button>
           </div>
         </div>
@@ -311,9 +312,9 @@ export function Workspace() {
                 (active ? 'bg-accent text-white' : 'text-t2 hover:text-t1')
               }
               onClick={() => setCameraView(mode === 'camera')}
-              title={mode === 'camera' ? 'See what the camera sees at the current time' : 'Edit the infinite canvas'}
+              title={mode === 'camera' ? t('canvas.cameraHint') : t('canvas.editHint')}
             >
-              {mode === 'camera' ? 'Camera view' : 'Edit view'}
+              {mode === 'camera' ? t('canvas.cameraView') : t('canvas.editView')}
             </button>
           );
         })}
@@ -325,8 +326,8 @@ export function Workspace() {
             type="button"
             className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1"
             onClick={() => zoomAt(1 / 1.25, 0, 0)}
-            title="Zoom out"
-            aria-label="Zoom out"
+            title={t('canvas.zoomOut')}
+            aria-label={t('canvas.zoomOut')}
           >
             <Minus size={13} />
           </button>
@@ -334,7 +335,7 @@ export function Workspace() {
             type="button"
             className="tabular min-w-11 px-1 text-center text-[12px] text-t2 hover:text-t1"
             onClick={() => { userAdjusted.current = true; setView((v) => ({ ...v, zoom: 1 })); }}
-            title="Zoom to 100%"
+            title={t('canvas.zoom100')}
           >
             {Math.round(view.zoom * 100)}%
           </button>
@@ -342,8 +343,8 @@ export function Workspace() {
             type="button"
             className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1"
             onClick={() => zoomAt(1.25, 0, 0)}
-            title="Zoom in"
-            aria-label="Zoom in"
+            title={t('canvas.zoomIn')}
+            aria-label={t('canvas.zoomIn')}
           >
             <Plus size={13} />
           </button>
@@ -352,8 +353,8 @@ export function Workspace() {
             type="button"
             className="flex h-6 w-6 items-center justify-center rounded-full text-t2 hover:bg-hov hover:text-t1"
             onClick={fit}
-            title="Fit everything"
-            aria-label="Fit everything"
+            title={t('canvas.fit')}
+            aria-label={t('canvas.fit')}
           >
             <Maximize size={12} />
           </button>

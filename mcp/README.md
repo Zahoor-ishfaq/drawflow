@@ -130,17 +130,22 @@ Check it with `claude mcp list` or `/mcp` inside Claude Code.
 | `DRAWFLOW_PROJECTS` | `~/Documents/DrawFlow` | Where projects are kept (`<title>.drawflow.json`). |
 | `DRAWFLOW_MODELS` | the desktop app's folder (`%APPDATA%\drawflow\models` on Windows) | Where the voice model is stored; shared with the desktop app, so it is downloaded only once. |
 | `DRAWFLOW_BROWSER` | Chrome, then Edge, then Playwright's Chromium | A specific Chromium-based browser executable. |
+| `DRAWFLOW_BROWSER_ARGS` | none | Extra browser switches, separated by spaces. `--disable-gpu` renders without the graphics card, for drivers that crash during long renders. |
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
 | `create_project(title, resolution, fps, paper?)` | New empty project. `resolution`: `720p`, `1080p`, `1440p`, `4k`, `vertical` (1080x1920), `square` or `WIDTHxHEIGHT`; `fps`: 24/25/30/50/60. |
-| `add_scene(project, content, draw_duration?, hold_duration?, name?, transition?)` | Appends a scene. `content` is one item or a list of up to 6: `{type:"text", text, size?}`, `{type:"svg", svg \| path}`, `{type:"image", path}`, `{type:"video", path, loop?}` (MP4, WebM or MOV up to 100 MB: it plays in the video, and the scene waits for it), `{type:"library", query}` (5,000+ built-in drawings). Each scene gets its own part of the board; the camera moves there and the board is cleared. |
-| `add_voiceover(project, scene, text \| audio_path, voice?, fit_drawing?)` | Narrates a scene from text (built-in voice) or an audio file (WAV, MP3, M4A, OGG, FLAC, WebM). By default the drawing is retimed so each item is drawn while its phrase is spoken; later scenes and their voiceovers move along. |
+| `add_scene(project, content, draw_duration?, hold_duration?, name?, transition?)` | Appends a scene. `content` is one item or a list of up to 6: `{type:"text", text, size?}`, `{type:"svg", svg \| path}`, `{type:"image", path}`, `{type:"video", path, loop?, presenter?}` (MP4, WebM or MOV up to 100 MB: it plays in the video, and the scene waits for it; with `presenter` it is a talking head in a circle in the corner that stays put while the camera moves, and its sound goes on the Voice lane), `{type:"chart", chart}` (see `add_chart`), `{type:"library", query}` (5,000+ built-in drawings). Each scene gets its own part of the board; the camera moves there and the board is cleared. |
+| `add_voiceover(project, scene, text \| audio_path, voice?, fit_drawing?, exact_word_timing?)` | Narrates a scene from text (built-in voice) or an audio file (WAV, MP3, M4A, OGG, FLAC, WebM). By default the drawing is retimed so each item is drawn while its phrase is spoken; later scenes and their voiceovers move along. With `exact_word_timing` each subtitle word is timed to when it is really said, heard offline by the built-in listening model (Whisper base, ~76 MB, downloaded once; used by default once it is there). |
 | `add_motion_path(project, scene, item?, points, duration?, delay?, easing?, orient?, facing?, straight?)` | Makes one item of a scene travel along a route after it appears — for example an animated GIF of a bird flying across the board while it flaps. `points` are `[x, y]` offsets in pixels from the item's centre; with `orient` it turns so its front (`facing`: right, left, up or down) points along the route. An empty `points` list removes the path. |
+| `set_presenter(project, scene?, item?, element?, corner?, size?, full_screen?, dodge?)` | For a talking head or avatar (or any picture or clip, which becomes one; pick it by `scene` and `item`, or by `element` id or label): its corner and size, the `[start, end]` times when it grows to fill the screen and then goes back to its corner, and `dodge` to slide to the other side while something is drawn under it. The reply lists when it will move aside. |
+| `add_avatar(project, hair?, skin?, hair_color?, shirt?, backdrop?, glasses?, lane?, corner?, size?, full_screen?, dodge?)` | Adds a cartoon presenter in a corner, from the start of the video and through every scene. Its mouth moves with the loudness of the Voice lane (or `lane`) and it blinks by itself; `full_screen` and `dodge` work as in `set_presenter`. |
 | `set_background(project, scene?, color?, image_path?, remove_image?, opacity?, fit?)` | Gives one scene (or, without `scene`, the whole video) its own paper colour and/or a background picture that fills the frame behind everything. `opacity` 0.1–1 lowers the picture so drawings stand out; `fit` is `cover` (fill the frame) or `contain`. A scene without its own picture shows the whole video's. |
-| `set_subtitles(project, show?, font?, size?, position?, color?, box?)` | Turns subtitles on or off and sets how they look. Voiceover text becomes subtitles timed to the voice. |
+| `add_chart(project, chart, name?, draw_duration?, hold_duration?, transition?)` | Appends a scene with a hand-drawn chart: `chart` is `{type: bar\|line\|pie\|donut\|gauge, title?, labels, values \| series, colors?, show_values?, count_up?, prefix?, suffix?, max?, roughness?, fill?}`. The hand draws the axes, then the bars, line or slices, then the numbers; with `count_up` each number counts up from 0 as the hand reaches it. |
+| `set_subtitles(project, show?, font?, size?, position?, color?, box?, style?, accent?, words_at_a_time?, safe_area?)` | Turns subtitles on or off and sets how they look. Voiceover text becomes subtitles timed to the voice. `style` is `plain` (whole lines) or word by word: `highlight`, `pop`, `karaoke`, `typewriter`; `words_at_a_time` (2–4 suits Shorts and TikTok) and `safe_area` (clear of the phone apps' buttons) are for vertical videos. |
+| `mark_key_words(project, words, on?)` | Makes words or phrases key words: in a word-by-word style they pop bigger in the accent colour as they are said. `on: false` makes them plain again. |
 | `import_subtitles(project, path)` | Uses an `.srt` or `.vtt` file for the whole video. |
 | `get_preview(project, scene?, time?, height?)` | A PNG frame: the moment a scene is fully drawn, or any time. |
 | `render(project, output_path?, format?, height?, scene?)` | Renders MP4 (or WebM / GIF) with audio. Default output: next to the project file. When the project has subtitles, an `.srt` is written beside the video. |
@@ -190,5 +195,9 @@ scene, `get_preview` to check the layout, and finally `render`.
   being downloaded; later voiceovers take seconds.
 - **Render time**: roughly real time or faster for 1080p, more for 4K.
   Clients that support progress notifications see the percentage.
+- **A render stops with "The video encoder stopped responding"**: the
+  graphics driver crashed. DrawFlow finishes that render the slower way on
+  its own; to skip the graphics card from the start, set
+  `DRAWFLOW_BROWSER_ARGS=--disable-gpu`.
 - Logs go to stderr (the protocol uses stdout). In Claude Desktop they are in
   the MCP log files (Settings → Developer).

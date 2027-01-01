@@ -436,6 +436,9 @@ class LivePlayer {
   private ready = false;
   private lastCapture = 0;
   private closed = false;
+  /** captures started, and the newest one shown: they finish out of order */
+  private captures = 0;
+  private newest = 0;
 
   constructor(src: string) {
     const el = document.createElement('video');
@@ -502,9 +505,18 @@ class LivePlayer {
     const c = this.canvas;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     c.getContext('2d')!.drawImage(el, 0, 0, w, h);
+    const n = ++this.captures;
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
     if (!blob || this.closed) return;
     const url = URL.createObjectURL(blob);
+    // decode the picture before the board switches to it: an <image> whose picture is still
+    // loading draws nothing, so on a busy computer the clip flickered to empty while it played
+    const img = new Image();
+    img.src = url;
+    await img.decode().catch(() => undefined);
+    // a later frame got there first (or the clip closed): this one is already out of date
+    if (this.closed || n < this.newest) { URL.revokeObjectURL(url); return; }
+    this.newest = n;
     this.urls.push(url);
     // the board may still be decoding the previous frame: let a few go before freeing them
     while (this.urls.length > 4) URL.revokeObjectURL(this.urls.shift()!);
